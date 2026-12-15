@@ -1,0 +1,24 @@
+{
+  "chapterId": "02_power_and_data",
+  "namespace": "syscore",
+  "sortOrder": 2,
+  "title": "400V-Drehstrom & Datennetze",
+  "category": "engineering",
+  "pages": [
+    {
+      "title": "400V 3-Phasen & 50Hz-Frequenzphysik",
+      "body": "SysCore nutzt 400V Drehstrom (L1/L2/L3 + N) mit einer Nennfrequenz von 50 Hz. Höhere Frequenzen (z. B. 60 Hz) beschleunigen Maschinen, senken aber den Wirkungsgrad und erhöhen den Stromverbrauch. Überlast, Schieflast oder Frequenzfehler lösen einen deterministischen Lockout aus — ohne Explosionen.",
+      "iconItemId": "syscore:fe_converter"
+    },
+    {
+      "title": "Datenkabel, Switches & VLANs",
+      "body": "Kupfer-Datenkabel (1000 Mbit/s) sind strikt Punkt-zu-Punkt. Ein T-Abzweig führt zu einem CABLE_SPLIT_ERROR — verwende den Basis-Netzwerkswitch (4000 Mbit/s Backplane), um 3 oder mehr Geräte zu verbinden. VLANs isolieren Netzsegmente bis ein Router gezielt Lese- oder Schreibrechte freigibt.",
+      "iconItemId": "syscore:basic_network_switch"
+    },
+    {
+      "title": "Diagnose mit dem Netz- & Kabeltester",
+      "body": "Überschreitet die angeforderte Bandbreite eine Leitung (BANDWIDTH_OVERLOAD), verschwinden betroffene Geräte aus der digitalen Übersicht. Mit einem Rechtsklick des Netz- & Kabeltesters auf Kabel, Switch oder Maschine findest du sofort den exakten Engpass.",
+      "iconItemId": "syscore:network_tester"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/plate_bender"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/plate_bender_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/plate_bender_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/plate_bender_locked"
+    }
+  }
+}

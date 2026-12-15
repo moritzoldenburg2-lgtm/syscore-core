@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/copper_data_cable"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/copper_data_cable_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/copper_data_cable_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/copper_data_cable_locked"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/wiremill"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/wiremill_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/wiremill_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/wiremill_locked"
+    }
+  }
+}

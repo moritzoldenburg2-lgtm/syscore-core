@@ -1,0 +1,52 @@
+{
+  "itemGroup.syscore.core": "SysCore Core",
+
+  "block.syscore.universal_cable_400v": "Universalkabel 400V (3-Phasen)",
+  "block.syscore.copper_data_cable": "Kupfer-Datenkabel (1 Gbit/s)",
+  "block.syscore.basic_fluid_pipe": "Basis-Fluidrohr",
+  "block.syscore.basic_network_switch": "Basis-Netzwerkswitch (6-Port)",
+  "block.syscore.fe_converter": "FE-zu-400V-Umrichter",
+  "block.syscore.crusher": "Brecher (Tier 1)",
+  "block.syscore.plate_bender": "Plattenbieger (Tier 1)",
+  "block.syscore.wiremill": "Drahtzieherei (Tier 1)",
+  "block.syscore.electric_furnace": "Elektroofen (Tier 1)",
+  "block.syscore.assembler": "Montageautomat (Tier 1)",
+  "block.syscore.extended_workbench": "Erweiterte Werkbank",
+  "block.syscore.autocrafter": "Autocrafter",
+
+  "item.syscore.ar_goggles": "AR-Industriebrille",
+  "item.syscore.syscore_manual": "SysCore Handbuch",
+  "item.syscore.network_tester": "Netz- & Kabeltester",
+
+  "lockout.syscore.none": "Kein Fehler",
+  "lockout.syscore.overcurrent": "Überstrom-Auslösung",
+  "lockout.syscore.voltage_mismatch": "Spannungsfehler",
+  "lockout.syscore.sync_mismatch": "Synchronisationsfehler",
+  "lockout.syscore.freq_out_of_range": "Frequenz außerhalb Bereich",
+  "lockout.syscore.phase_imbalance": "Phasen-Schieflast",
+  "lockout.syscore.cable_split_error": "Kabel-Abzweigfehler (Switch nötig)",
+  "lockout.syscore.bandwidth_overload": "Bandbreiten-Überlast",
+  "lockout.syscore.switch_overload": "Switch-Backplane-Überlast",
+  "lockout.syscore.thermal_overload": "Thermische Überlast",
+  "lockout.syscore.high_latency": "Latenz zu hoch",
+  "lockout.syscore.manual_trip": "Manuell abgeschaltet",
+
+  "state.syscore.idle": "Bereit",
+  "state.syscore.running": "In Betrieb",
+  "state.syscore.lockout": "Gesperrt (Lockout)",
+  "state.syscore.tripped": "Ausgelöst (Trip)",
+
+  "ui.syscore.voltage": "Spannung",
+  "ui.syscore.current": "Strom",
+  "ui.syscore.frequency": "Frequenz",
+  "ui.syscore.bandwidth": "Bandbreite",
+  "ui.syscore.latency": "Latenz",
+  "ui.syscore.vlan": "VLAN",
+  "ui.syscore.manual.prev": "Zurück",
+  "ui.syscore.manual.next": "Weiter",
+
+  "diagnostic.syscore.power_ok": "Stromnetz OK: %s V | %s A | %s Hz",
+  "diagnostic.syscore.data_ok": "Datennetz OK: %s / %s Mbit/s | Latenz %s ms | VLAN %s",
+  "diagnostic.syscore.bandwidth_overload": "BANDBREITEN-ÜBERLAST: %s / %s Mbit/s — Geräte ausgeblendet!",
+  "diagnostic.syscore.cable_split": "KABEL-ABZWEIGFEHLER: Datenkabel sind Punkt-zu-Punkt. Nutze einen Switch!"
+}

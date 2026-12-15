@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "syscore:block/cable_400v",
+    "down": "syscore:block/cable_400v",
+    "up": "syscore:block/cable_400v",
+    "north": "syscore:block/led_lockout",
+    "south": "syscore:block/cable_400v",
+    "west": "syscore:block/cable_400v",
+    "east": "syscore:block/cable_400v"
+  }
+}

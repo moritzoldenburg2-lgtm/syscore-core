@@ -1,0 +1,106 @@
+package de.mts.syscore.core.manual;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Data-driven JSON manual registry supporting bilingual (de_de / en_us) chapters from core and add-ons.
+ */
+public class ManualRegistry {
+
+    private static final ManualRegistry INSTANCE = new ManualRegistry();
+    private static final Gson GSON = new Gson();
+    private static final String FALLBACK_LANG = "en_us";
+
+    private final Map<String, Map<String, ManualChapter>> chaptersByLang = new LinkedHashMap<>();
+
+    public static ManualRegistry getInstance() {
+        return INSTANCE;
+    }
+
+    public void registerChapter(String langCode, ManualChapter chapter) {
+        Objects.requireNonNull(langCode, "langCode");
+        Objects.requireNonNull(chapter, "chapter");
+        String normLang = langCode.toLowerCase(Locale.ROOT);
+        chaptersByLang.computeIfAbsent(normLang, k -> new LinkedHashMap<>())
+                .put(chapter.namespace() + ":" + chapter.chapterId(), chapter);
+    }
+
+    public void loadFromJson(String langCode, String jsonContent) {
+        Objects.requireNonNull(langCode, "langCode");
+        Objects.requireNonNull(jsonContent, "jsonContent");
+        JsonObject root = GSON.fromJson(jsonContent, JsonObject.class);
+        if (root == null) {
+            throw new IllegalArgumentException("Invalid empty manual JSON");
+        }
+        String chapterId = requireString(root, "chapterId");
+        String namespace = root.has("namespace") ? root.get("namespace").getAsString() : "syscore";
+        int sortOrder = root.has("sortOrder") ? root.get("sortOrder").getAsInt() : 0;
+        String title = requireString(root, "title");
+        String category = root.has("category") ? root.get("category").getAsString() : "general";
+
+        List<ManualPage> pages = new ArrayList<>();
+        if (root.has("pages") && root.get("pages").isJsonArray()) {
+            JsonArray arr = root.getAsJsonArray("pages");
+            for (JsonElement el : arr) {
+                if (!el.isJsonObject()) {
+                    continue;
+                }
+                JsonObject p = el.getAsJsonObject();
+                String pTitle = requireString(p, "title");
+                String pBody = requireString(p, "body");
+                Optional<String> icon = optionalString(p, "iconItemId");
+                Optional<String> recipe = optionalString(p, "recipeId");
+                pages.add(new ManualPage(pTitle, pBody, icon, recipe));
+            }
+        }
+        registerChapter(langCode, new ManualChapter(chapterId, namespace, sortOrder, title, category, pages));
+    }
+
+    public List<ManualChapter> getChapters(String langCode) {
+        String normLang = (langCode == null || langCode.isBlank()) ? FALLBACK_LANG : langCode.toLowerCase(Locale.ROOT);
+        Map<String, ManualChapter> map = chaptersByLang.get(normLang);
+        if (map == null || map.isEmpty()) {
+            map = chaptersByLang.get(FALLBACK_LANG);
+        }
+        if (map == null || map.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<ManualChapter> sorted = new ArrayList<>(map.values());
+        sorted.sort(Comparator.comparingInt(ManualChapter::sortOrder)
+                .thenComparing(ManualChapter::namespace)
+                .thenComparing(ManualChapter::chapterId));
+        return Collections.unmodifiableList(sorted);
+    }
+
+    public void clear() {
+        chaptersByLang.clear();
+    }
+
+    private static String requireString(JsonObject obj, String key) {
+        if (!obj.has(key) || obj.get(key).isJsonNull()) {
+            throw new IllegalArgumentException("Missing required manual field: " + key);
+        }
+        return obj.get(key).getAsString();
+    }
+
+    private static Optional<String> optionalString(JsonObject obj, String key) {
+        if (!obj.has(key) || obj.get(key).isJsonNull()) {
+            return Optional.empty();
+        }
+        String val = obj.get(key).getAsString();
+        return val.isBlank() ? Optional.empty() : Optional.of(val);
+    }
+}

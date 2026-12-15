@@ -1,0 +1,57 @@
+{
+  "machine_hum": {
+    "subtitle": "state.syscore.running",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.75
+      }
+    ]
+  },
+  "relay_click": {
+    "subtitle": "state.syscore.idle",
+    "sounds": [
+      {
+        "name": "minecraft:block.lever.click",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "breaker_trip": {
+    "subtitle": "lockout.syscore.overcurrent",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.65
+      }
+    ]
+  },
+  "ar_build_place": {
+    "subtitle": "item.syscore.ar_goggles",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.place",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "ar_scan_ping": {
+    "subtitle": "item.syscore.network_tester",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bit",
+        "type": "event",
+        "volume": 0.55,
+        "pitch": 1.5
+      }
+    ]
+  }
+}

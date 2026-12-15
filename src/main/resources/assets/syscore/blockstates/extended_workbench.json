@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/extended_workbench"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/extended_workbench_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/extended_workbench_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/extended_workbench_locked"
+    }
+  }
+}

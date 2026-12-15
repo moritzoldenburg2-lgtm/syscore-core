@@ -1,0 +1,41 @@
+package de.mts.syscore.platform.registry;
+
+import de.mts.syscore.SysCoreConstants;
+import de.mts.syscore.platform.menu.AutocrafterMenu;
+import de.mts.syscore.platform.menu.ExtendedWorkbenchMenu;
+import de.mts.syscore.platform.menu.Tier1MachineMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * DeferredRegister for all SysCore Core MenuTypes.
+ */
+public final class ModMenus {
+
+    public static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, SysCoreConstants.MOD_ID);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<Tier1MachineMenu>> TIER1_MACHINE =
+            MENUS.register("tier1_machine", () -> new MenuType<>(
+                    (containerId, inv) -> new Tier1MachineMenu(ModMenus.TIER1_MACHINE.get(), containerId, inv),
+                    FeatureFlags.DEFAULT_FLAGS
+            ));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ExtendedWorkbenchMenu>> EXTENDED_WORKBENCH =
+            MENUS.register("extended_workbench", () -> new MenuType<>(
+                    (containerId, inv) -> new ExtendedWorkbenchMenu(ModMenus.EXTENDED_WORKBENCH.get(), containerId, inv),
+                    FeatureFlags.DEFAULT_FLAGS
+            ));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AutocrafterMenu>> AUTOCRAFTER =
+            MENUS.register("autocrafter", () -> new MenuType<>(
+                    (containerId, inv) -> new AutocrafterMenu(ModMenus.AUTOCRAFTER.get(), containerId, inv),
+                    FeatureFlags.DEFAULT_FLAGS
+            ));
+
+    private ModMenus() {
+    }
+}

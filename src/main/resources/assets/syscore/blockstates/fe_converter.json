@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/fe_converter"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/fe_converter_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/fe_converter_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/fe_converter_locked"
+    }
+  }
+}

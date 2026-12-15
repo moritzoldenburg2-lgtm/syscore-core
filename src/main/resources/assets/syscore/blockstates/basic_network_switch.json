@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/basic_network_switch"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/basic_network_switch_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/basic_network_switch_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/basic_network_switch_locked"
+    }
+  }
+}

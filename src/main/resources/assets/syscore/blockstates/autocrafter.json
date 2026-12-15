@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/autocrafter"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/autocrafter_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/autocrafter_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/autocrafter_locked"
+    }
+  }
+}

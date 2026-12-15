@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "syscore:item/iron_ingot",
+    "tints": [
+      { "type": "syscore:material_tint" }
+    ]
+  }
+}

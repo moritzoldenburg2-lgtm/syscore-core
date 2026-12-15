@@ -1,0 +1,25 @@
+{
+  "chapterId": "01_getting_started",
+  "namespace": "syscore",
+  "sortOrder": 1,
+  "title": "Erste Schritte mit SysCore",
+  "category": "basics",
+  "pages": [
+    {
+      "title": "Willkommen bei SysCore Core",
+      "body": "SysCore Core bildet das industrielle Fundament für 400V-Drehstromnetze, Punkt-zu-Punkt-Datenleitungen, Fluidlogistik und Tier-1-Fertigungsmaschinen. Alle Netzwerke arbeiten nach dem Zero-Tick-Prinzip und berechnen sich nur bei Topologie- oder Laständerungen.",
+      "iconItemId": "syscore:syscore_manual"
+    },
+    {
+      "title": "Tier-1 Maschinen & Crafting",
+      "body": "Starte mit dem FE-zu-400V-Umrichter und verbinde Universalkabel 400V mit Brecher, Plattenbieger, Drahtzieherei, Elektroofen und Montageautomat. Die Erweiterte Werkbank zieht fehlende Zutaten direkt aus angrenzenden Kisten, und der Autocrafter fertigt gesperrte 3x3-Muster deterministisch.",
+      "iconItemId": "syscore:crusher",
+      "recipeId": "syscore:crusher/iron_ore_to_dust"
+    },
+    {
+      "title": "AR-Industriebrille & Auto-Build",
+      "body": "Trage die AR-Industriebrille im Kopfslot und blicke auf einen Multiblock-Controller, um Hologramme (Grün = korrekt, Blau = fehlt, Rot = falscher Block) zu sehen. Halte Rechtsklick gedrückt, um fehlende Blöcke von unten nach oben automatisch aus deinem Inventar zu setzen.",
+      "iconItemId": "syscore:ar_goggles"
+    }
+  ]
+}

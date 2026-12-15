@@ -1,0 +1,24 @@
+{
+  "chapterId": "02_power_and_data",
+  "namespace": "syscore",
+  "sortOrder": 2,
+  "title": "400V 3-Phase Power & Data Networks",
+  "category": "engineering",
+  "pages": [
+    {
+      "title": "400V 3-Phase & 50Hz Frequency Physics",
+      "body": "SysCore operates on 400V 3-phase AC (L1/L2/L3 + N) at a nominal 50 Hz. Running above 50 Hz (e.g. 60 Hz) speeds up machines at the cost of lower efficiency and higher current draw. Overcurrent, phase imbalance, or out-of-range frequency triggers a deterministic lockout — never explosions.",
+      "iconItemId": "syscore:fe_converter"
+    },
+    {
+      "title": "Data Cables, Switches & VLANs",
+      "body": "Copper Data Cables (1000 Mbps) are strictly point-to-point. Splitting a cable triggers CABLE_SPLIT_ERROR — use a Basic Network Switch (4000 Mbps backplane) to fan out 3 or more devices. VLANs isolate traffic until a Router grants telemetry-read or control-write rules.",
+      "iconItemId": "syscore:basic_network_switch"
+    },
+    {
+      "title": "Diagnosing with the Network Tester",
+      "body": "When cumulative bandwidth exceeds a link limit (BANDWIDTH_OVERLOAD), affected downstream devices vanish from digital overviews. Right-click any cable, switch, or machine with the Network Tester to pinpoint the exact saturated link or lockout.",
+      "iconItemId": "syscore:network_tester"
+    }
+  ]
+}

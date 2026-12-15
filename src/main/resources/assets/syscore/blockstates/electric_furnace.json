@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/electric_furnace"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/electric_furnace_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/electric_furnace_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/electric_furnace_locked"
+    }
+  }
+}

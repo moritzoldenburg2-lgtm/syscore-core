@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "syscore:item/tin_plate",
+    "tints": [
+      { "type": "syscore:material_tint" }
+    ]
+  }
+}

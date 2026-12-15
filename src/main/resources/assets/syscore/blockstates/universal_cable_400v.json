@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/universal_cable_400v"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/universal_cable_400v_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/universal_cable_400v_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/universal_cable_400v_locked"
+    }
+  }
+}

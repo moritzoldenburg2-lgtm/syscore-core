@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "active=false,locked=false": {
+      "model": "syscore:block/crusher"
+    },
+    "active=true,locked=false": {
+      "model": "syscore:block/crusher_active"
+    },
+    "active=false,locked=true": {
+      "model": "syscore:block/crusher_locked"
+    },
+    "active=true,locked=true": {
+      "model": "syscore:block/crusher_locked"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "chapterId": "01_getting_started",
+  "namespace": "syscore",
+  "sortOrder": 1,
+  "title": "Getting Started with SysCore",
+  "category": "basics",
+  "pages": [
+    {
+      "title": "Welcome to SysCore Core",
+      "body": "SysCore Core provides the industrial foundation for 400V 3-phase power grids, point-to-point data networks, fluid logistics, and Tier-1 processing machines. All networks run on a Zero-Tick topology engine that recalculates strictly on structural or load changes.",
+      "iconItemId": "syscore:syscore_manual"
+    },
+    {
+      "title": "Tier-1 Machines & Crafting",
+      "body": "Start with an FE-to-400V Converter and run 400V Universal Cables to your Crusher, Plate Bender, Wiremill, Electric Furnace, and Assembler. The Extended Workbench pulls missing ingredients from adjacent chests, while the Autocrafter executes locked 3x3 patterns deterministically.",
+      "iconItemId": "syscore:crusher",
+      "recipeId": "syscore:crusher/iron_ore_to_dust"
+    },
+    {
+      "title": "AR Goggles & Auto-Build",
+      "body": "Equip the AR Industrial Goggles in your helmet slot and look at a multiblock controller to inspect hologram overlays (Green = matched, Blue = missing, Red = wrong block). Hold right-click to auto-place missing blocks from bottom to top using your inventory.",
+      "iconItemId": "syscore:ar_goggles"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "itemGroup.syscore.core": "SysCore Core",
+
+  "block.syscore.universal_cable_400v": "Universal Cable 400V (3-Phase)",
+  "block.syscore.copper_data_cable": "Copper Data Cable (1 Gbps)",
+  "block.syscore.basic_fluid_pipe": "Basic Fluid Pipe",
+  "block.syscore.basic_network_switch": "Basic Network Switch (6-Port)",
+  "block.syscore.fe_converter": "FE-to-400V Converter",
+  "block.syscore.crusher": "Crusher (Tier 1)",
+  "block.syscore.plate_bender": "Plate Bender (Tier 1)",
+  "block.syscore.wiremill": "Wiremill (Tier 1)",
+  "block.syscore.electric_furnace": "Electric Furnace (Tier 1)",
+  "block.syscore.assembler": "Assembler (Tier 1)",
+  "block.syscore.extended_workbench": "Extended Workbench",
+  "block.syscore.autocrafter": "Autocrafter",
+
+  "item.syscore.ar_goggles": "AR Industrial Goggles",
+  "item.syscore.syscore_manual": "SysCore Manual",
+  "item.syscore.network_tester": "Network & Electrical Tester",
+
+  "lockout.syscore.none": "No Fault",
+  "lockout.syscore.overcurrent": "Overcurrent Trip",
+  "lockout.syscore.voltage_mismatch": "Voltage Mismatch",
+  "lockout.syscore.sync_mismatch": "Sync Mismatch",
+  "lockout.syscore.freq_out_of_range": "Frequency Out of Range",
+  "lockout.syscore.phase_imbalance": "Phase Imbalance",
+  "lockout.syscore.cable_split_error": "Cable Split Error (Switch Required)",
+  "lockout.syscore.bandwidth_overload": "Bandwidth Overload",
+  "lockout.syscore.switch_overload": "Switch Backplane Overload",
+  "lockout.syscore.thermal_overload": "Thermal Overload",
+  "lockout.syscore.high_latency": "High Latency",
+  "lockout.syscore.manual_trip": "Manual Trip",
+
+  "state.syscore.idle": "Idle",
+  "state.syscore.running": "Running",
+  "state.syscore.lockout": "Lockout",
+  "state.syscore.tripped": "Tripped",
+
+  "ui.syscore.voltage": "Voltage",
+  "ui.syscore.current": "Current",
+  "ui.syscore.frequency": "Frequency",
+  "ui.syscore.bandwidth": "Bandwidth",
+  "ui.syscore.latency": "Latency",
+  "ui.syscore.vlan": "VLAN",
+  "ui.syscore.manual.prev": "Previous",
+  "ui.syscore.manual.next": "Next",
+
+  "diagnostic.syscore.power_ok": "Power OK: %s V | %s A | %s Hz",
+  "diagnostic.syscore.data_ok": "Data OK: %s / %s Mbps | Latency %s ms | VLAN %s",
+  "diagnostic.syscore.bandwidth_overload": "BANDWIDTH OVERLOAD: %s / %s Mbps — Downstream devices dropped!",
+  "diagnostic.syscore.cable_split": "CABLE SPLIT ERROR: Data cables are point-to-point. Use a Switch!"
+}
