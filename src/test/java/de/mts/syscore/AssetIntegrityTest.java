@@ -95,6 +95,81 @@ class AssetIntegrityTest {
         }
     }
 
+    @Test
+    void allBlockAndItemModelsReferenceValid16x16Textures() throws IOException {
+        Path blockModelsDir = RESOURCES_ROOT.resolve("assets/syscore/models/block");
+        Path itemModelsDir = RESOURCES_ROOT.resolve("assets/syscore/models/item");
+        Path texturesRoot = RESOURCES_ROOT.resolve("assets/syscore/textures");
+
+        try (var stream = Files.list(blockModelsDir)) {
+            List<Path> blockModels = stream.filter(p -> p.toString().endsWith(".json")).toList();
+            assertEquals(36, blockModels.size(), "Expected 36 block models (12 blocks x 3 states)");
+            for (Path modelPath : blockModels) {
+                JsonObject model = parseJson(modelPath);
+                JsonObject textures = model.getAsJsonObject("textures");
+                assertNotNull(textures, "Missing textures object in " + modelPath);
+                for (String key : textures.keySet()) {
+                    String ref = textures.get(key).getAsString();
+                    assertTrue(ref.startsWith("syscore:"), "Unexpected texture namespace in " + modelPath + ": " + ref);
+                    Path pngPath = texturesRoot.resolve(ref.substring("syscore:".length()) + ".png");
+                    assertTrue(Files.exists(pngPath), "Missing referenced block texture: " + pngPath + " (from " + modelPath + ")");
+                    BufferedImage img = ImageIO.read(pngPath.toFile());
+                    assertNotNull(img, "Failed to decode PNG: " + pngPath);
+                    assertEquals(16, img.getWidth(), "Texture width must be 16: " + pngPath);
+                    assertEquals(16, img.getHeight(), "Texture height must be 16: " + pngPath);
+                }
+            }
+        }
+
+        try (var stream = Files.list(itemModelsDir)) {
+            List<Path> itemModels = stream.filter(p -> p.toString().endsWith(".json")).toList();
+            assertFalse(itemModels.isEmpty(), "Expected item models");
+            for (Path modelPath : itemModels) {
+                JsonObject model = parseJson(modelPath);
+                JsonObject textures = model.getAsJsonObject("textures");
+                assertNotNull(textures, "Missing textures object in " + modelPath);
+                for (String key : textures.keySet()) {
+                    String ref = textures.get(key).getAsString();
+                    assertTrue(ref.startsWith("syscore:"), "Unexpected texture namespace in " + modelPath + ": " + ref);
+                    Path pngPath = texturesRoot.resolve(ref.substring("syscore:".length()) + ".png");
+                    assertTrue(Files.exists(pngPath), "Missing referenced item texture: " + pngPath + " (from " + modelPath + ")");
+                    BufferedImage img = ImageIO.read(pngPath.toFile());
+                    assertNotNull(img, "Failed to decode PNG: " + pngPath);
+                    assertEquals(16, img.getWidth(), "Texture width must be 16: " + pngPath);
+                    assertEquals(16, img.getHeight(), "Texture height must be 16: " + pngPath);
+                }
+            }
+        }
+    }
+
+    @Test
+    void materialTemplateTexturesAreNeutralGrayscale() throws IOException {
+        Path itemTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/item");
+        for (String name : List.of("material_ingot.png", "material_dust.png", "material_ore.png",
+                "material_plate.png", "material_wire.png", "material_wafer.png")) {
+            BufferedImage img = ImageIO.read(itemTexDir.resolve(name).toFile());
+            assertNotNull(img, "Missing material template: " + name);
+            assertEquals(16, img.getWidth());
+            assertEquals(16, img.getHeight());
+            int opaquePixels = 0;
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int argb = img.getRGB(x, y);
+                    int a = (argb >>> 24) & 0xFF;
+                    if (a > 0) {
+                        opaquePixels++;
+                        int r = (argb >>> 16) & 0xFF;
+                        int g = (argb >>> 8) & 0xFF;
+                        int b = argb & 0xFF;
+                        assertTrue(r == g && g == b,
+                                "Non-grayscale pixel in " + name + " at (" + x + "," + y + "): rgb(" + r + "," + g + "," + b + ")");
+                    }
+                }
+            }
+            assertTrue(opaquePixels >= 40, "Material template too empty: " + name);
+        }
+    }
+
     private static JsonObject parseJson(Path path) throws IOException {
         String raw = Files.readString(path, StandardCharsets.UTF_8);
         JsonObject obj = GSON.fromJson(raw, JsonObject.class);

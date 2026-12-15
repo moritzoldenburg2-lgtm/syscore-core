@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "syscore:block/chassis_tier1"
+    "particle": "syscore:block/chassis_tier1",
+    "down": "syscore:block/chassis_tier1_bottom",
+    "up": "syscore:block/extended_workbench_top",
+    "north": "syscore:block/extended_workbench_front",
+    "south": "syscore:block/chassis_tier1",
+    "west": "syscore:block/chassis_tier1",
+    "east": "syscore:block/chassis_tier1"
   }
 }

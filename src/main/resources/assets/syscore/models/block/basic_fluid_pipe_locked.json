@@ -1,12 +1,6 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "particle": "syscore:block/fluid_pipe",
-    "down": "syscore:block/fluid_pipe",
-    "up": "syscore:block/fluid_pipe",
-    "north": "syscore:block/led_lockout",
-    "south": "syscore:block/fluid_pipe",
-    "west": "syscore:block/fluid_pipe",
-    "east": "syscore:block/fluid_pipe"
+    "all": "syscore:block/fluid_pipe_locked"
   }
 }

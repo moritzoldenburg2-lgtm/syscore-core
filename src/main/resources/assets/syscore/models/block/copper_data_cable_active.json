@@ -1,12 +1,6 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "particle": "syscore:block/data_cable",
-    "down": "syscore:block/data_cable",
-    "up": "syscore:block/data_cable",
-    "north": "syscore:block/led_ok",
-    "south": "syscore:block/data_cable",
-    "west": "syscore:block/data_cable",
-    "east": "syscore:block/data_cable"
+    "all": "syscore:block/data_cable_active"
   }
 }
