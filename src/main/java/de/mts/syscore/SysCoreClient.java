@@ -53,6 +53,7 @@ public class SysCoreClient {
         modEventBus.addListener(this::onRegisterItemTintSources);
 
         NeoForge.EVENT_BUS.addListener(this::onClientTickPost);
+        NeoForge.EVENT_BUS.addListener(this::onRenderGuiLayerPost);
 
         SysCoreManualItem.setClientOpenHook(player -> {
             Minecraft mc = Minecraft.getInstance();
@@ -77,4 +78,11 @@ public class SysCoreClient {
     private void onClientTickPost(ClientTickEvent.Post event) {
         ArVisionClientRenderer.onClientTick();
     }
+
+    private void onRenderGuiLayerPost(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post event) {
+        if (event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR)) {
+            ArVisionClientRenderer.renderHudOverlay(event.getGuiGraphics());
+        }
+    }
 }
+

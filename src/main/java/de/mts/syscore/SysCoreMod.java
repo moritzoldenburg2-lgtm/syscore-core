@@ -41,6 +41,8 @@ public class SysCoreMod {
         modEventBus.addListener(ModCapabilities::onRegisterCapabilities);
 
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(this::onBlockPlaced);
+        NeoForge.EVENT_BUS.addListener(this::onNeighborNotify);
 
         registerDefaultCoreMultiblocks();
     }
@@ -50,6 +52,20 @@ public class SysCoreMod {
                 Identifier.fromNamespaceAndPath(SysCoreConstants.MOD_ID, "manual_loader"),
                 new ManualReloadListener()
         );
+    }
+
+    private void onBlockPlaced(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && event.getPlacedBlock().getBlock() instanceof de.mts.syscore.platform.block.AbstractSysCoreBlock) {
+            de.mts.syscore.platform.network.WorldNetworkBridge.recomputeAround(serverLevel, event.getPos());
+        }
+    }
+
+    private void onNeighborNotify(net.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent event) {
+        if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && event.getState().getBlock() instanceof de.mts.syscore.platform.block.AbstractSysCoreBlock) {
+            de.mts.syscore.platform.network.WorldNetworkBridge.recomputeAround(serverLevel, event.getPos());
+        }
     }
 
     private static void registerDefaultCoreMultiblocks() {

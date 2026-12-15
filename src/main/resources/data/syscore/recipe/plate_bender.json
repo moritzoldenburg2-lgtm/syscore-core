@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IPI",
+    "IAI",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:piston",
+    "A": "minecraft:anvil",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "syscore:plate_bender",
+    "count": 1
+  }
+}

@@ -40,6 +40,9 @@ public class NetworkTesterItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
+        if (level instanceof ServerLevel serverLevel) {
+            de.mts.syscore.platform.network.WorldNetworkBridge.recomputeAround(serverLevel, pos);
+        }
         BlockEntity be = level.getBlockEntity(pos);
         Component report = buildDiagnosticReport(be);
         if (report == null) {

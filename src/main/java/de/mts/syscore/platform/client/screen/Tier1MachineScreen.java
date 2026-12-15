@@ -1,14 +1,11 @@
 package de.mts.syscore.platform.client.screen;
 
-import de.mts.syscore.core.api.LockoutReason;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import de.mts.syscore.platform.menu.Tier1MachineMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-
-import java.util.Locale;
 
 /**
  * Industrial dark-themed screen for all 5 Tier-1 machines using NeoForge 26.1.2 GuiGraphicsExtractor.
@@ -27,15 +24,22 @@ public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu
 
         SysCoreUiTheme.drawIndustrialFrame(gui, x, y, this.imageWidth, this.imageHeight);
         SysCoreUiTheme.drawStatusLed(gui, x + 158, y + 10, menu.getMachineState());
-        SysCoreUiTheme.drawProgressBar(gui, x + 56, y + 34, 64, 10, menu.getProgressRatio(), SysCoreUiTheme.ACCENT_BLUE);
-        SysCoreUiTheme.drawTelemetryStrip(gui, this.font, x + 13, y + 52, menu.getVoltageV(), menu.getCurrentA(), menu.getFrequencyHz());
 
-        LockoutReason lockout = menu.getLockoutReason();
-        if (lockout != LockoutReason.NONE) {
-            String key = "lockout.syscore." + lockout.name().toLowerCase(Locale.ROOT);
-            gui.fill(x + 13, y + 68, x + 163, y + 80, 0xFF3A1616);
-            gui.outline(x + 13, y + 68, 150, 12, SysCoreUiTheme.LED_LOCKOUT);
-            gui.text(this.font, Component.translatable(key), x + 16, y + 70, SysCoreUiTheme.LED_LOCKOUT, false);
-        }
+        // Machine input & output slot frames
+        SysCoreUiTheme.drawSlotFrame(gui, x + 16, y + 26);
+        SysCoreUiTheme.drawSlotFrame(gui, x + 36, y + 26);
+        SysCoreUiTheme.drawSlotFrame(gui, x + 124, y + 26, SysCoreUiTheme.ACCENT_BLUE);
+        SysCoreUiTheme.drawSlotFrame(gui, x + 144, y + 26, SysCoreUiTheme.ACCENT_BLUE);
+
+        // Progress bar between input and output
+        SysCoreUiTheme.drawProgressBar(gui, x + 58, y + 29, 60, 10, menu.getProgressRatio(), SysCoreUiTheme.ACCENT_CYAN);
+
+        // Live electrical telemetry strip & optional lockout banner
+        SysCoreUiTheme.drawTelemetryStrip(gui, this.font, x + 13, y + 48, menu.getVoltageV(), menu.getCurrentA(), menu.getFrequencyHz());
+        SysCoreUiTheme.drawLockoutBanner(gui, this.font, x + 13, y + 66, 150, menu.getLockoutReason());
+
+        // Standard player inventory slot frames
+        SysCoreUiTheme.drawPlayerInventorySlots(gui, x, y, 84);
     }
 }
+

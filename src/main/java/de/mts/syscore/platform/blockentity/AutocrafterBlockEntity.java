@@ -160,7 +160,7 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity implement
         if (menuTypeSupplier == null) {
             return null;
         }
-        return new AutocrafterMenu(menuTypeSupplier.get(), containerId, playerInventory, containerData);
+        return new AutocrafterMenu(menuTypeSupplier.get(), containerId, playerInventory, patternSlots, inputBuffer, outputBuffer, containerData);
     }
 
     @Override

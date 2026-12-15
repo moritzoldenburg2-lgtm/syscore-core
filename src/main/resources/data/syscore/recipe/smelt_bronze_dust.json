@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:bronze_dust",
+  "result": {
+    "id": "syscore:bronze_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

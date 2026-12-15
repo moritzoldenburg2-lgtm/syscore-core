@@ -47,6 +47,11 @@ public class SysCoreManualScreen extends Screen {
             }).bounds(left + 8, top + 24 + i * 20, 88, 18).build());
         }
 
+        // Periodic Table (118 Elements) quick-access button
+        addRenderableWidget(Button.builder(Component.translatable("ui.syscore.periodic_table.button"), b -> {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new PeriodicTableScreen(this));
+        }).bounds(left + 8, top + panelH - 26, 88, 18).build());
+
         // Prev / Next page buttons
         addRenderableWidget(Button.builder(Component.translatable("ui.syscore.manual.prev"), b -> {
             if (selectedPageIndex > 0) {

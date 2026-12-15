@@ -25,21 +25,29 @@ public class AutocrafterScreen extends AbstractContainerScreen<AutocrafterMenu> 
         SysCoreUiTheme.drawIndustrialFrame(gui, x, y, this.imageWidth, this.imageHeight);
         SysCoreUiTheme.drawStatusLed(gui, x + 158, y + 10, menu.getMachineState());
 
-        // Locked 3x3 pattern visual box
+        // 3x3 pattern slots (left)
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
-                gui.fill(x + 16 + c * 16, y + 20 + r * 16, x + 30 + c * 16, y + 34 + r * 16, SysCoreUiTheme.BG_DARK);
-                gui.outline(x + 16 + c * 16, y + 20 + r * 16, 14, 14, SysCoreUiTheme.BORDER);
+                SysCoreUiTheme.drawSlotFrame(gui, x + 8 + c * 18, y + 17 + r * 18, SysCoreUiTheme.ACCENT_AMBER);
             }
         }
-        // Output 2x2 buffer visual box
+        // 3x3 input buffer (center)
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 3; c++) {
+                SysCoreUiTheme.drawSlotFrame(gui, x + 68 + c * 18, y + 17 + r * 18);
+            }
+        }
+        // 2x2 output buffer (right)
         for (int r = 0; r < 2; r++) {
             for (int c = 0; c < 2; c++) {
-                gui.fill(x + 116 + c * 18, y + 26 + r * 18, x + 132 + c * 18, y + 42 + r * 18, SysCoreUiTheme.BG_DARK);
-                gui.outline(x + 116 + c * 18, y + 26 + r * 18, 16, 16, SysCoreUiTheme.ACCENT_BLUE);
+                SysCoreUiTheme.drawSlotFrame(gui, x + 130 + c * 18, y + 26 + r * 18, SysCoreUiTheme.ACCENT_BLUE);
             }
         }
         String modeLabel = menu.isEnabledFlag() ? "AUTO: ON" : "AUTO: OFF";
-        gui.text(this.font, modeLabel, x + 114, y + 66, SysCoreUiTheme.TEXT_PRIMARY, false);
+        gui.text(this.font, modeLabel, x + 124, y + 66, SysCoreUiTheme.TEXT_PRIMARY, false);
+
+        // Player inventory slot frames
+        SysCoreUiTheme.drawPlayerInventorySlots(gui, x, y, 84);
     }
 }
+

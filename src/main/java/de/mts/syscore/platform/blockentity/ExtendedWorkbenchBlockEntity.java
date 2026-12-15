@@ -135,7 +135,7 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         if (menuTypeSupplier == null) {
             return null;
         }
-        return new ExtendedWorkbenchMenu(menuTypeSupplier.get(), containerId, playerInventory, containerData);
+        return new ExtendedWorkbenchMenu(menuTypeSupplier.get(), containerId, playerInventory, craftingGrid, containerData, this);
     }
 
     @Override

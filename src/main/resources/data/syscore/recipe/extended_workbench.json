@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "IWI",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "W": "minecraft:crafting_table",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "syscore:extended_workbench",
+    "count": 1
+  }
+}

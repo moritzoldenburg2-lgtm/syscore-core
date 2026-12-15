@@ -68,17 +68,43 @@ class AssetIntegrityTest {
     void bilingualManualJsonChaptersLoadIntoManualRegistry() throws IOException {
         ManualRegistry registry = new ManualRegistry();
         for (String lang : List.of("de_de", "en_us")) {
-            for (String chapterFile : List.of("01_getting_started.json", "02_power_and_data.json")) {
+            for (String chapterFile : List.of("01_getting_started.json", "02_power_and_data.json", "03_materials_and_machines.json")) {
                 Path p = RESOURCES_ROOT.resolve("data/syscore/syscore_manual/" + lang + "/" + chapterFile);
                 assertTrue(Files.exists(p), "Missing manual chapter: " + p);
                 registry.loadFromJson(lang, Files.readString(p, StandardCharsets.UTF_8));
             }
             List<ManualChapter> chapters = registry.getChapters(lang);
-            assertEquals(2, chapters.size());
+            assertEquals(3, chapters.size());
             assertTrue(chapters.get(0).sortOrder() < chapters.get(1).sortOrder());
+            assertTrue(chapters.get(1).sortOrder() < chapters.get(2).sortOrder());
             for (ManualChapter ch : chapters) {
                 assertFalse(ch.pages().isEmpty(), "Manual chapter has no pages: " + ch.chapterId());
             }
+        }
+    }
+
+    @Test
+    void survivalLootTablesRecipesAndPickaxeTagsAreValidJson() throws IOException {
+        Path pickaxeTag = RESOURCES_ROOT.resolve("data/minecraft/tags/block/mineable/pickaxe.json");
+        assertTrue(Files.exists(pickaxeTag), "Missing pickaxe mineable tag");
+        assertNotNull(parseJson(pickaxeTag).getAsJsonArray("values"));
+
+        for (String blockId : CORE_BLOCKS) {
+            Path lootPath = RESOURCES_ROOT.resolve("data/syscore/loot_table/blocks/" + blockId + ".json");
+            assertTrue(Files.exists(lootPath), "Missing block loot table: " + lootPath);
+            JsonObject loot = parseJson(lootPath);
+            assertTrue(loot.has("pools"), "Loot table missing pools: " + blockId);
+
+            Path recipePath = RESOURCES_ROOT.resolve("data/syscore/recipe/" + blockId + ".json");
+            assertTrue(Files.exists(recipePath), "Missing crafting recipe: " + recipePath);
+            JsonObject recipe = parseJson(recipePath);
+            assertTrue(recipe.has("result"), "Recipe missing result: " + blockId);
+        }
+
+        for (String toolId : List.of("syscore_manual", "ar_goggles", "network_tester")) {
+            Path recipePath = RESOURCES_ROOT.resolve("data/syscore/recipe/" + toolId + ".json");
+            assertTrue(Files.exists(recipePath), "Missing tool crafting recipe: " + recipePath);
+            assertTrue(parseJson(recipePath).has("result"));
         }
     }
 

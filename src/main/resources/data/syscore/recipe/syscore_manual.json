@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "IBI",
+    " R "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:book",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "syscore:syscore_manual",
+    "count": 1
+  }
+}

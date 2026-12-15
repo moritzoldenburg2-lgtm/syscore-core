@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IRI",
+    "IWI",
+    "IHI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "W": "syscore:extended_workbench",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "syscore:autocrafter",
+    "count": 1
+  }
+}

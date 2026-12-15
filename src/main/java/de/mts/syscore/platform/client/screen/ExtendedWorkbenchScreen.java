@@ -24,18 +24,23 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
 
         SysCoreUiTheme.drawIndustrialFrame(gui, x, y, this.imageWidth, this.imageHeight);
 
-        // 3x3 persistent crafting grid visual outline
+        // 3x3 persistent crafting grid slot frames (aligned to Menu 30, 17)
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
-                gui.fill(x + 28 + c * 18, y + 18 + r * 18, x + 44 + c * 18, y + 34 + r * 18, SysCoreUiTheme.BG_DARK);
-                gui.outline(x + 28 + c * 18, y + 18 + r * 18, 16, 16, SysCoreUiTheme.BORDER);
+                SysCoreUiTheme.drawSlotFrame(gui, x + 30 + c * 18, y + 17 + r * 18);
             }
         }
-        // Result slot box
-        gui.fill(x + 122, y + 34, x + 142, y + 54, SysCoreUiTheme.BG_DARK);
-        gui.outline(x + 122, y + 34, 20, 20, SysCoreUiTheme.ACCENT_BLUE);
+        // Arrow indicator
+        gui.text(this.font, "=>", x + 94, y + 39, SysCoreUiTheme.ACCENT_CYAN, false);
+
+        // Result slot frame (aligned to Menu 124, 35)
+        SysCoreUiTheme.drawSlotFrame(gui, x + 124, y + 35, SysCoreUiTheme.ACCENT_BLUE);
 
         String adjText = "Adj. Inv: " + menu.getAdjacentInventoryCount();
-        gui.text(this.font, adjText, x + 94, y + 64, SysCoreUiTheme.TEXT_MUTED, false);
+        gui.text(this.font, adjText, x + 92, y + 62, SysCoreUiTheme.TEXT_MUTED, false);
+
+        // Player inventory slot frames
+        SysCoreUiTheme.drawPlayerInventorySlots(gui, x, y, 84);
     }
 }
+

@@ -92,6 +92,54 @@ public final class ArVisionClientRenderer {
         }
     }
 
+    /**
+     * Renders a compact SysCore CI AR HUD panel while wearing AR Goggles and aiming at a Multiblock Controller.
+     */
+    public static void renderHudOverlay(net.minecraft.client.gui.GuiGraphicsExtractor gui) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || lastValidationResult == null || lastPatternId == null) {
+            return;
+        }
+        if (!ArGogglesItem.isWearingArGoggles(mc.player)) {
+            return;
+        }
+        var font = mc.font;
+        int x = 10;
+        int y = 10;
+        int w = 188;
+        int h = lastValidationResult.valid() ? 48 : 62;
+
+        de.mts.syscore.platform.client.ui.SysCoreUiTheme.drawIndustrialFrame(gui, x, y, w, h);
+        gui.text(font, "AR VISION // " + lastPatternId, x + 8, y + 8, de.mts.syscore.platform.client.ui.SysCoreUiTheme.ACCENT_CYAN, false);
+
+        int statusColor = lastValidationResult.valid()
+                ? de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_OK
+                : (!lastValidationResult.wrongBlockPositions().isEmpty()
+                        ? de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_LOCKOUT
+                        : de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_WARN);
+        String statusText = lastValidationResult.valid()
+                ? "STATUS: STRUCTURE VALID"
+                : String.format(
+                        java.util.Locale.ROOT,
+                        "OK: %d | MISS: %d | ERR: %d",
+                        lastValidationResult.matchedPositions().size(),
+                        lastValidationResult.missingPositions().size(),
+                        lastValidationResult.wrongBlockPositions().size()
+                );
+        gui.text(font, statusText, x + 8, y + 22, statusColor, false);
+
+        if (!lastValidationResult.valid()) {
+            gui.text(
+                    font,
+                    net.minecraft.network.chat.Component.translatable("ui.syscore.ar.autobuild_hint"),
+                    x + 8,
+                    y + 38,
+                    de.mts.syscore.platform.client.ui.SysCoreUiTheme.TEXT_MUTED,
+                    false
+            );
+        }
+    }
+
     private static MultiblockPattern findPatternForController(String blockId) {
         for (MultiblockPattern pattern : MultiblockRegistry.getInstance().getAllPatterns()) {
             boolean matches = pattern.getRequirements().stream()
@@ -103,3 +151,4 @@ public final class ArVisionClientRenderer {
         return null;
     }
 }
+

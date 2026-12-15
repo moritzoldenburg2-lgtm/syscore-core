@@ -1,0 +1,19 @@
+{
+  "chapterId": "syscore:materials_and_machines",
+  "sortOrder": 30,
+  "title": "Materials, Machines & AR",
+  "pages": [
+    {
+      "title": "Periodic Table (118 Elements)",
+      "body": "SysCore Core includes all 118 IUPAC elements plus core industrial alloys (Steel, Bronze, Brass). Use the 'Periodic Table' button in the sidebar to inspect every element's atomic number, melting point, state, and forms. Future add-ons unlock dormant elements seamlessly."
+    },
+    {
+      "title": "Tier-1 Machines & Crafting",
+      "body": "Crusher, Plate Bender, Wiremill, Electric Furnace, and Assembler operate on 400V / 50Hz 3-phase power. The Extended Workbench keeps its 3x3 grid persistent and automatically refills from adjacent chests. The Autocrafter automates repeatable 3x3 recipes."
+    },
+    {
+      "title": "AR Industrial Goggles & Auto-Build",
+      "body": "Equip the AR Industrial Goggles in your head slot and look at any Multiblock Controller (e.g. FE Converter). The AR HUD displays matched, missing, and wrong blocks live. Hold Right-Click to auto-place missing blocks from your inventory (or freely in Creative mode)."
+    }
+  ]
+}

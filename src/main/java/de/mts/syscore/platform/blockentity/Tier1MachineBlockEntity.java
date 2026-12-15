@@ -152,7 +152,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity implemen
         if (menuTypeSupplier == null) {
             return null;
         }
-        return new Tier1MachineMenu(menuTypeSupplier.get(), containerId, playerInventory, containerData);
+        return new Tier1MachineMenu(menuTypeSupplier.get(), containerId, playerInventory, inventory, containerData);
     }
 
     @Override
