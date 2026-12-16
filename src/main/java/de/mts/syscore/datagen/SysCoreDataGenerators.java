@@ -1,6 +1,7 @@
 package de.mts.syscore.datagen;
 
 import com.google.gson.JsonArray;
+import de.mts.syscore.qol.clipboard.data.ClipboardLang;
 import com.google.gson.JsonObject;
 import de.mts.syscore.SysCoreConstants;
 import de.mts.syscore.core.material.MaterialDefinition;
@@ -1822,6 +1823,8 @@ public final class SysCoreDataGenerators {
             putBlock(de, en, "nuclear_cell", "Kernbrut- & Aufbereitungszelle (Tier 1)", "Nuclear Breeder & Reprocessing Cell (Tier 1)");
             putBlock(de, en, "extended_workbench", "Erweiterte Werkbank", "Extended Workbench");
             putBlock(de, en, "autocrafter", "Autocrafter", "Autocrafter");
+
+            ClipboardLang.contribute((k, d, e) -> put(de, en, k, d, e));
 
             // 25 Vanilla+ / Industrial-Precision elemental tools
             for (SysCoreToolTier tier : SysCoreToolTier.values()) {

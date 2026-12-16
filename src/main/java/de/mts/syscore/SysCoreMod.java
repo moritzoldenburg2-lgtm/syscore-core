@@ -48,6 +48,7 @@ public class SysCoreMod {
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_TABS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
+        de.mts.syscore.qol.clipboard.ClipboardModule.register(modEventBus);
 
         modEventBus.addListener(ModPayloads::onRegisterPayloads);
         modEventBus.addListener(ModCapabilities::onRegisterCapabilities);

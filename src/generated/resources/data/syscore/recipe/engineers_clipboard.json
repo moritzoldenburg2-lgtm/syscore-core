@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "#c:dyes/black",
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:paper",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    " I ",
+    "DPD",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:engineers_clipboard"
+  }
+}
