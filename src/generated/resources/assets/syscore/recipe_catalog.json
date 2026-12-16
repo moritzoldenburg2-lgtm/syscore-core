@@ -7861,6 +7861,36 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:cobalt_paxe",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_pickaxe"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_axe"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_paxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:cobalt_pickaxe",
       "item_inputs": [
         {
@@ -8767,7 +8797,7 @@
         },
         {
           "amount": 2,
-          "id": "syscore:carbon_rod"
+          "id": "syscore:tungsten_rod"
         }
       ],
       "item_outputs": [
@@ -8807,7 +8837,7 @@
         },
         {
           "amount": 2,
-          "id": "syscore:carbon_rod"
+          "id": "syscore:tungsten_rod"
         }
       ],
       "item_outputs": [
@@ -8875,6 +8905,36 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:osmium_paxe",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:osmium_pickaxe"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:osmium_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:osmium_axe"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:tungsten_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:osmium_paxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:osmium_pickaxe",
       "item_inputs": [
         {
@@ -8883,7 +8943,7 @@
         },
         {
           "amount": 2,
-          "id": "syscore:carbon_rod"
+          "id": "syscore:tungsten_rod"
         }
       ],
       "item_outputs": [
@@ -8905,7 +8965,7 @@
         },
         {
           "amount": 2,
-          "id": "syscore:carbon_rod"
+          "id": "syscore:tungsten_rod"
         }
       ],
       "item_outputs": [
@@ -8927,7 +8987,7 @@
         },
         {
           "amount": 1,
-          "id": "syscore:carbon_rod"
+          "id": "syscore:tungsten_rod"
         }
       ],
       "item_outputs": [
@@ -9367,7 +9427,7 @@
         },
         {
           "amount": 2,
-          "id": "minecraft:stick"
+          "id": "syscore:wooden_rod"
         }
       ],
       "item_outputs": [
@@ -9407,7 +9467,7 @@
         },
         {
           "amount": 2,
-          "id": "minecraft:stick"
+          "id": "syscore:wooden_rod"
         }
       ],
       "item_outputs": [
@@ -9475,6 +9535,36 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:silver_paxe",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_pickaxe"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:silver_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:silver_axe"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:wooden_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_paxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:silver_pickaxe",
       "item_inputs": [
         {
@@ -9483,7 +9573,7 @@
         },
         {
           "amount": 2,
-          "id": "minecraft:stick"
+          "id": "syscore:wooden_rod"
         }
       ],
       "item_outputs": [
@@ -9505,7 +9595,7 @@
         },
         {
           "amount": 2,
-          "id": "minecraft:stick"
+          "id": "syscore:wooden_rod"
         }
       ],
       "item_outputs": [
@@ -9527,7 +9617,7 @@
         },
         {
           "amount": 1,
-          "id": "minecraft:stick"
+          "id": "syscore:wooden_rod"
         }
       ],
       "item_outputs": [
@@ -9939,6 +10029,36 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:titanium_paxe",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_pickaxe"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:titanium_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:titanium_axe"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_paxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:titanium_pickaxe",
       "item_inputs": [
         {
@@ -9954,6 +10074,28 @@
         {
           "amount": 1,
           "id": "syscore:titanium_pickaxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:titanium_shears",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:titanium_plate"
+        },
+        {
+          "amount": 1,
+          "id": "minecraft:iron_ingot"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_shears"
         }
       ],
       "kind": "CRAFTING",
@@ -10013,7 +10155,7 @@
         },
         {
           "amount": 2,
-          "id": "syscore:tungsten_rod"
+          "id": "syscore:carbon_rod"
         }
       ],
       "item_outputs": [
@@ -10053,7 +10195,7 @@
         },
         {
           "amount": 2,
-          "id": "syscore:tungsten_rod"
+          "id": "syscore:carbon_rod"
         }
       ],
       "item_outputs": [
@@ -10121,6 +10263,36 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:tungsten_paxe",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_pickaxe"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_axe"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:carbon_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_paxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:tungsten_pickaxe",
       "item_inputs": [
         {
@@ -10129,13 +10301,35 @@
         },
         {
           "amount": 2,
-          "id": "syscore:tungsten_rod"
+          "id": "syscore:carbon_rod"
         }
       ],
       "item_outputs": [
         {
           "amount": 1,
           "id": "syscore:tungsten_pickaxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:tungsten_shears",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:tungsten_plate"
+        },
+        {
+          "amount": 1,
+          "id": "minecraft:iron_ingot"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_shears"
         }
       ],
       "kind": "CRAFTING",
@@ -10151,7 +10345,7 @@
         },
         {
           "amount": 2,
-          "id": "syscore:tungsten_rod"
+          "id": "syscore:carbon_rod"
         }
       ],
       "item_outputs": [
@@ -10173,7 +10367,7 @@
         },
         {
           "amount": 1,
-          "id": "syscore:tungsten_rod"
+          "id": "syscore:carbon_rod"
         }
       ],
       "item_outputs": [

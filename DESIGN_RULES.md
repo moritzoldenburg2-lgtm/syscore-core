@@ -26,6 +26,8 @@ Die CI gilt nicht überall gleich starr. Halte dich exakt an diese Trennung:
 1. **Klasse 1 – Vanilla-Äquivalente (Formtreue & Vanilla+):**
    - **Rohstoffe (1:1-Maske):** Barren, Nuggets, Stäube, Kristalle und Roh-Erze übernehmen exakt die bekannte Vanilla-Pixelmaske für maximale Inventar-Lesbarkeit.
    - **Werkzeuge & Scheren (Vanilla+ / Geschärfte Silhouette):** Orientieren sich klar an der diagonalen Vanilla-Grundform und -Größe (16x16), nutzen aber präzisere, schärfere und kantigere Klingen-, Spitzen- und Griff-Silhouetten (Industrial-Precision: schlankere Schneiden, definierte Metall-Zwinge/Kopfaufnahme, klarer Knauf) statt der rundlich-klobigen Vanilla-Konturen.
+     - *Paxe (Spitzhacke + Axt):* durchgehender diagonaler Stiel, scharfe Spitzhacken-Spitze links, kantige Axt-Klinge mit hellem 1px-Schliff rechts, verbreiterte Metall-Zwinge im Zentrum (`minecraft:item/handheld`).
+     - *Industrie-Scheren:* geöffnete Blechscheren-Silhouette mit längeren, gerade geschliffenen Klingen, kantigen Industrial-Slate-Griffbügeln und markantem `2x2px`-Gelenkbolzen (`minecraft:item/generated`). Details: `docs/TOOL_TIERS_SPEC.md`.
 2. **Klasse 2 – Eigenständige Items (Design-Freiheit):**
    - Gilt für alle neuen, technischen oder funktionalen Items **ohne** direktes Vanilla-Gegenstück (z. B. Brillen/AR-Visiere, Messgeräte, Netzwerktester, Handhelds, Schraubenschlüssel, Platinen, Kabel, Module).
    - **Verbot von erzwungenem Vanilla-Mapping:** Wandle solche Items **niemals** in artfremde Vanilla-Formen um.

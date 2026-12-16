@@ -52,8 +52,10 @@ public class SysCoreMod {
         modEventBus.addListener(ModPayloads::onRegisterPayloads);
         modEventBus.addListener(ModCapabilities::onRegisterCapabilities);
         modEventBus.addListener(SysCoreDataGenerators::onGatherClientData);
+        modEventBus.addListener(de.mts.syscore.registry.tool.ToolEvents::onCommonSetup);
 
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(de.mts.syscore.registry.tool.ToolEvents::onLivingIncomingDamage);
         NeoForge.EVENT_BUS.addListener(this::onBlockPlaced);
         NeoForge.EVENT_BUS.addListener(this::onNeighborNotify);
 

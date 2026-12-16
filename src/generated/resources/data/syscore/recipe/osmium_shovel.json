@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "H": "syscore:carbon_rod",
-    "M": "syscore:osmium_ingot"
+    "H": "#c:rods/tungsten",
+    "M": "#c:ingots/osmium"
   },
   "pattern": [
     " M ",

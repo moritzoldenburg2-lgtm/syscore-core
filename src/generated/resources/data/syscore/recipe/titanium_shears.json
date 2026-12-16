@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:bolts/iron",
+    "P": "#c:plates/titanium"
+  },
+  "pattern": [
+    " P",
+    "PB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:titanium_shears"
+  }
+}

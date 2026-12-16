@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "syscore:osmium_axe",
+    "H": "#c:rods/tungsten",
+    "M": "#c:ingots/osmium",
+    "P": "syscore:osmium_pickaxe"
+  },
+  "pattern": [
+    "PMA",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:osmium_paxe"
+  }
+}

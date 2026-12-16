@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "syscore:tungsten_axe",
+    "H": "#c:rods/carbon",
+    "M": "#c:ingots/tungsten",
+    "P": "syscore:tungsten_pickaxe"
+  },
+  "pattern": [
+    "PMA",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:tungsten_paxe"
+  }
+}

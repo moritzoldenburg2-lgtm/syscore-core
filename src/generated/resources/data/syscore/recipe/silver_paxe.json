@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "syscore:silver_axe",
+    "H": "#c:rods/wooden",
+    "M": "#c:ingots/silver",
+    "P": "syscore:silver_pickaxe"
+  },
+  "pattern": [
+    "PMA",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:silver_paxe"
+  }
+}

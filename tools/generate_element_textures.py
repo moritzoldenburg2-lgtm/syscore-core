@@ -1287,19 +1287,65 @@ TOOL_TEMPLATE_GRIDS = {
         "................",
         "................",
     ],
+    # paxe.png: Sharpened pickaxe spike (upper-left), angular axe blade with bright 1px edge (right),
+    # widened mechanical collar joining both halves on one continuous diagonal shaft
+    "paxe": [
+        "..11............",
+        "..1451..........",
+        "...14531........",
+        "....14431..111..",
+        ".....1331yx1451.",
+        "......11xzy34451",
+        "........acxy3441",
+        ".......acb.12341",
+        "......acba..1331",
+        ".....acba.....11",
+        "....acba........",
+        "...acba.........",
+        "..acba..........",
+        ".acba...........",
+        "ayza............",
+        "axx.............",
+    ],
+    # shears.png (parent item/generated): Opened heavy-duty sheet-metal shears — longer, straight-honed blades
+    # (zone 1), angular Industrial-Slate grip loops (zone 2), prominent 2x2 pivot bolt (zone 3)
+    "shears": [
+        ".11..........11.",
+        ".1541......1541.",
+        "..1541....1541..",
+        "...1541..1541...",
+        "....15411541....",
+        ".....154451.....",
+        "......1yy1......",
+        "......1yz1......",
+        "......abba......",
+        ".....acaaba.....",
+        "....aca..aca....",
+        "..aacba..abcaa..",
+        ".acb.ba..ab.bca.",
+        ".ab..ba..ab..ba.",
+        ".abbba....abbba.",
+        "..aaa......aaa..",
+    ],
 }
+
+# Handheld tool kinds rendered for every tool material (shears are rendered separately)
+HANDHELD_TOOL_KINDS = ["sword", "pickaxe", "axe", "shovel", "hoe", "paxe"]
 
 # Handle & Collar palettes per Section 4.B (zero #000000, top-left lighting)
 TOOL_HANDLE_PALETTES = {
-    "wood":  [0x2E2014, 0x735334, 0x9E754D],  # Warm Walnut (SILVER)
-    "iron":  [0x27303E, 0x65768F, 0x93A6C0],  # Cool Industrial Iron/Steel Rod (COBALT, TITANIUM)
-    "slate": [0x191F28, 0x333D4D, 0x5B6B85],  # Dark Industrial-Slate / Carbon-Tungsten Rod (TUNGSTEN, OSMIUM)
+    "wood":  [0x2E2014, 0x735334, 0x9E754D],  # Warm Walnut (SILVER, c:rods/wooden)
+    "iron":  [0x27303E, 0x65768F, 0x93A6C0],  # Cool Industrial Iron Rod (COBALT, TITANIUM; c:rods/iron)
+    "slate": [0x191F28, 0x333D4D, 0x5B6B85],  # Dark Industrial-Slate / Carbon-Tungsten Rod (TUNGSTEN, OSMIUM; shear grips)
 }
 
 TOOL_COLLAR_PALETTES = {
     "standard": [0x27303E, 0x414E61, 0x65768F],  # Dark contrast mechanical collar (SILVER, COBALT, TITANIUM)
     "tungsten": [0x191F28, 0x27303E, 0xE0A82E],  # Reinforced dark slate binding + 1px warm-metallic highlight (#E0A82E)
     "osmium":   [0x191F28, 0x262E3B, 0x3B8DF8],  # Slate binding + 1-2px ACCENT_CORE (#3B8DF8) endgame inlay
+    # Shear pivot bolts (2x2): titanium = bright iron, tungsten = dark steel with 1px ACCENT_CORE centre
+    "bolt_titanium": [0x27303E, 0x93A6C0, 0x93A6C0],
+    "bolt_tungsten": [0x27303E, 0x414E61, 0x3B8DF8],
 }
 
 TOOL_MATERIAL_CONFIGS = [
@@ -1309,6 +1355,12 @@ TOOL_MATERIAL_CONFIGS = [
     ("titanium", "iron",  "standard"),
     ("tungsten", "slate", "tungsten"),
     ("osmium",   "slate", "osmium"),
+]
+
+SHEARS_CONFIGS = [
+    # (material_id, handle_key, bolt_key)
+    ("titanium", "slate", "bolt_titanium"),
+    ("tungsten", "slate", "bolt_tungsten"),
 ]
 
 
@@ -1719,11 +1771,22 @@ def generate_all() -> None:
         head_ramp = compute_jappa_ramp(mat_id, el_info["base_hex"], matte=False)
         handle_hex3 = TOOL_HANDLE_PALETTES[handle_key]
         collar_hex3 = TOOL_COLLAR_PALETTES[collar_key]
-        for tool_kind in TOOL_TEMPLATE_GRIDS.keys():
+        for tool_kind in HANDHELD_TOOL_KINDS:
             tool_img = render_tool_from_template(tool_kind, head_ramp, handle_hex3, collar_hex3)
             tool_img.save(GEN_ITEM_DIR / f"{mat_id}_{tool_kind}.png")
             tool_count += 1
             item_count += 1
+
+    # 5. Industrial Shears (Titanium / Tungsten)
+    for mat_id, handle_key, bolt_key in SHEARS_CONFIGS:
+        el_info = el_by_id[mat_id]
+        blade_ramp = compute_jappa_ramp(mat_id, el_info["base_hex"], matte=False)
+        shears_img = render_tool_from_template(
+            "shears", blade_ramp, TOOL_HANDLE_PALETTES[handle_key], TOOL_COLLAR_PALETTES[bolt_key]
+        )
+        shears_img.save(GEN_ITEM_DIR / f"{mat_id}_shears.png")
+        tool_count += 1
+        item_count += 1
 
     print(
         f"Generated {len(TEMPLATE_GRIDS) + 1} element templates + {len(TOOL_TEMPLATE_GRIDS)} tool templates, "

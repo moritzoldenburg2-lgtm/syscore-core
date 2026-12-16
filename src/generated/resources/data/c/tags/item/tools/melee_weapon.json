@@ -2,9 +2,19 @@
   "replace": false,
   "values": [
     "syscore:silver_sword",
+    "syscore:silver_axe",
+    "syscore:silver_paxe",
     "syscore:cobalt_sword",
+    "syscore:cobalt_axe",
+    "syscore:cobalt_paxe",
     "syscore:titanium_sword",
+    "syscore:titanium_axe",
+    "syscore:titanium_paxe",
     "syscore:tungsten_sword",
-    "syscore:osmium_sword"
+    "syscore:tungsten_axe",
+    "syscore:tungsten_paxe",
+    "syscore:osmium_sword",
+    "syscore:osmium_axe",
+    "syscore:osmium_paxe"
   ]
 }

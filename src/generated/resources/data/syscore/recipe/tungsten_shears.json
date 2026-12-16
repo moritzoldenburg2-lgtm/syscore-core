@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "#c:bolts/titanium",
+    "P": "#c:plates/tungsten"
+  },
+  "pattern": [
+    " P",
+    "PB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:tungsten_shears"
+  }
+}

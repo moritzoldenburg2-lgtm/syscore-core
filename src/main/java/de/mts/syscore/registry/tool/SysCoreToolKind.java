@@ -10,36 +10,28 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The 5 standard handheld tool & weapon classes in SysCore Core (Vanilla+ / Industrial-Precision).
+ * The 6 handheld tool &amp; weapon classes in SysCore Core (Vanilla+ / Industrial-Precision).
+ * Declaration order is the fixed Creative-Tab order (sword, pickaxe, axe, shovel, hoe, paxe).
  * Every tool uses {@code minecraft:item/handheld} as its item model parent.
  */
 public enum SysCoreToolKind {
-    PICKAXE("pickaxe", "Spitzhacke", "Pickaxe", 1.0f, -2.8f, List.of("MMM", " H ", " H ")),
-    SWORD("sword", "Schwert", "Sword", 3.0f, -2.4f, List.of(" M ", " M ", " H ")),
-    AXE("axe", "Axt", "Axe", 5.0f, -3.0f, List.of("MM ", "MH ", " H ")),
-    SHOVEL("shovel", "Schaufel", "Shovel", 1.5f, -3.0f, List.of(" M ", " H ", " H ")),
-    HOE("hoe", "Hacke", "Hoe", 0.0f, -1.0f, List.of("MM ", " H ", " H "));
+    SWORD("sword", "Schwert", "Sword", List.of(" M ", " M ", " H ")),
+    PICKAXE("pickaxe", "Spitzhacke", "Pickaxe", List.of("MMM", " H ", " H ")),
+    AXE("axe", "Axt", "Axe", List.of("MM ", "MH ", " H ")),
+    SHOVEL("shovel", "Schaufel", "Shovel", List.of(" M ", " H ", " H ")),
+    HOE("hoe", "Hacke", "Hoe", List.of("MM ", " H ", " H ")),
+    /** Pickaxe + Axe combination tool: {@code P = pickaxe, M = ingot binder, A = axe, H = handle}. */
+    PAXE("paxe", "Spitzaxt", "Paxe", List.of("PMA", " H ", " H "));
 
     private final String idSuffix;
     private final String nameDe;
     private final String nameEn;
-    private final float baseAttackDamage;
-    private final float attackSpeed;
     private final List<String> craftingPattern;
 
-    SysCoreToolKind(
-            String idSuffix,
-            String nameDe,
-            String nameEn,
-            float baseAttackDamage,
-            float attackSpeed,
-            List<String> craftingPattern
-    ) {
+    SysCoreToolKind(String idSuffix, String nameDe, String nameEn, List<String> craftingPattern) {
         this.idSuffix = Objects.requireNonNull(idSuffix);
         this.nameDe = Objects.requireNonNull(nameDe);
         this.nameEn = Objects.requireNonNull(nameEn);
-        this.baseAttackDamage = baseAttackDamage;
-        this.attackSpeed = attackSpeed;
         this.craftingPattern = List.copyOf(craftingPattern);
     }
 
@@ -55,14 +47,7 @@ public enum SysCoreToolKind {
         return nameEn;
     }
 
-    public float baseAttackDamage() {
-        return baseAttackDamage;
-    }
-
-    public float attackSpeed() {
-        return attackSpeed;
-    }
-
+    /** Shaped pattern: {@code M} = head ingot, {@code H} = handle rod, {@code P}/{@code A} = pickaxe/axe (Paxe only). */
     public List<String> craftingPattern() {
         return craftingPattern;
     }
@@ -71,19 +56,24 @@ public enum SysCoreToolKind {
         return materialId + "_" + idSuffix;
     }
 
+    /** Vanilla item tag for this kind ({@code minecraft:swords} ...), {@code null} for the Paxe. */
+    public String vanillaKindTag() {
+        return this == PAXE ? null : "minecraft:" + idSuffix + "s";
+    }
+
     public Item createItem(SysCoreToolTier tier, Item.Properties props) {
         ToolMaterial mat = tier.toolMaterial();
+        SysCoreToolTier.ToolAttributes atk = tier.attributes(this);
         if (tier.fireResistant()) {
             props = props.fireResistant();
         }
-        float hoeAttack = this == HOE ? -tier.attackDamageBonus() : baseAttackDamage;
-        float hoeSpeed = this == HOE ? tier.hoeAttackSpeed() : attackSpeed;
         return switch (this) {
-            case PICKAXE -> new Item(props.pickaxe(mat, baseAttackDamage, attackSpeed));
-            case SWORD -> new Item(props.sword(mat, baseAttackDamage, attackSpeed));
-            case AXE -> new AxeItem(mat, tier.axeDamageOffset(), tier.axeAttackSpeed(), props);
-            case SHOVEL -> new ShovelItem(mat, baseAttackDamage, attackSpeed, props);
-            case HOE -> new HoeItem(mat, hoeAttack, hoeSpeed, props);
+            case SWORD -> new Item(props.sword(mat, atk.baseDamage(), atk.attackSpeed()));
+            case PICKAXE -> new Item(props.pickaxe(mat, atk.baseDamage(), atk.attackSpeed()));
+            case AXE -> new AxeItem(mat, atk.baseDamage(), atk.attackSpeed(), props);
+            case SHOVEL -> new ShovelItem(mat, atk.baseDamage(), atk.attackSpeed(), props);
+            case HOE -> new HoeItem(mat, atk.baseDamage(), atk.attackSpeed(), props);
+            case PAXE -> new PaxeItem(tier, atk.baseDamage(), atk.attackSpeed(), props);
         };
     }
 }

@@ -71,6 +71,8 @@ public class SysCoreClient {
         NeoForge.EVENT_BUS.addListener(this::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(this::onRenderGuiLayerPost);
         NeoForge.EVENT_BUS.addListener(this::onRenderTooltipPre);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) ->
+                de.mts.syscore.registry.tool.ToolEvents.appendTooltip(event.getItemStack(), event.getToolTip()));
 
         SysCoreManualItem.setClientOpenHook(player -> {
             Minecraft mc = Minecraft.getInstance();

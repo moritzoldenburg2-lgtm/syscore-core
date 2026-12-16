@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "syscore:cobalt_axe",
+    "H": "#c:rods/iron",
+    "M": "#c:ingots/cobalt",
+    "P": "syscore:cobalt_pickaxe"
+  },
+  "pattern": [
+    "PMA",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:cobalt_paxe"
+  }
+}

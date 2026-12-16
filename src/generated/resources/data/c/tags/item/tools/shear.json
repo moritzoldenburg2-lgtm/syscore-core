@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:titanium_shears",
+    "syscore:tungsten_shears"
+  ]
+}

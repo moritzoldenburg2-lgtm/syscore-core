@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "H": "minecraft:stick",
-    "M": "syscore:silver_ingot"
+    "H": "#c:rods/wooden",
+    "M": "#c:ingots/silver"
   },
   "pattern": [
     " M ",

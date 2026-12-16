@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "H": "syscore:tungsten_rod",
-    "M": "syscore:tungsten_ingot"
+    "H": "#c:rods/carbon",
+    "M": "#c:ingots/tungsten"
   },
   "pattern": [
     " M ",

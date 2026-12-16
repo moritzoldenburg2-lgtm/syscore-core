@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "H": "syscore:iron_rod",
-    "M": "syscore:cobalt_ingot"
+    "H": "#c:rods/iron",
+    "M": "#c:ingots/cobalt"
   },
   "pattern": [
     "MMM",

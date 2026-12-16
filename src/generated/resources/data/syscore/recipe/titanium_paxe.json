@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "syscore:titanium_axe",
+    "H": "#c:rods/iron",
+    "M": "#c:ingots/titanium",
+    "P": "syscore:titanium_pickaxe"
+  },
+  "pattern": [
+    "PMA",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:titanium_paxe"
+  }
+}

@@ -16,6 +16,7 @@ import de.mts.syscore.registry.element.SmeltingTier;
 import de.mts.syscore.registry.mineral.AuxiliaryFluid;
 import de.mts.syscore.registry.mineral.AuxiliaryItem;
 import de.mts.syscore.registry.mineral.CompoundMineral;
+import de.mts.syscore.registry.tool.SysCoreShears;
 import de.mts.syscore.registry.tool.SysCoreToolKind;
 import de.mts.syscore.registry.tool.SysCoreToolTier;
 import net.minecraft.data.CachedOutput;
@@ -102,6 +103,12 @@ public final class SysCoreDataGenerators {
                     futures.add(DataProvider.saveStable(cache, model, root.resolve("assets/syscore/models/item/" + toolId + ".json")));
                     futures.add(saveSimpleClientItem(cache, toolId, "syscore:item/" + toolId));
                 }
+            }
+
+            // Industrial shears (parent minecraft:item/generated, like vanilla shears)
+            for (SysCoreShears shears : SysCoreShears.values()) {
+                futures.add(saveGeneratedItemModel(cache, shears.id()));
+                futures.add(saveSimpleClientItem(cache, shears.id(), "syscore:item/" + shears.id()));
             }
 
             // 12 Native Elemental Ore blocks
@@ -901,32 +908,54 @@ public final class SysCoreDataGenerators {
             }
 
             List<CompletableFuture<?>> futures = new ArrayList<>();
-            // 25 elemental tools: vanilla tool & enchantable tags
+            // Elemental tools, paxes & industrial shears: vanilla kind, common c:tools & enchantable tags
             for (SysCoreToolTier tier : SysCoreToolTier.values()) {
                 for (SysCoreToolKind kind : SysCoreToolKind.values()) {
                     String toolRef = "syscore:" + kind.formatRegistryId(tier.id());
-                    addTag(itemTags, "minecraft:" + kind.idSuffix() + "s", toolRef);
+                    if (kind.vanillaKindTag() != null) {
+                        addTag(itemTags, kind.vanillaKindTag(), toolRef);
+                    }
+                    addTag(itemTags, "c:tools", toolRef);
                     addTag(itemTags, "minecraft:enchantable/durability", toolRef);
                     addTag(itemTags, "minecraft:enchantable/vanishing", toolRef);
-                    if (kind == SysCoreToolKind.SWORD) {
-                        addTag(itemTags, "minecraft:enchantable/sword", toolRef);
+                    boolean melee = kind == SysCoreToolKind.SWORD || kind == SysCoreToolKind.AXE || kind == SysCoreToolKind.PAXE;
+                    boolean miningTool = kind == SysCoreToolKind.PICKAXE || kind == SysCoreToolKind.PAXE;
+                    if (melee) {
+                        addTag(itemTags, "c:tools/melee_weapon", toolRef);
                         addTag(itemTags, "minecraft:enchantable/weapon", toolRef);
                         addTag(itemTags, "minecraft:enchantable/sharp_weapon", toolRef);
+                    }
+                    if (kind == SysCoreToolKind.SWORD) {
+                        addTag(itemTags, "minecraft:enchantable/sword", toolRef);
                         addTag(itemTags, "minecraft:enchantable/fire_aspect", toolRef);
-                        addTag(itemTags, "c:tools/melee_weapon", toolRef);
                     } else {
                         addTag(itemTags, "minecraft:enchantable/mining", toolRef);
                         addTag(itemTags, "minecraft:enchantable/mining_loot", toolRef);
-                        if (kind == SysCoreToolKind.AXE) {
-                            addTag(itemTags, "minecraft:enchantable/weapon", toolRef);
-                            addTag(itemTags, "minecraft:enchantable/sharp_weapon", toolRef);
-                        }
-                        if (kind == SysCoreToolKind.PICKAXE) {
-                            addTag(itemTags, "c:tools/mining_tool", toolRef);
-                        }
+                    }
+                    if (miningTool) {
+                        addTag(itemTags, "c:tools/mining_tool", toolRef);
+                        addTag(itemTags, "minecraft:cluster_max_harvestables", toolRef);
                     }
                 }
             }
+            for (SysCoreShears shears : SysCoreShears.values()) {
+                String ref = "syscore:" + shears.id();
+                addTag(itemTags, "c:tools", ref);
+                addTag(itemTags, "c:tools/shear", ref);
+                addTag(itemTags, "minecraft:enchantable/mining", ref);
+                addTag(itemTags, "minecraft:enchantable/durability", ref);
+                addTag(itemTags, "minecraft:enchantable/vanishing", ref);
+            }
+
+            // Tool-tier block tags: Osmium endgame scaling & combined Paxe mineable tag
+            blockTags.computeIfAbsent("syscore:needs_osmium_tool", k -> new LinkedHashSet<>());
+            blockTags.computeIfAbsent("syscore:incorrect_for_osmium_tool", k -> new LinkedHashSet<>());
+            // Vanilla incorrect_for_* tags do not inherit from each other -> add to every lower tier explicitly
+            for (String lower : List.of("wooden", "stone", "copper", "gold", "iron", "diamond", "netherite")) {
+                addTag(blockTags, "minecraft:incorrect_for_" + lower + "_tool", "#syscore:needs_osmium_tool");
+            }
+            addTag(blockTags, "syscore:mineable/paxe", "#minecraft:mineable/pickaxe");
+            addTag(blockTags, "syscore:mineable/paxe", "#minecraft:mineable/axe");
 
             saveTagGroup(cache, blockTags, "block", futures);
             saveTagGroup(cache, itemTags, "item", futures);
@@ -996,14 +1025,25 @@ public final class SysCoreDataGenerators {
             List<CompletableFuture<?>> futures = new ArrayList<>();
 
             // Container & Wrench & New Tier-1 Machine crafting recipes (100% deadlock-free Survival bootstrap)
-            // 25 elemental tools: head = element ingot, handle = tier-specific rod/stick
+            // Elemental tools: head = c:ingots/<id>, handle = tier-scaled c:rods/* (Spec §3); Paxe = pickaxe + ingot + axe
             for (SysCoreToolTier tier : SysCoreToolTier.values()) {
                 for (SysCoreToolKind kind : SysCoreToolKind.values()) {
                     String toolId = kind.formatRegistryId(tier.id());
-                    futures.add(saveShaped(cache, toolId, kind.craftingPattern(),
-                            Map.of("M", tier.headItemId(), "H", tier.handleItemId()),
-                            "syscore:" + toolId, 1));
+                    Map<String, String> keys = new LinkedHashMap<>();
+                    keys.put("M", tier.headIngredient());
+                    keys.put("H", tier.handleIngredient());
+                    if (kind == SysCoreToolKind.PAXE) {
+                        keys.put("P", "syscore:" + SysCoreToolKind.PICKAXE.formatRegistryId(tier.id()));
+                        keys.put("A", "syscore:" + SysCoreToolKind.AXE.formatRegistryId(tier.id()));
+                    }
+                    futures.add(saveShaped(cache, toolId, kind.craftingPattern(), keys, "syscore:" + toolId, 1));
                 }
+            }
+            // Industrial shears: 2x plate diagonal + pivot bolt
+            for (SysCoreShears shears : SysCoreShears.values()) {
+                futures.add(saveShaped(cache, shears.id(), SysCoreShears.CRAFTING_PATTERN,
+                        Map.of("P", shears.plateIngredient(), "B", shears.boltIngredient()),
+                        "syscore:" + shears.id(), 1));
             }
 
             futures.add(saveShaped(cache, "power_cable_230v", List.of("III", "CCC", "III"),
@@ -1790,6 +1830,15 @@ public final class SysCoreDataGenerators {
                             tier.prefixDe() + "-" + kind.nameDe(), tier.prefixEn() + " " + kind.nameEn());
                 }
             }
+            for (SysCoreShears shears : SysCoreShears.values()) {
+                put(de, en, "item.syscore." + shears.id(), shears.nameDe(), shears.nameEn());
+            }
+            put(de, en, "tooltip.syscore.tool.undead_bonus", "+3 Schaden gegen Untote", "+3 damage against undead");
+            put(de, en, "tooltip.syscore.tool.lightweight", "Leichtbau: Erhöhte Angriffsgeschwindigkeit", "Lightweight: increased attack speed");
+            put(de, en, "tooltip.syscore.tool.heat_resistant", "Hitzebeständig", "Heat resistant");
+            put(de, en, "tooltip.syscore.tool.paxe", "Spitzhacke & Axt kombiniert", "Pickaxe & axe combined");
+            put(de, en, "tooltip.syscore.tool.industrial_shears", "Industrie-Klinge (Dispenser- & Automatisierungsfähig)",
+                    "Industrial blade (dispenser & automation ready)");
 
             put(de, en, "item.syscore.wrench", "Industrie-Schraubenschlüssel", "Industrial Engineer's Wrench");
             put(de, en, "item.syscore.ar_goggles", "AR-Industriebrille", "AR Industrial Goggles");
