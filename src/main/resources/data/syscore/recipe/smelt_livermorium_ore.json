@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:livermorium_ore",
+  "result": {
+    "id": "syscore:livermorium_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

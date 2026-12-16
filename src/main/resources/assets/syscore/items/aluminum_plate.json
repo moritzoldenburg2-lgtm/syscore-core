@@ -1,9 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "syscore:item/aluminum_plate",
+    "model": "syscore:item/material_plate",
     "tints": [
-      { "type": "syscore:material_tint" }
+      {
+        "type": "syscore:material_tint"
+      }
     ]
   }
 }

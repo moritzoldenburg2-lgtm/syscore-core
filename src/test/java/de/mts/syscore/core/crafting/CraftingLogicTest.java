@@ -96,9 +96,9 @@ class CraftingLogicTest {
         assertEquals(5, restored.summarizeInputs().get("syscore:steel_plate"));
 
         // Backward-compatible deserialization of legacy 9-slot CSV format
-        RecipePreset legacy = RecipePreset.deserialize("syscore:iron_ingot,,syscore:iron_ingot,,,,,,");
+        RecipePreset legacy = RecipePreset.deserialize("minecraft:iron_ingot,,minecraft:iron_ingot,,,,,,");
         assertFalse(legacy.isEmpty());
-        assertEquals(2, legacy.summarizeInputs().get("syscore:iron_ingot"));
+        assertEquals(2, legacy.summarizeInputs().get("minecraft:iron_ingot"));
         assertEquals("", legacy.outputItemId());
 
         wb.clearPreset(0);

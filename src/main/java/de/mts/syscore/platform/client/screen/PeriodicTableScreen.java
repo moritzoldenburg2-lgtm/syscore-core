@@ -177,7 +177,9 @@ public class PeriodicTableScreen extends Screen {
             gui.fill(cx, cy + ch - 1, cx + cw, cy + ch, borderBottomRight);
             gui.fill(cx + cw - 1, cy + 1, cx + cw, cy + ch, borderBottomRight);
 
-            gui.text(this.font, el.symbol(), cx + 3, cy + 5, textColor, false);
+            // 2px Vanilla-aligned element color bar along bottom inner edge of cell
+            gui.fill(cx + 2, cy + ch - 3, cx + cw - 2, cy + ch - 1, 0xFF000000 | (el.colorHex() & 0x00FFFFFF));
+            gui.text(this.font, el.symbol(), cx + 3, cy + 3, textColor, false);
         }
 
         if (!modalOpen) {
@@ -418,7 +420,10 @@ public class PeriodicTableScreen extends Screen {
         if (!realStack.isEmpty()) {
             Identifier id = BuiltInRegistries.ITEM.getKey(realStack.getItem());
             lines.add(Component.literal(id.toString()).withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)));
-            lines.add(Component.translatable("ui.syscore.periodic_table.variant_unlocked")
+            String sourceKey = "minecraft".equals(id.getNamespace())
+                    ? "ui.syscore.periodic_table.variant_vanilla"
+                    : "ui.syscore.periodic_table.variant_unlocked";
+            lines.add(Component.translatable(sourceKey)
                     .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.STATUS_OK_HI)));
         } else {
             String key = elementActive
@@ -438,11 +443,8 @@ public class PeriodicTableScreen extends Screen {
     }
 
     private static ItemStack resolveRegisteredMaterialItem(MaterialDefinition el, MaterialForm form) {
-        if (form == MaterialForm.FLUID || form == MaterialForm.GAS) {
-            return ItemStack.EMPTY;
-        }
-        String path = el.id() + "_" + form.name().toLowerCase(Locale.ROOT);
-        Identifier id = Identifier.fromNamespaceAndPath(SysCoreConstants.MOD_ID, path);
+        String fullId = MaterialRegistry.resolveItemId(el.id(), form);
+        Identifier id = Identifier.parse(fullId);
         Item item = BuiltInRegistries.ITEM.getValue(id);
         return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }

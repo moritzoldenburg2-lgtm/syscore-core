@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:terbium_ore",
+  "result": {
+    "id": "syscore:terbium_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

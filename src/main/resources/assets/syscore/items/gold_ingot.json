@@ -1,9 +1,0 @@
-{
-  "model": {
-    "type": "minecraft:model",
-    "model": "syscore:item/gold_ingot",
-    "tints": [
-      { "type": "syscore:material_tint" }
-    ]
-  }
-}

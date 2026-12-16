@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:lawrencium_dust",
+  "result": {
+    "id": "syscore:lawrencium_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

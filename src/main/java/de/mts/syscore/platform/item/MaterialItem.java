@@ -15,8 +15,9 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Dynamically generated material item carrying its MaterialDefinition, MaterialForm, tint color,
- * and Industrial Slate hover tooltip typography (#F0F5FA symbols, #79BAFF numeric values, #A9B7CC units/labels).
+ * Dynamically generated material item carrying its {@link MaterialDefinition}, {@link MaterialForm}
+ * (including filled Gas Cylinders for {@link MaterialForm#GAS} and Liquid/Molten Buckets for {@link MaterialForm#FLUID}),
+ * tint color, and Industrial Slate hover tooltip typography (#F0F5FA symbols, #79BAFF numeric values, #A9B7CC units/labels).
  */
 public class MaterialItem extends Item {
 
@@ -62,11 +63,22 @@ public class MaterialItem extends Item {
         }
         tooltipAdder.accept(line1);
 
-        String kValue = String.format(Locale.ROOT, "%.0f", material.meltingPointK());
+        String kValue = material.meltingPointK() < 10.0
+                ? String.format(Locale.ROOT, "%.2f", material.meltingPointK())
+                : String.format(Locale.ROOT, "%.0f", material.meltingPointK());
         MutableComponent line2 = Component.literal(kValue)
                 .withStyle(Style.EMPTY.withColor(COLOR_NUMERIC))
                 .append(Component.literal(" K | " + material.standardState().name() + " | " + form.name())
                         .withStyle(Style.EMPTY.withColor(COLOR_SECONDARY)));
         tooltipAdder.accept(line2);
+
+        if (form == MaterialForm.GAS || form == MaterialForm.FLUID) {
+            MutableComponent volumeLine = Component.literal("1000")
+                    .withStyle(Style.EMPTY.withColor(COLOR_NUMERIC))
+                    .append(Component.literal(" mB — ").withStyle(Style.EMPTY.withColor(COLOR_SECONDARY)))
+                    .append(Component.translatable("material.syscore." + material.id())
+                            .withStyle(Style.EMPTY.withColor(COLOR_PRIMARY)));
+            tooltipAdder.accept(volumeLine);
+        }
     }
 }

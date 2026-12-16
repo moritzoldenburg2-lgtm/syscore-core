@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:tantalum_ore",
+  "result": {
+    "id": "syscore:tantalum_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

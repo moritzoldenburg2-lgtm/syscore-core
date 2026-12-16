@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:nickel_dust",
+  "result": {
+    "id": "syscore:nickel_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

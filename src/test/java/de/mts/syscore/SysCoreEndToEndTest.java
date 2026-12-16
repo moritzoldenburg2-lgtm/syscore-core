@@ -144,7 +144,7 @@ class SysCoreEndToEndTest {
         assertTrue(at60Hz.efficiencyFactor() < 1.0);
         crusher.applyPowerState(at60Hz);
 
-        Map<String, Integer> in = new HashMap<>(Map.of("syscore:iron_ore", 1));
+        Map<String, Integer> in = new HashMap<>(Map.of("minecraft:raw_iron", 1));
         Map<String, Integer> out = new HashMap<>();
         assertTrue(crusher.advanceWork(84.0, in, out, recipes)); // 84 * 1.2 > 100
         assertEquals(2, out.get("syscore:iron_dust"));
@@ -269,9 +269,9 @@ class SysCoreEndToEndTest {
         RecipeRegistry recipes = RecipeRegistry.createWithCoreDefaults();
         recipes.register(new BlueprintRecipe(
                 "addon:plate_bender/iron_plate_turbo", "plate_bender", "addon", 50,
-                Map.of("syscore:iron_ingot", 1), Map.of("syscore:iron_plate", 2), 40, 1600.0
+                Map.of("minecraft:iron_ingot", 1), Map.of("syscore:iron_plate", 2), 40, 1600.0
         ));
-        BlueprintRecipe best = recipes.findBestMatch("plate_bender", Map.of("syscore:iron_ingot", 1), Optional.empty()).orElseThrow();
+        BlueprintRecipe best = recipes.findBestMatch("plate_bender", Map.of("minecraft:iron_ingot", 1), Optional.empty()).orElseThrow();
         assertEquals("addon:plate_bender/iron_plate_turbo", best.recipeId());
 
         ExtendedWorkbenchLogic wb = new ExtendedWorkbenchLogic();
@@ -294,8 +294,8 @@ class SysCoreEndToEndTest {
     @Test
     void addonExtensibilitySmokeTest() throws IOException {
         MaterialRegistry materials = new MaterialRegistry();
-        assertTrue(materials.enableMaterial("gallium", Set.of(MaterialForm.WAFER)));
-        assertTrue(materials.getByAtomicNumber(31).orElseThrow().forms().contains(MaterialForm.WAFER));
+        assertTrue(materials.enableMaterial("germanium", Set.of(MaterialForm.WAFER)));
+        assertTrue(materials.getByAtomicNumber(32).orElseThrow().forms().contains(MaterialForm.WAFER));
 
         Tier1MachineLogic machine = new Tier1MachineLogic("asm_1", Tier1MachineType.ASSEMBLER);
         machine.setProcessModifier(new ProcessModifier(1.5, 0.85));

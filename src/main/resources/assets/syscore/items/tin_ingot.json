@@ -1,9 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "syscore:item/tin_ingot",
+    "model": "syscore:item/material_ingot",
     "tints": [
-      { "type": "syscore:material_tint" }
+      {
+        "type": "syscore:material_tint"
+      }
     ]
   }
 }

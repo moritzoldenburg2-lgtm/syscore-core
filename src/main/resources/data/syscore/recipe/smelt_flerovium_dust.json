@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:flerovium_dust",
+  "result": {
+    "id": "syscore:flerovium_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:magnesium_dust",
+  "result": {
+    "id": "syscore:magnesium_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

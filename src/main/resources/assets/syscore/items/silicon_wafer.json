@@ -1,9 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "syscore:item/silicon_wafer",
+    "model": "syscore:item/material_wafer",
     "tints": [
-      { "type": "syscore:material_tint" }
+      {
+        "type": "syscore:material_tint"
+      }
     ]
   }
 }

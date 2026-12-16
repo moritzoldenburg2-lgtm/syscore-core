@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:barium_dust",
+  "result": {
+    "id": "syscore:barium_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

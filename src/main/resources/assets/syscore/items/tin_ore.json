@@ -1,9 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "syscore:item/tin_ore",
+    "model": "syscore:item/material_ore",
     "tints": [
-      { "type": "syscore:material_tint" }
+      {
+        "type": "syscore:material_tint"
+      }
     ]
   }
 }

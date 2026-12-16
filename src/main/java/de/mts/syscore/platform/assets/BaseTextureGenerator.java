@@ -38,7 +38,12 @@ public final class BaseTextureGenerator {
             "material_ingot.png",
             "material_plate.png",
             "material_wire.png",
-            "material_wafer.png"
+            "material_wafer.png",
+            "gas_cylinder.png",
+            "gas_cylinder_base.png",
+            "gas_cylinder_window.png",
+            "liquid_bucket_base.png",
+            "liquid_bucket_overlay.png"
     );
 
     /**
@@ -673,6 +678,106 @@ public final class BaseTextureGenerator {
                 "...11111111111..",
                 "................"
         }, INDUSTRIAL_PALETTE));
+
+        // 10. gas_cylinder.png — Empty Silver Pressurized Gas Cylinder with dark slate-gray horizontal sight-window (6x2px)
+        out.put("gas_cylinder.png", renderGrid(new String[]{
+                ".....145541.....",
+                "......1ZL1......",
+                ".....14YY31.....",
+                "....14w54431....",
+                "...145w544321...",
+                "...1455444321...",
+                "...14dddddd21...",
+                "...14epppss21...",
+                "...14pppsss21...",
+                "...14dddddd21...",
+                "...1455444321...",
+                "...1454443321...",
+                "...1444433221...",
+                "...1244332211...",
+                "....11332211....",
+                ".....111111....."
+        }, INDUSTRIAL_PALETTE));
+
+        // 11. gas_cylinder_base.png — Layer 0 of filled Gas Cylinders (untinted silver tank with cutout for horizontal window)
+        out.put("gas_cylinder_base.png", renderGrid(new String[]{
+                ".....145541.....",
+                "......1ZL1......",
+                ".....14YY31.....",
+                "....14w54431....",
+                "...145w544321...",
+                "...1455444321...",
+                "...14dddddd21...",
+                "...14......21...",
+                "...14......21...",
+                "...14dddddd21...",
+                "...1455444321...",
+                "...1454443321...",
+                "...1444433221...",
+                "...1244332211...",
+                "....11332211....",
+                ".....111111....."
+        }, INDUSTRIAL_PALETTE));
+
+        // 12. gas_cylinder_window.png — Layer 1 of filled Gas Cylinders (5-step neutral grayscale horizontal window tinted by gas color)
+        out.put("gas_cylinder_window.png", renderGrid(new String[]{
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                ".....544432.....",
+                ".....443321.....",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................"
+        }, METAL_GRAY_PALETTE));
+
+        // 13. liquid_bucket_base.png — Layer 0 of Liquid/Molten Metal Buckets (exact Vanilla water_bucket 16x16 mask in bright 5-step Steel)
+        out.put("liquid_bucket_base.png", renderGrid(new String[]{
+                "................",
+                ".....111111.....",
+                "...1133444411...",
+                "..13........31..",
+                "..1..........1..",
+                "..142......231..",
+                "..154222222341..",
+                "..155544332341..",
+                "..155w54332341..",
+                "..145w54332341..",
+                "..135w54332341..",
+                "...1554433241...",
+                "...1454433241...",
+                "....14543241....",
+                ".....111111.....",
+                "................"
+        }, INDUSTRIAL_PALETTE));
+
+        // 14. liquid_bucket_overlay.png — Layer 1 of Liquid/Molten Metal Buckets (5-step neutral grayscale liquid fill)
+        out.put("liquid_bucket_overlay.png", renderGrid(new String[]{
+                "................",
+                "................",
+                "................",
+                "....34555443....",
+                "...2455444321...",
+                ".....345432.....",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................"
+        }, METAL_GRAY_PALETTE));
 
         return out;
     }

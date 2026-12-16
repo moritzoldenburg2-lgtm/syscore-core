@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:molybdenum_dust",
+  "result": {
+    "id": "syscore:molybdenum_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

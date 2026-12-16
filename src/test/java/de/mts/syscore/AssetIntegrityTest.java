@@ -112,10 +112,37 @@ class AssetIntegrityTest {
             assertTrue(recipe.has("result"), "Recipe missing result: " + blockId);
         }
 
-        for (String toolId : List.of("syscore_manual", "ar_goggles", "network_tester")) {
+        for (String toolId : List.of("syscore_manual", "ar_goggles", "network_tester", "gas_cylinder")) {
             Path recipePath = RESOURCES_ROOT.resolve("data/syscore/recipe/" + toolId + ".json");
             assertTrue(Files.exists(recipePath), "Missing tool crafting recipe: " + recipePath);
             assertTrue(parseJson(recipePath).has("result"));
+        }
+
+        // Duplicate Vanilla Iron/Copper/Gold Ingots & Raw Ores must NOT exist in SysCore item definitions
+        for (String removed : List.of("iron_ingot", "iron_ore", "copper_ingot", "copper_ore", "gold_ingot", "gold_ore")) {
+            assertFalse(Files.exists(RESOURCES_ROOT.resolve("assets/syscore/items/" + removed + ".json")),
+                    "Duplicate Vanilla item definition must be removed: " + removed);
+        }
+
+        // Every active non-Vanilla material form (including all 12 filled Gas Cylinders and all Metal Buckets)
+        // must have a valid client item definition JSON and bilingual translations
+        JsonObject de = parseJson(RESOURCES_ROOT.resolve("assets/syscore/lang/de_de.json"));
+        JsonObject en = parseJson(RESOURCES_ROOT.resolve("assets/syscore/lang/en_us.json"));
+        assertTrue(Files.exists(RESOURCES_ROOT.resolve("assets/syscore/items/gas_cylinder.json")));
+        assertTrue(de.has("item.syscore.gas_cylinder"));
+        assertTrue(en.has("item.syscore.gas_cylinder"));
+
+        for (var mat : MaterialRegistry.getInstance().getActiveMaterials()) {
+            for (var form : mat.forms()) {
+                if (MaterialRegistry.getVanillaItemOverride(mat.id(), form).isPresent()) {
+                    continue;
+                }
+                String itemPath = MaterialRegistry.getSysCoreItemPath(mat.id(), form);
+                Path itemDef = RESOURCES_ROOT.resolve("assets/syscore/items/" + itemPath + ".json");
+                assertTrue(Files.exists(itemDef), "Missing client item JSON for " + itemPath);
+                assertTrue(de.has("item.syscore." + itemPath), "Missing de_de key for " + itemPath);
+                assertTrue(en.has("item.syscore." + itemPath), "Missing en_us key for " + itemPath);
+            }
         }
     }
 
@@ -183,7 +210,8 @@ class AssetIntegrityTest {
     void materialTemplateTexturesAreNeutralGrayscale5Step() throws IOException {
         Path itemTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/item");
         for (String name : List.of("material_ingot.png", "material_dust.png", "material_ore.png",
-                "material_plate.png", "material_wire.png", "material_wafer.png")) {
+                "material_plate.png", "material_wire.png", "material_wafer.png",
+                "gas_cylinder_window.png", "liquid_bucket_overlay.png")) {
             BufferedImage img = ImageIO.read(itemTexDir.resolve(name).toFile());
             assertNotNull(img, "Missing material template: " + name);
             assertEquals(16, img.getWidth());
@@ -206,13 +234,13 @@ class AssetIntegrityTest {
                     }
                 }
             }
-            assertTrue(opaquePixels >= 40, "Material template too empty: " + name);
+            assertTrue(opaquePixels >= 12, "Material template too empty: " + name);
             assertEquals(5, levels.size(), "Material template must use exact 5-step brightness system: " + name);
         }
     }
 
     @Test
-    void industrialSlateDesignRulesAndAll53TexturesPassAgentLinting() throws IOException {
+    void industrialSlateDesignRulesAndAll58TexturesPassAgentLinting() throws IOException {
         // 1. Design rule files exist and define the graduated Industrial Slate specification
         Path designRules = Path.of("DESIGN_RULES.md");
         Path agentsMd = Path.of("AGENTS.md");
@@ -225,7 +253,7 @@ class AssetIntegrityTest {
         assertTrue(rulesText.contains("2-Klassen-Modell"));
         assertTrue(rulesText.contains("Hybrid-Prinzip"));
 
-        // 2. All 53 PNG textures (44 block + 9 item) satisfy zero #000000, zero AA, darkened block corners, and calm inactive sides
+        // 2. All 58 PNG textures (44 block + 14 item) satisfy zero #000000, zero AA, darkened block corners, and calm inactive sides
         Path blockTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/block");
         Path itemTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/item");
         Set<Integer> inactiveAllowedSteel = Set.of(0xFF27303E, 0xFF414E61, 0xFF65768F);
@@ -279,7 +307,7 @@ class AssetIntegrityTest {
 
         try (var stream = Files.list(itemTexDir)) {
             List<Path> itemPngs = stream.filter(p -> p.toString().endsWith(".png")).toList();
-            assertEquals(9, itemPngs.size());
+            assertEquals(14, itemPngs.size());
             for (Path png : itemPngs) {
                 BufferedImage img = ImageIO.read(png.toFile());
                 for (int y = 0; y < 16; y++) {

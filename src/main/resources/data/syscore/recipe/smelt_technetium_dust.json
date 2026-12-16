@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:technetium_dust",
+  "result": {
+    "id": "syscore:technetium_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

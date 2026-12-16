@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:cesium_dust",
+  "result": {
+    "id": "syscore:cesium_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

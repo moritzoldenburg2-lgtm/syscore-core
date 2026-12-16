@@ -2,7 +2,7 @@
   "type": "minecraft:smelting",
   "ingredient": "syscore:copper_dust",
   "result": {
-    "id": "syscore:copper_ingot"
+    "id": "minecraft:copper_ingot"
   },
   "experience": 0.5,
   "cookingtime": 200

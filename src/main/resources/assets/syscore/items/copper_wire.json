@@ -1,9 +1,11 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "syscore:item/copper_wire",
+    "model": "syscore:item/material_wire",
     "tints": [
-      { "type": "syscore:material_tint" }
+      {
+        "type": "syscore:material_tint"
+      }
     ]
   }
 }

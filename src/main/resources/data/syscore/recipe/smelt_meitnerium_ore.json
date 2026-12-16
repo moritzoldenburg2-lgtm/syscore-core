@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:meitnerium_ore",
+  "result": {
+    "id": "syscore:meitnerium_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

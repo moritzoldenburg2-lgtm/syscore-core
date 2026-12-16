@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "syscore:item/gas_cylinder_base",
+    "layer1": "syscore:item/gas_cylinder_window"
+  }
+}

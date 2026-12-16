@@ -21,12 +21,12 @@ class Tier1MachineLogicTest {
     }
 
     @Test
-    void crusherAndWiremillMatchDefaultRecipesAndHigherPriorityOverrideWins() {
+    void crusherWiremillAndElectricFurnaceMatchVanillaAndMetalBucketRecipes() {
         RecipeRegistry recipes = RecipeRegistry.createWithCoreDefaults();
         Tier1MachineLogic wiremill = new Tier1MachineLogic("wm1", Tier1MachineType.WIREMILL);
         wiremill.applyPowerState(powerAt(50.0, 1.0, 1.0, LockoutReason.NONE));
 
-        Map<String, Integer> in = new HashMap<>(Map.of("syscore:copper_ingot", 1));
+        Map<String, Integer> in = new HashMap<>(Map.of("minecraft:copper_ingot", 1));
         Map<String, Integer> out = new HashMap<>();
         assertTrue(wiremill.advanceWork(80.0, in, out, recipes));
         assertEquals(2, out.get("syscore:copper_wire"));
@@ -34,12 +34,20 @@ class Tier1MachineLogicTest {
         // Register higher-priority add-on blueprint producing 3 copper wires
         recipes.register(new BlueprintRecipe(
                 "cnc_addon:wiremill/copper_wire_precision", "wiremill", "cnc_addon", 10,
-                Map.of("syscore:copper_ingot", 1), Map.of("syscore:copper_wire", 3), 60, 1400.0
+                Map.of("minecraft:copper_ingot", 1), Map.of("syscore:copper_wire", 3), 60, 1400.0
         ));
-        Map<String, Integer> in2 = new HashMap<>(Map.of("syscore:copper_ingot", 1));
+        Map<String, Integer> in2 = new HashMap<>(Map.of("minecraft:copper_ingot", 1));
         Map<String, Integer> out2 = new HashMap<>();
         assertTrue(wiremill.advanceWork(60.0, in2, out2, recipes));
         assertEquals(3, out2.get("syscore:copper_wire"));
+
+        // Newly activated Periodic Table metal chain + molten bucket melting
+        Tier1MachineLogic furnace = new Tier1MachineLogic("ef1", Tier1MachineType.ELECTRIC_FURNACE);
+        furnace.applyPowerState(powerAt(50.0, 1.0, 1.0, LockoutReason.NONE));
+        Map<String, Integer> meltIn = new HashMap<>(Map.of("syscore:titanium_ingot", 1, "minecraft:bucket", 1));
+        Map<String, Integer> meltOut = new HashMap<>();
+        assertTrue(furnace.advanceWork(120.0, meltIn, meltOut, recipes));
+        assertEquals(1, meltOut.get("syscore:titanium_bucket"));
     }
 
     @Test
@@ -52,7 +60,7 @@ class Tier1MachineLogicTest {
         crusher.applyPowerState(powerAt(60.0, 1.2, eff60, LockoutReason.NONE));
         crusher.setProcessModifier(new ProcessModifier(1.5, 0.85));
 
-        Map<String, Integer> in = new HashMap<>(Map.of("syscore:iron_ore", 1));
+        Map<String, Integer> in = new HashMap<>(Map.of("minecraft:raw_iron", 1));
         Map<String, Integer> out = new HashMap<>();
         // Effective rate = 1.2 * 1.5 = 1.8x -> 100 ticks finishes in ~56 ticks
         assertTrue(crusher.advanceWork(56.0, in, out, recipes));
@@ -66,7 +74,7 @@ class Tier1MachineLogicTest {
 
         // Even after healthy power returns, machine remains locked out until resetLockout()
         crusher.applyPowerState(powerAt(50.0, 1.0, 1.0, LockoutReason.NONE));
-        Map<String, Integer> in2 = new HashMap<>(Map.of("syscore:iron_ore", 1));
+        Map<String, Integer> in2 = new HashMap<>(Map.of("minecraft:raw_iron", 1));
         Map<String, Integer> out2 = new HashMap<>();
         assertFalse(crusher.advanceWork(200.0, in2, out2, recipes));
 

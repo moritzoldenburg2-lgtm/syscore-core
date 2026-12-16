@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:lithium_ore",
+  "result": {
+    "id": "syscore:lithium_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

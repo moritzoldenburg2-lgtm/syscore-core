@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "syscore:zirconium_dust",
+  "result": {
+    "id": "syscore:zirconium_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}
