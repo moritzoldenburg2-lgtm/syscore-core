@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4800,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "id": "syscore:sulfuric_acid"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "minecraft:raw_copper"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 6,
+      "id": "syscore:copper_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:molybdenum_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:silver_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 120
+}

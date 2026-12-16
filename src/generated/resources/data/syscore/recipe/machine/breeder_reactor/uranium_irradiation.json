@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 0,
+  "fluid_outputs": [
+    {
+      "amount": 250,
+      "id": "syscore:helium_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:uranium_pellet"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:depleted_uranium_pellet"
+    }
+  ],
+  "machine": "breeder_reactor",
+  "ticks": 400
+}

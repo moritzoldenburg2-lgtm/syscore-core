@@ -1,6 +1,6 @@
 {
   "type": "syscore:machine_processing",
-  "energy_fe": 3200,
+  "energy_fe": 4800,
   "item_inputs": [
     {
       "amount": 2,

@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "syscore:brine_bucket",
+    "syscore:concentrated_brine_bucket",
+    "syscore:sulfuric_acid_bucket",
     "syscore:molten_iron_bucket",
     "syscore:molten_copper_bucket",
     "syscore:molten_aluminum_bucket",

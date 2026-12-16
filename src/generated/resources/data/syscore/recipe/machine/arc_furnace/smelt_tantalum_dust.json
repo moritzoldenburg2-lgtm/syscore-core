@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6580,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:tantalum_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:carbon_electrode"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:tantalum_ingot"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 140
+}

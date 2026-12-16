@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 12000,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:fluorine_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:coltan_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:niobium_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:tantalum_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 200
+}

@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "syscore:brine",
+    "syscore:concentrated_brine",
+    "syscore:sulfuric_acid",
     "syscore:liquid_mercury",
     "syscore:liquid_bromine"
   ]

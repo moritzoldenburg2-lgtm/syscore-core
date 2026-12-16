@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 14000,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:oxygen_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:raw_osmium"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 5,
+      "id": "syscore:osmium_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:iridium_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 220
+}

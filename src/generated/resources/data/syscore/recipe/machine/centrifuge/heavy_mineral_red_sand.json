@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3200,
+  "item_inputs": [
+    {
+      "amount": 8,
+      "id": "minecraft:red_sand"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:zirconium_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:silicon_dust"
+    }
+  ],
+  "machine": "centrifuge",
+  "ticks": 120
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "syscore:item/concentrated_brine_bucket"
+  }
+}

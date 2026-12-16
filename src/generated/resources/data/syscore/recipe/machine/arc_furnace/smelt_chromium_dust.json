@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4360,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:chromium_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:carbon_electrode"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:chromium_ingot"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 140
+}

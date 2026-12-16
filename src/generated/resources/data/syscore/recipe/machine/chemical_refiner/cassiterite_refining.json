@@ -1,0 +1,26 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3200,
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:cassiterite_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:graphite_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:tin_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:iron_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 100
+}

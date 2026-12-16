@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
+    "syscore:monazite_ore",
+    "syscore:deepslate_monazite_ore",
+    "syscore:raw_monazite",
+    "syscore:monazite_dust",
+    "syscore:deepslate_uraninite_ore",
+    "syscore:raw_uraninite",
+    "syscore:uraninite_dust",
+    "syscore:depleted_uranium_pellet",
     "syscore:uranium_ingot",
     "syscore:uranium_nugget",
     "syscore:uranium_dust",

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:galena_ore",
+    "syscore:deepslate_galena_ore"
+  ]
+}

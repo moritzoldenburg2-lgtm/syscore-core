@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "syscore:depleted_uranium_pellet",
     "syscore:tungsten_pellet",
     "syscore:osmium_pellet",
     "syscore:iridium_pellet",

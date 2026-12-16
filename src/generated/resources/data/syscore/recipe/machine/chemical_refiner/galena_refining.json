@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4000,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:oxygen_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:galena_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:lead_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:silver_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:sulfur_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 120
+}

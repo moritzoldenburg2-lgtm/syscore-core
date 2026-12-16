@@ -593,6 +593,44 @@ TEMPLATE_GRIDS = {
         "2332213432123321",
         "1121111221112211",
     ],
+    # Cubic crystal cluster template (Halite Rock Salt & Fluorite Crystals)
+    "crystal_cubic": [
+        "................",
+        "................",
+        ".....111111.....",
+        "....14555431....",
+        "....1544432111..",
+        "..1114433214541.",
+        ".14554333215431.",
+        ".15443111114321.",
+        ".14432145543321.",
+        ".14332154433221.",
+        ".1332214433221..",
+        "..11111433221...",
+        "......132221....",
+        ".......1111.....",
+        "................",
+        "................",
+    ],
+    # Layered salt-crust sedimentary deposit block (evaporite_deposit)
+    "evaporite_deposit": [
+        "1244554443344321",
+        "2554443332234421",
+        "3322211222112211",
+        "4455544454443321",
+        "4444333343332221",
+        "3322222222111211",
+        "2455443455443321",
+        "3444332344332221",
+        "2211221222111211",
+        "4554444443345421",
+        "4443333332234321",
+        "3322211122122211",
+        "3455443344433321",
+        "3443332233322221",
+        "2322221122222211",
+        "1111111111111111",
+    ],
 }
 
 # Fixed overlays for Sealed Glass Ampoule (#93A6C0 / #CBD9EB glass vial with 1px dark cap)
@@ -824,7 +862,257 @@ ORE_INCLUSION_PATTERNS = {
         "................",
         "................",
     ],
+    # === 13 Compound Mineral Ores (Element Sourcing Spec Section 2.A) ===
+    # bauxite: reddish-ochre pisolitic nodules
+    "bauxite": [
+        "................",
+        "................",
+        "...454..........",
+        "..45432...45....",
+        "...321...4532...",
+        "..........321...",
+        "..45............",
+        ".4532....454....",
+        "..321...45432...",
+        ".........3321...",
+        "....45..........",
+        "...4532....45...",
+        "....321...4431..",
+        "...........21...",
+        "................",
+        "................",
+    ],
+    # cassiterite: dark brown-grey sub-angular grains
+    "cassiterite": [
+        "................",
+        "....45..........",
+        "...4431....45...",
+        "....21....3421..",
+        "................",
+        "..45....45......",
+        ".3531..3431.....",
+        "..21....21......",
+        "...........45...",
+        "....45....3531..",
+        "...3421....21...",
+        "....11..........",
+        "........45......",
+        ".......3421.....",
+        "................",
+        "................",
+    ],
+    # galena: sharp cubic lead-grey crystals
+    "galena": [
+        "................",
+        "................",
+        "..4553..........",
+        "..4432...453....",
+        "..3321...432....",
+        "..2211...221....",
+        "................",
+        ".........4553...",
+        "...453...4432...",
+        "...432...3321...",
+        "...221...2211...",
+        "................",
+        ".....453........",
+        ".....331........",
+        "................",
+        "................",
+    ],
+    # sphalerite: honey-brown resinous clusters
+    "sphalerite": [
+        "................",
+        "................",
+        "...454..........",
+        "..35431.........",
+        "...3321...454...",
+        ".........35431..",
+        "..........2321..",
+        "..454...........",
+        ".35532..........",
+        "..3321...454....",
+        "........35542...",
+        "........24321...",
+        ".........121....",
+        "................",
+        "................",
+        "................",
+    ],
+    # pentlandite: bronze metallic sulfide veins
+    "pentlandite": [
+        "................",
+        "................",
+        "..454...........",
+        "...4432.........",
+        "....2343...45...",
+        "......231.4431..",
+        ".........3421...",
+        "..45............",
+        "..4432..........",
+        "...23432........",
+        ".....2343...45..",
+        ".......21..4431.",
+        "...........321..",
+        "................",
+        "................",
+        "................",
+    ],
+    # ilmenite: dark metallic tabular platelets
+    "ilmenite": [
+        "................",
+        "................",
+        "..45543.........",
+        "...23321........",
+        ".........4554...",
+        "..........2321..",
+        "................",
+        ".45543..........",
+        "..23321.........",
+        "........45543...",
+        ".........23321..",
+        "................",
+        "...45543........",
+        "....23321.......",
+        "................",
+        "................",
+    ],
+    # chromite: sharp deep-green/slate bands
+    "chromite": [
+        "................",
+        "................",
+        "..455432........",
+        "...12234432.....",
+        ".......1221.....",
+        "................",
+        "....4554321.....",
+        ".....1223321....",
+        "................",
+        "..45432.........",
+        "...123454321....",
+        "......12221.....",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+    # cinnabar: scarlet crystalline veins
+    "cinnabar": [
+        "................",
+        "....45..........",
+        "...4531.........",
+        "..4431....45....",
+        "..321....4531...",
+        "........4431....",
+        "........321.....",
+        "...45...........",
+        "..4542.....45...",
+        "...3321...4531..",
+        "....21...4431...",
+        ".........321....",
+        "....45..........",
+        "...3421.........",
+        "................",
+        "................",
+    ],
+    # fluorite: turquoise-violet cubic crystals ('V' = violet glint #9E6ED4)
+    "fluorite": [
+        "................",
+        "................",
+        "...4553.........",
+        "...4V42...453...",
+        "...3321...432...",
+        "..........221...",
+        "................",
+        "..453....4553...",
+        "..432....45V2...",
+        "..221....3431...",
+        ".........2211...",
+        "....453.........",
+        "....4V2.........",
+        "....221.........",
+        "................",
+        "................",
+    ],
+    # monazite: reddish-brown amber grains
+    "monazite": [
+        "................",
+        "................",
+        "...45.....43....",
+        "...32.....21....",
+        "................",
+        "......454.......",
+        "..45..3421......",
+        "..31...11...45..",
+        "............31..",
+        "....45..........",
+        "...3421...45....",
+        "....11....32....",
+        "................",
+        "......45........",
+        "......31........",
+        "................",
+    ],
+    # wolframite: heavy blue-black monoclinic prisms (Deepslate only)
+    "wolframite": [
+        "................",
+        "................",
+        "...453..........",
+        "...4421.........",
+        "...3321..453....",
+        "...2211..4421...",
+        ".........3321...",
+        ".........2211...",
+        "..453...........",
+        "..4421..........",
+        "..3321...453....",
+        "..2211...4321...",
+        ".........2211...",
+        "................",
+        "................",
+        "................",
+    ],
+    # coltan: fine matte-metallic columbite-tantalite inclusions (Deepslate only)
+    "coltan": [
+        "................",
+        "................",
+        "...45.....43....",
+        "...21.....21....",
+        "................",
+        ".......45.......",
+        "..43...31...45..",
+        "..21........21..",
+        "................",
+        ".....45.........",
+        ".....21...45....",
+        "..........21....",
+        "...45...........",
+        "...21...43......",
+        "........21......",
+        "................",
+    ],
+    # uraninite: dark olive-green matte pitchblende veins (Deepslate only)
+    "uraninite": [
+        "................",
+        "................",
+        "...454..........",
+        "..34321.........",
+        "....2343........",
+        ".....2321..45...",
+        "..........3431..",
+        ".........3421...",
+        "..45............",
+        "..4431..........",
+        "...23432........",
+        ".....2321.......",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
 }
+
+FLUORITE_VIOLET = 0x9E6ED4
 
 
 def hex_to_rgb(h: int) -> tuple[int, int, int]:
@@ -909,17 +1197,18 @@ def render_fixed_grid(rows: list[str], palette: dict[str, tuple[int, int, int, i
     return img
 
 
-def render_ore_block(bg_matrix: list[list[int]], ore_key: str, ramp5_hex: list[int]) -> Image.Image:
+def render_ore_block_rgb(bg_matrix: list[list[int]], ore_key: str, ramp: list[tuple[int, int, int]]) -> Image.Image:
     """
-    Renders a 16x16 Native Ore block onto exact Vanilla stone or deepslate background,
+    Renders a 16x16 Ore block onto exact Vanilla stone or deepslate background,
     applying a 1px darkened contact shadow below and to the right of every ore inclusion.
     """
     pattern = ORE_INCLUSION_PATTERNS[ore_key]
-    ramp = [hex_to_rgb(c) for c in ramp5_hex]
+    assert len(pattern) == 16, f"Ore pattern {ore_key} length != 16"
     img = Image.new("RGBA", (16, 16))
 
     # 1. Base stone / deepslate pixels
     for y in range(16):
+        assert len(pattern[y]) == 16, f"Ore pattern {ore_key} row {y} length != 16"
         for x in range(16):
             r, g, b = hex_to_rgb(bg_matrix[y][x])
             img.putpixel((x, y), (r, g, b, 255))
@@ -947,10 +1236,16 @@ def render_ore_block(bg_matrix: list[list[int]], ore_key: str, ramp5_hex: list[i
                 cr, cg, cb = hex_to_rgb(BISMUTH_CYAN)
             elif ch == "G":
                 cr, cg, cb = hex_to_rgb(BISMUTH_GOLD)
+            elif ch == "V":
+                cr, cg, cb = hex_to_rgb(FLUORITE_VIOLET)
             else:
                 cr, cg, cb = ramp[int(ch) - 1]
             img.putpixel((x, y), (cr, cg, cb, 255))
     return img
+
+
+def render_ore_block(bg_matrix: list[list[int]], ore_key: str, ramp5_hex: list[int]) -> Image.Image:
+    return render_ore_block_rgb(bg_matrix, ore_key, [hex_to_rgb(c) for c in ramp5_hex])
 
 
 def parse_chemical_elements() -> list[dict]:
@@ -1054,6 +1349,52 @@ def generate_all() -> None:
             render_ore_block(DEEPSLATE_BG, ore_id, ramp_hex).save(GEN_BLOCK_DIR / f"deepslate_{ore_id}_ore.png")
             ore_count += 1
 
+    # 2b. All 24 Compound Mineral Ore & Evaporite Deposit Block Textures + 26 Raw/Crystal/Dust Items
+    compound_minerals = [
+        ("bauxite",     "RAW",     True,  True,  0xA8583B, True),
+        ("cassiterite", "RAW",     True,  True,  0x6E6359, True),
+        ("galena",      "RAW",     True,  True,  0x525B6E, False),
+        ("sphalerite",  "RAW",     True,  True,  0x8F8254, False),
+        ("pentlandite", "RAW",     True,  True,  0x9E8C62, False),
+        ("ilmenite",    "RAW",     True,  True,  0x464C5C, False),
+        ("chromite",    "RAW",     True,  True,  0x3C474A, False),
+        ("cinnabar",    "CRYSTAL", True,  True,  0xB8322A, False),
+        ("fluorite",    "CRYSTAL", True,  True,  0x5BB8A6, False),
+        ("monazite",    "RAW",     True,  True,  0x8C583A, True),
+        ("wolframite",  "RAW",     False, True,  0x363945, False),
+        ("coltan",      "RAW",     False, True,  0x3A4352, True),
+        ("uraninite",   "RAW",     False, True,  0x466E43, True),
+    ]
+    mineral_item_count = 0
+    for min_id, kind, has_stone, has_deep, bhex, is_matte in compound_minerals:
+        ore_ramp = compute_jappa_ramp(min_id, bhex, matte=is_matte)
+        dust_ramp = compute_jappa_ramp(min_id, bhex, matte=True)
+        if has_stone:
+            render_ore_block_rgb(STONE_BG, min_id, ore_ramp).save(GEN_BLOCK_DIR / f"{min_id}_ore.png")
+            ore_count += 1
+        if has_deep:
+            render_ore_block_rgb(DEEPSLATE_BG, min_id, ore_ramp).save(GEN_BLOCK_DIR / f"deepslate_{min_id}_ore.png")
+            ore_count += 1
+
+        if kind == "RAW":
+            apply_ramp_to_template("raw", ore_ramp).save(GEN_ITEM_DIR / f"raw_{min_id}.png")
+        else:
+            tpl = "crystal_cubic" if min_id == "fluorite" else "crystal_sulfur"
+            cryst_img = apply_ramp_to_template(tpl, ore_ramp)
+            if min_id == "fluorite":
+                cryst_img.putpixel((6, 4), (*hex_to_rgb(FLUORITE_VIOLET), 255))
+                cryst_img.putpixel((9, 9), (*hex_to_rgb(FLUORITE_VIOLET), 255))
+            cryst_img.save(GEN_ITEM_DIR / f"{min_id}_crystal.png")
+        mineral_item_count += 1
+
+        apply_ramp_to_template("dust", dust_ramp).save(GEN_ITEM_DIR / f"{min_id}_dust.png")
+        mineral_item_count += 1
+
+    # Evaporite deposit block (evaporite_deposit.png)
+    evap_ramp = compute_jappa_ramp("evaporite", 0xD1D8DF, matte=False)
+    apply_ramp_to_template("evaporite_deposit", evap_ramp).save(GEN_BLOCK_DIR / "evaporite_deposit.png")
+    ore_count += 1
+
     # 3. All 51 ChemicalElements: Items, Storage/Raw Blocks, Ampoules, and Fluid/Cryo Buckets
     elements = parse_chemical_elements()
     ampoule_shell = render_fixed_grid(AMPOULE_SHELL_GRID, SHELL_PALETTE)
@@ -1067,7 +1408,28 @@ def generate_all() -> None:
             bucket_fill_img.putpixel((x, y), INDEX_GRAY[ch])
     bucket_fill_img.save(TEMPLATES_DIR / "bucket_fill.png")
 
-    item_count = 1  # empty_ampoule
+    # 3b. 4 Auxiliary Items & 3 Auxiliary Fluid Buckets
+    aux_items = [
+        ("rock_salt",               0xE3E8EE, "crystal_cubic", False),
+        ("borax_dust",              0xDCE4EB, "dust",          True),
+        ("kelp_ash",                0x4B544F, "dust",          True),
+        ("depleted_uranium_pellet", 0x3C4F3B, "pellet",        True),
+    ]
+    for aux_id, bhex, tpl, is_matte in aux_items:
+        apply_ramp_to_template(tpl, compute_jappa_ramp(aux_id, bhex, matte=is_matte)).save(GEN_ITEM_DIR / f"{aux_id}.png")
+
+    aux_fluids = [
+        ("brine",              0xB8D4D9),
+        ("concentrated_brine", 0x94B8BF),
+        ("sulfuric_acid",      0xD9C94A),
+    ]
+    for af_id, bhex in aux_fluids:
+        fill = apply_ramp_to_template("bucket_fill", compute_jappa_ramp(af_id, bhex, matte=False))
+        comp = bucket_base.copy()
+        comp.alpha_composite(fill)
+        comp.save(GEN_ITEM_DIR / f"{af_id}_bucket.png")
+
+    item_count = 1 + mineral_item_count + len(aux_items) + len(aux_fluids)
     block_count = ore_count
 
     form_to_template = {

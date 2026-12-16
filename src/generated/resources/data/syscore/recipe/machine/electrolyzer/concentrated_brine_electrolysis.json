@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6400,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "id": "syscore:concentrated_brine"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 250,
+      "id": "syscore:molten_lithium"
+    },
+    {
+      "amount": 250,
+      "id": "syscore:liquid_bromine"
+    },
+    {
+      "amount": 250,
+      "id": "syscore:chlorine_gas"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:magnesium_dust"
+    }
+  ],
+  "machine": "electrolyzer",
+  "ticks": 160
+}

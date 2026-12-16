@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1800,
+  "item_inputs": [
+    {
+      "amount": 3,
+      "id": "syscore:raw_chromite"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:chromite_dust"
+    }
+  ],
+  "machine": "pulverizer",
+  "ticks": 80
+}

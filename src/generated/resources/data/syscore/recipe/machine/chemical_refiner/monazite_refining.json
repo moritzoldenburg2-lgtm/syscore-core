@@ -1,0 +1,38 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 9600,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:sulfuric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 125,
+      "id": "syscore:helium_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:monazite_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:neodymium_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:thorium_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:phosphorus_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 180
+}

@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4000,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:sulfuric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "syscore:fluorine_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:fluorite_crystal"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "ticks": 100
+}

@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3200,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "id": "minecraft:water"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "syscore:hydrogen_gas"
+    },
+    {
+      "amount": 500,
+      "id": "syscore:oxygen_gas"
+    }
+  ],
+  "machine": "electrolyzer",
+  "ticks": 80
+}

@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4256,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:zirconium_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:carbon_electrode"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:zirconium_ingot"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 140
+}

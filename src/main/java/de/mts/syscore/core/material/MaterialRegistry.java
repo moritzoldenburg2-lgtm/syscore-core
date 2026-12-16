@@ -82,6 +82,10 @@ public class MaterialRegistry {
                         String bId = om.get().hasStoneOre() ? om.get().stoneBlockId() : om.get().deepslateBlockId();
                         return SysCoreConstants.MOD_ID + ":" + bId;
                     }
+                    var cm = de.mts.syscore.registry.mineral.CompoundMineral.primaryMineralForElement(el.id());
+                    if (cm.isPresent()) {
+                        return SysCoreConstants.MOD_ID + ":" + cm.get().primaryBlockId();
+                    }
                     if (el.has(ElementForm.RAW)) return el.resolveItemId(ElementForm.RAW);
                 }
                 case DUST -> {
@@ -92,6 +96,7 @@ public class MaterialRegistry {
                     if (el.has(ElementForm.CRYSTAL)) return el.resolveItemId(ElementForm.CRYSTAL);
                     if (el.has(ElementForm.BOULE)) return el.resolveItemId(ElementForm.BOULE);
                     if (el.has(ElementForm.AMPOULE)) return el.resolveItemId(ElementForm.AMPOULE);
+                    if (el.has(ElementForm.PELLET)) return el.resolveItemId(ElementForm.PELLET);
                 }
                 case PLATE -> {
                     if (el.has(ElementForm.PLATE)) return el.resolveItemId(ElementForm.PLATE);
@@ -125,9 +130,14 @@ public class MaterialRegistry {
                     : MaterialState.SOLID);
 
             EnumSet<MaterialForm> mapped = EnumSet.noneOf(MaterialForm.class);
-            if (el.has(ElementForm.RAW) || OreMaterial.byElement(el).isPresent()) mapped.add(MaterialForm.ORE);
+            if (el.has(ElementForm.RAW)
+                    || OreMaterial.byElement(el).isPresent()
+                    || de.mts.syscore.registry.mineral.CompoundMineral.primaryMineralForElement(el.id()).isPresent()) {
+                mapped.add(MaterialForm.ORE);
+            }
             if (el.has(ElementForm.DUST)) mapped.add(MaterialForm.DUST);
-            if (el.has(ElementForm.INGOT) || el.has(ElementForm.CRYSTAL) || el.has(ElementForm.BOULE) || el.has(ElementForm.AMPOULE)) {
+            if (el.has(ElementForm.INGOT) || el.has(ElementForm.CRYSTAL) || el.has(ElementForm.BOULE)
+                    || el.has(ElementForm.AMPOULE) || el.has(ElementForm.PELLET)) {
                 mapped.add(MaterialForm.INGOT);
             }
             if (el.has(ElementForm.PLATE)) mapped.add(MaterialForm.PLATE);

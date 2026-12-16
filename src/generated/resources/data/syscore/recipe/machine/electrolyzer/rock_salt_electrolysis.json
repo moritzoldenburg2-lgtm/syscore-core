@@ -1,0 +1,26 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4800,
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "syscore:molten_sodium"
+    },
+    {
+      "amount": 250,
+      "id": "syscore:molten_potassium"
+    },
+    {
+      "amount": 750,
+      "id": "syscore:chlorine_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:rock_salt"
+    }
+  ],
+  "machine": "electrolyzer",
+  "ticks": 120
+}

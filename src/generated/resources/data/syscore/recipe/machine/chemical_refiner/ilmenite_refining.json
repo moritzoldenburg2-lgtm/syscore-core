@@ -1,0 +1,36 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6400,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:chlorine_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:ilmenite_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 3,
+      "id": "syscore:titanium_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:iron_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:manganese_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:zirconium_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 160
+}

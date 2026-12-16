@@ -2,10 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "minecraft:glass_pane"
+    "G": "minecraft:glass_pane",
+    "T": "syscore:tin_nugget"
   },
   "pattern": [
-    " G ",
+    " T ",
     "G G",
     " G "
   ],

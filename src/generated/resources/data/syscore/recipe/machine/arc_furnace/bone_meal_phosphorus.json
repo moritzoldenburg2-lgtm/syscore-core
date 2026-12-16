@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3600,
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "minecraft:bone_meal"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:graphite_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:phosphorus_dust"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 100
+}

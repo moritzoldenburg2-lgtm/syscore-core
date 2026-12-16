@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "syscore:cinnabar_crystal",
+    "syscore:fluorite_crystal",
+    "syscore:rock_salt",
     "syscore:graphite",
     "syscore:sulfur",
     "syscore:iodine"

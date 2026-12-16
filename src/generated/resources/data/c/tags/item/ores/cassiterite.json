@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:cassiterite_ore",
+    "syscore:deepslate_cassiterite_ore"
+  ]
+}

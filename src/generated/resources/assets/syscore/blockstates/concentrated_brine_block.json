@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "syscore:block/concentrated_brine_block"
+    }
+  }
+}

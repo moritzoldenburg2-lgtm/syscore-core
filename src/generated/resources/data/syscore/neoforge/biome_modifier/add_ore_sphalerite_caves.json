@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:dripstone_caves",
+  "features": "syscore:ore_sphalerite_caves",
+  "step": "underground_ores"
+}

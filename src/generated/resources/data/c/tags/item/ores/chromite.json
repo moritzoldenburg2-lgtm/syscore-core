@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:chromite_ore",
+    "syscore:deepslate_chromite_ore"
+  ]
+}

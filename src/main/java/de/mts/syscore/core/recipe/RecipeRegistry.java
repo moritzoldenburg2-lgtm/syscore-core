@@ -130,6 +130,56 @@ public class RecipeRegistry {
             }
         }
 
+        // Pillar 1 & 4: Compound Mineral crushing + Dried Kelp ash + Early-game Sn/Pb/Zn Electric Furnace fallbacks
+        register(new BlueprintRecipe(
+                "syscore:crusher/dried_kelp_to_kelp_ash", "crusher", SysCoreConstants.MOD_ID, 0,
+                Map.of("minecraft:dried_kelp", 4), Map.of("syscore:kelp_ash", 1), 40, 800.0
+        ));
+        for (de.mts.syscore.registry.mineral.CompoundMineral min : de.mts.syscore.registry.mineral.CompoundMineral.values()) {
+            if (min.isEvaporite()) {
+                continue;
+            }
+            String dustId = min.fullDustId();
+            if (min.hasStoneBlock()) {
+                register(new BlueprintRecipe(
+                        "syscore:crusher/" + min.stoneBlockId() + "_to_dust", "crusher", SysCoreConstants.MOD_ID, 0,
+                        Map.of("syscore:" + min.stoneBlockId(), 1), Map.of(dustId, 2), 100, 2000.0
+                ));
+            }
+            if (min.hasDeepslateBlock()) {
+                register(new BlueprintRecipe(
+                        "syscore:crusher/" + min.deepslateBlockId() + "_to_dust", "crusher", SysCoreConstants.MOD_ID, 0,
+                        Map.of("syscore:" + min.deepslateBlockId(), 1), Map.of(dustId, 2), 100, 2000.0
+                ));
+            }
+            if (min.depositKind() == de.mts.syscore.registry.mineral.CompoundMineral.DepositKind.CRYSTAL_ORE) {
+                register(new BlueprintRecipe(
+                        "syscore:crusher/" + min.rawOrCrystalItemId() + "_to_dust", "crusher", SysCoreConstants.MOD_ID, 0,
+                        Map.of(min.fullRawOrCrystalId(), 1), Map.of(dustId, 1), 60, 1200.0
+                ));
+            } else {
+                register(new BlueprintRecipe(
+                        "syscore:crusher/" + min.rawOrCrystalItemId() + "_3to4_dust", "crusher", SysCoreConstants.MOD_ID, -1,
+                        Map.of(min.fullRawOrCrystalId(), 3), Map.of(dustId, 4), 80, 1800.0
+                ));
+            }
+        }
+        Map<de.mts.syscore.registry.mineral.CompoundMineral, String> earlyFallbackIngots = Map.of(
+                de.mts.syscore.registry.mineral.CompoundMineral.CASSITERITE, "syscore:tin_ingot",
+                de.mts.syscore.registry.mineral.CompoundMineral.GALENA, "syscore:lead_ingot",
+                de.mts.syscore.registry.mineral.CompoundMineral.SPHALERITE, "syscore:zinc_ingot"
+        );
+        earlyFallbackIngots.forEach((min, ingotId) -> {
+            register(new BlueprintRecipe(
+                    "syscore:electric_furnace/" + min.rawOrCrystalItemId() + "_fallback", "electric_furnace", SysCoreConstants.MOD_ID, 0,
+                    Map.of(min.fullRawOrCrystalId(), 1), Map.of(ingotId, 1), 100, 2000.0
+            ));
+            register(new BlueprintRecipe(
+                    "syscore:electric_furnace/" + min.dustItemId() + "_fallback", "electric_furnace", SysCoreConstants.MOD_ID, 0,
+                    Map.of(min.fullDustId(), 1), Map.of(ingotId, 1), 100, 2000.0
+            ));
+        });
+
         for (ChemicalElement el : ChemicalElement.values()) {
             String eid = el.id();
 

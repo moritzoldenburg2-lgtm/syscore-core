@@ -7,6 +7,19 @@
     "syscore:deepslate_platinum_ore",
     "syscore:deepslate_osmium_ore",
     "syscore:deepslate_graphite_ore",
-    "syscore:deepslate_sulfur_ore"
+    "syscore:deepslate_sulfur_ore",
+    "syscore:deepslate_bauxite_ore",
+    "syscore:deepslate_cassiterite_ore",
+    "syscore:deepslate_galena_ore",
+    "syscore:deepslate_sphalerite_ore",
+    "syscore:deepslate_pentlandite_ore",
+    "syscore:deepslate_ilmenite_ore",
+    "syscore:deepslate_chromite_ore",
+    "syscore:deepslate_cinnabar_ore",
+    "syscore:deepslate_fluorite_ore",
+    "syscore:deepslate_monazite_ore",
+    "syscore:deepslate_wolframite_ore",
+    "syscore:deepslate_coltan_ore",
+    "syscore:deepslate_uraninite_ore"
   ]
 }

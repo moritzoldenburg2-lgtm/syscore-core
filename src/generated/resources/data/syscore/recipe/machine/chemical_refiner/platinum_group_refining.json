@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 12000,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:chlorine_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:raw_platinum"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 5,
+      "id": "syscore:platinum_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:palladium_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:iridium_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 200
+}

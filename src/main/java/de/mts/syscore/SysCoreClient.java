@@ -110,6 +110,18 @@ public class SysCoreClient {
             );
             event.register(model, entry.source(), entry.flowing());
         }
+
+        for (de.mts.syscore.registry.mineral.MineralRegistry.AuxFluidEntry aux :
+                de.mts.syscore.registry.mineral.MineralRegistry.getAllAuxFluids().values()) {
+            int argb = 0xFF000000 | aux.spec().baseHex();
+            FluidModel.Unbaked model = new FluidModel.Unbaked(
+                    waterStill,
+                    waterFlow,
+                    null,
+                    FluidTintSources.constant(argb)
+            );
+            event.register(model, aux.source(), aux.flowing());
+        }
     }
 
     private void onClientTickPost(ClientTickEvent.Post event) {

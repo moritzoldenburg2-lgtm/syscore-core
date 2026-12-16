@@ -99,6 +99,7 @@ public final class ElementRegistry {
 
         registerNativeOres();
         registerAllElements();
+        de.mts.syscore.registry.mineral.MineralRegistry.bootstrap();
     }
 
     private static void registerNativeOres() {

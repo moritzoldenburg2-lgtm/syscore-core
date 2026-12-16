@@ -5,6 +5,17 @@
     "syscore:bismuth_ore",
     "syscore:antimony_ore",
     "syscore:graphite_ore",
-    "syscore:sulfur_ore"
+    "syscore:sulfur_ore",
+    "syscore:bauxite_ore",
+    "syscore:cassiterite_ore",
+    "syscore:galena_ore",
+    "syscore:sphalerite_ore",
+    "syscore:pentlandite_ore",
+    "syscore:ilmenite_ore",
+    "syscore:chromite_ore",
+    "syscore:cinnabar_ore",
+    "syscore:fluorite_ore",
+    "syscore:monazite_ore",
+    "syscore:evaporite_deposit"
   ]
 }

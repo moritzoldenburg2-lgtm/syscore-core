@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "fluid_inputs": [
+    {
+      "amount": 2000,
+      "id": "syscore:brine"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "syscore:concentrated_brine"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:rock_salt"
+    }
+  ],
+  "machine": "evaporator",
+  "ticks": 200
+}

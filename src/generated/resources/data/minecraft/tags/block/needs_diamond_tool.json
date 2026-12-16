@@ -3,6 +3,11 @@
   "values": [
     "syscore:deepslate_platinum_ore",
     "syscore:deepslate_osmium_ore",
+    "syscore:monazite_ore",
+    "syscore:deepslate_monazite_ore",
+    "syscore:deepslate_wolframite_ore",
+    "syscore:deepslate_coltan_ore",
+    "syscore:deepslate_uraninite_ore",
     "syscore:titanium_block",
     "syscore:chromium_block",
     "syscore:platinum_block",

@@ -1,30 +1,34 @@
 {
   "type": "syscore:machine_processing",
-  "energy_fe": 6400,
+  "energy_fe": 16000,
   "fluid_inputs": [
     {
-      "amount": 100,
+      "amount": 1000,
+      "id": "syscore:liquid_nitrogen"
+    },
+    {
+      "amount": 200,
       "id": "syscore:liquid_argon"
     }
   ],
   "fluid_outputs": [
     {
-      "amount": 180,
+      "amount": 200,
       "id": "syscore:neon_gas"
     },
     {
-      "amount": 50,
+      "amount": 100,
       "id": "syscore:helium_gas"
     },
     {
-      "amount": 15,
+      "amount": 50,
       "id": "syscore:krypton_gas"
     },
     {
-      "amount": 5,
+      "amount": 25,
       "id": "syscore:xenon_gas"
     }
   ],
-  "machine": "air_separator",
-  "ticks": 160
+  "machine": "cryo_fractionator",
+  "ticks": 200
 }

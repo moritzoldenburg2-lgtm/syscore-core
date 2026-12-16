@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6000,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:borax_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:magnesium_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:boron_dust"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 140
+}

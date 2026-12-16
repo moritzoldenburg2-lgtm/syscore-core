@@ -1,0 +1,30 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6400,
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:bauxite_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:graphite_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:aluminum_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:iron_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:titanium_dust"
+    }
+  ],
+  "machine": "electrolyzer",
+  "ticks": 160
+}

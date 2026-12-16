@@ -1,6 +1,6 @@
 {
   "type": "syscore:machine_processing",
-  "energy_fe": 3600,
+  "energy_fe": 2000,
   "fluid_outputs": [
     {
       "amount": 780,
@@ -16,5 +16,5 @@
     }
   ],
   "machine": "air_separator",
-  "ticks": 100
+  "ticks": 80
 }

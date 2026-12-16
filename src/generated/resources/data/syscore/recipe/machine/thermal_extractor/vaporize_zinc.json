@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "fluid_inputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_zinc"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "syscore:zinc_gas"
+    }
+  ],
+  "machine": "thermal_extractor",
+  "ticks": 100
+}

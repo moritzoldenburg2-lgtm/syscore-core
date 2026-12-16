@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1200,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:tungsten_pellet"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:tungsten_dust"
+    }
+  ],
+  "machine": "pulverizer",
+  "ticks": 60
+}

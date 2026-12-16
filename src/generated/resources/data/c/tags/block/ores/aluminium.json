@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:bauxite_ore",
+    "syscore:deepslate_bauxite_ore"
+  ]
+}

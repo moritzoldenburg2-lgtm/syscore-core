@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 16000,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:sulfuric_acid"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:depleted_uranium_pellet"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:plutonium_pellet"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:uranium_pellet"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:lead_dust"
+    }
+  ],
+  "machine": "nuclear_reprocessor",
+  "ticks": 240
+}

@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 5792,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:molybdenum_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:carbon_electrode"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:molybdenum_ingot"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 140
+}

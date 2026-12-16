@@ -1,0 +1,34 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 8000,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:sulfuric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 250,
+      "id": "syscore:helium_gas"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:uraninite_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:uranium_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:lead_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 180
+}

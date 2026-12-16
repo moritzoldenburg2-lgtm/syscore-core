@@ -17,6 +17,13 @@
     "syscore:deepslate_graphite_ore",
     "syscore:sulfur_ore",
     "syscore:deepslate_sulfur_ore",
+    "syscore:bauxite_ore",
+    "syscore:deepslate_bauxite_ore",
+    "syscore:cassiterite_ore",
+    "syscore:deepslate_cassiterite_ore",
+    "syscore:fluorite_ore",
+    "syscore:deepslate_fluorite_ore",
+    "syscore:evaporite_deposit",
     "syscore:graphite_block",
     "syscore:sulfur_block"
   ]

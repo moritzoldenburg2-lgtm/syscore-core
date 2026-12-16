@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:desert",
+  "features": "syscore:deposit_evaporite_arid",
+  "step": "underground_ores"
+}

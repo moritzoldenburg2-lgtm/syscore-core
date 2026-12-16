@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 800,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "id": "minecraft:water"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "syscore:brine"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:rock_salt"
+    }
+  ],
+  "machine": "chemical_mixer",
+  "ticks": 40
+}

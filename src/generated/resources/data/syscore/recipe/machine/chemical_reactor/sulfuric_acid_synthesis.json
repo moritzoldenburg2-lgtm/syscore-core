@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:oxygen_gas"
+    },
+    {
+      "amount": 1000,
+      "id": "minecraft:water"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "syscore:sulfuric_acid"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:sulfur_dust"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "ticks": 100
+}

@@ -86,6 +86,14 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.EMPTY_AMPOULE.get());
                         output.accept(ModItems.GAS_CANISTER.get());
 
+                        // Auxiliary Non-Elemental Items & Process Fluid Buckets
+                        for (de.mts.syscore.registry.mineral.AuxiliaryItem aux : de.mts.syscore.registry.mineral.AuxiliaryItem.values()) {
+                            output.accept(de.mts.syscore.registry.mineral.MineralRegistry.getAuxItem(aux).get());
+                        }
+                        for (de.mts.syscore.registry.mineral.AuxiliaryFluid af : de.mts.syscore.registry.mineral.AuxiliaryFluid.values()) {
+                            output.accept(de.mts.syscore.registry.mineral.MineralRegistry.getAuxFluid(af).bucketItem().get());
+                        }
+
                         // 2. All 51 Elements sorted by ElementCategory then Atomic Number Z (Element -> Forms, zero Vanilla duplicates)
                         List<ChemicalElement> sorted = Arrays.stream(ChemicalElement.values())
                                 .sorted(Comparator.comparing(ChemicalElement::category)
@@ -119,17 +127,26 @@ public final class ModCreativeTabs {
                             .map(di -> new ItemStack(di.get()))
                             .orElseGet(() -> new ItemStack(ModItems.CRUSHER.get())))
                     .displayItems((params, output) -> {
-                        // 1. All 12 Ore Blocks (Stone -> Deepslate per OreMaterial)
+                        // 1. All 12 Native Ore Blocks + 24 Compound Ore / Evaporite Deposit Blocks (Stone -> Deepslate)
                         for (OreMaterial ore : OreMaterial.values()) {
                             ElementRegistry.getStoneOreItem(ore).ifPresent(output::accept);
                             ElementRegistry.getDeepslateOreItem(ore).ifPresent(output::accept);
                         }
-                        // 2. Raw Materials (raw_silver .. raw_osmium)
+                        for (de.mts.syscore.registry.mineral.CompoundMineral min : de.mts.syscore.registry.mineral.CompoundMineral.values()) {
+                            de.mts.syscore.registry.mineral.MineralRegistry.getStoneItem(min).ifPresent(output::accept);
+                            de.mts.syscore.registry.mineral.MineralRegistry.getDeepslateItem(min).ifPresent(output::accept);
+                        }
+                        // 2. Raw Materials & Mineral Crystals
                         for (OreMaterial ore : OreMaterial.values()) {
                             if (ore.element().registeredForms().contains(ElementForm.RAW)) {
                                 output.accept(ElementRegistry.getItem(ore.element(), ElementForm.RAW));
                             }
                         }
+                        for (de.mts.syscore.registry.mineral.CompoundMineral min : de.mts.syscore.registry.mineral.CompoundMineral.values()) {
+                            de.mts.syscore.registry.mineral.MineralRegistry.getRawOrCrystalItem(min).ifPresent(output::accept);
+                        }
+                        output.accept(de.mts.syscore.registry.mineral.MineralRegistry.getAuxItem(
+                                de.mts.syscore.registry.mineral.AuxiliaryItem.ROCK_SALT).get());
                         // 3. Ingots & Crystals (silver_ingot .. osmium_ingot, graphite, sulfur)
                         for (OreMaterial ore : OreMaterial.values()) {
                             ChemicalElement el = ore.element();
@@ -146,12 +163,17 @@ public final class ModCreativeTabs {
                                 output.accept(ElementRegistry.getItem(ore.element(), ElementForm.NUGGET));
                             }
                         }
-                        // 5. Dusts
+                        // 5. Dusts (Native + Compound Minerals + Borax)
                         for (OreMaterial ore : OreMaterial.values()) {
                             if (ore.element().registeredForms().contains(ElementForm.DUST)) {
                                 output.accept(ElementRegistry.getItem(ore.element(), ElementForm.DUST));
                             }
                         }
+                        for (de.mts.syscore.registry.mineral.CompoundMineral min : de.mts.syscore.registry.mineral.CompoundMineral.values()) {
+                            de.mts.syscore.registry.mineral.MineralRegistry.getDustItem(min).ifPresent(output::accept);
+                        }
+                        output.accept(de.mts.syscore.registry.mineral.MineralRegistry.getAuxItem(
+                                de.mts.syscore.registry.mineral.AuxiliaryItem.BORAX_DUST).get());
                         // 6. Storage Blocks & Raw Storage Blocks
                         for (OreMaterial ore : OreMaterial.values()) {
                             ChemicalElement el = ore.element();

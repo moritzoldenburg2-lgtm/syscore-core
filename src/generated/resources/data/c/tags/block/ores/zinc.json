@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:sphalerite_ore",
+    "syscore:deepslate_sphalerite_ore"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:ilmenite_ore",
+    "syscore:deepslate_ilmenite_ore"
+  ]
+}

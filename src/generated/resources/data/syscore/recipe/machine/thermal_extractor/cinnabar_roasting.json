@@ -1,0 +1,30 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "id": "syscore:oxygen_gas"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "syscore:liquid_mercury"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:cinnabar_crystal"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:sulfur_dust"
+    }
+  ],
+  "machine": "thermal_extractor",
+  "ticks": 80
+}

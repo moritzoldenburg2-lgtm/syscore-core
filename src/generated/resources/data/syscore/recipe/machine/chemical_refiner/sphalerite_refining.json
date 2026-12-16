@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4800,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:sulfuric_acid"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:sphalerite_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:zinc_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:germanium_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:sulfur_dust"
+    }
+  ],
+  "machine": "chemical_refiner",
+  "ticks": 120
+}

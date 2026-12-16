@@ -4,6 +4,11 @@
     "syscore:graphite_ore",
     "syscore:deepslate_graphite_ore",
     "syscore:sulfur_ore",
-    "syscore:deepslate_sulfur_ore"
+    "syscore:deepslate_sulfur_ore",
+    "syscore:cinnabar_ore",
+    "syscore:deepslate_cinnabar_ore",
+    "syscore:fluorite_ore",
+    "syscore:deepslate_fluorite_ore",
+    "syscore:evaporite_deposit"
   ]
 }

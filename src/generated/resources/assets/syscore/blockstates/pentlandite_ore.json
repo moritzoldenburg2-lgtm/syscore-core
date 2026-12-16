@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "syscore:block/pentlandite_ore"
+    }
+  }
+}
