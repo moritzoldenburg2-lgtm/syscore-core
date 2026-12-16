@@ -7,6 +7,7 @@ import de.mts.syscore.platform.menu.Tier1MachineMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -25,9 +26,13 @@ public final class ModMenus {
             ));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ExtendedWorkbenchMenu>> EXTENDED_WORKBENCH =
-            MENUS.register("extended_workbench", () -> new MenuType<>(
-                    (containerId, inv) -> new ExtendedWorkbenchMenu(ModMenus.EXTENDED_WORKBENCH.get(), containerId, inv),
-                    FeatureFlags.DEFAULT_FLAGS
+            MENUS.register("extended_workbench", () -> IMenuTypeExtension.create(
+                    (containerId, inv, extraData) -> ExtendedWorkbenchMenu.createClientMenu(
+                            ModMenus.EXTENDED_WORKBENCH.get(),
+                            containerId,
+                            inv,
+                            extraData
+                    )
             ));
 
     public static final DeferredHolder<MenuType<?>, MenuType<AutocrafterMenu>> AUTOCRAFTER =

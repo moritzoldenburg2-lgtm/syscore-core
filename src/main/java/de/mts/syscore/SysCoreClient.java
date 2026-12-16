@@ -2,30 +2,42 @@ package de.mts.syscore;
 
 import com.mojang.serialization.MapCodec;
 import de.mts.syscore.platform.client.render.ArVisionClientRenderer;
+import de.mts.syscore.platform.client.render.ExtendedWorkbenchBer;
 import de.mts.syscore.platform.client.screen.AutocrafterScreen;
 import de.mts.syscore.platform.client.screen.ExtendedWorkbenchScreen;
+import de.mts.syscore.platform.client.screen.PeriodicTableScreen;
 import de.mts.syscore.platform.client.screen.SysCoreManualScreen;
 import de.mts.syscore.platform.client.screen.Tier1MachineScreen;
+import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import de.mts.syscore.platform.item.MaterialItem;
 import de.mts.syscore.platform.item.SysCoreManualItem;
+import de.mts.syscore.platform.registry.ModBlockEntities;
 import de.mts.syscore.platform.registry.ModMenus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Physical client-only initialization for SysCore Core (screens, MaterialItem tint source, manual hook, AR Vision tick).
+ * Physical client-only initialization for SysCore Core (Industrial Slate screens, ExtendedWorkbench 3D BER,
+ * MaterialItem tint source, Industrial Slate tooltip renderer, manual hook, and AR Vision HUD).
  */
 @Mod(value = SysCoreConstants.MOD_ID, dist = Dist.CLIENT)
 public class SysCoreClient {
@@ -51,9 +63,11 @@ public class SysCoreClient {
     public SysCoreClient(IEventBus modEventBus) {
         modEventBus.addListener(this::onRegisterMenuScreens);
         modEventBus.addListener(this::onRegisterItemTintSources);
+        modEventBus.addListener(this::onRegisterRenderers);
 
         NeoForge.EVENT_BUS.addListener(this::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(this::onRenderGuiLayerPost);
+        NeoForge.EVENT_BUS.addListener(this::onRenderTooltipPre);
 
         SysCoreManualItem.setClientOpenHook(player -> {
             Minecraft mc = Minecraft.getInstance();
@@ -68,6 +82,10 @@ public class SysCoreClient {
         event.register(ModMenus.AUTOCRAFTER.get(), AutocrafterScreen::new);
     }
 
+    private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.EXTENDED_WORKBENCH.get(), ExtendedWorkbenchBer::new);
+    }
+
     private void onRegisterItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
         event.register(
                 Identifier.fromNamespaceAndPath(SysCoreConstants.MOD_ID, "material_tint"),
@@ -79,10 +97,42 @@ public class SysCoreClient {
         ArVisionClientRenderer.onClientTick();
     }
 
-    private void onRenderGuiLayerPost(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Post event) {
-        if (event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR)) {
+    private void onRenderGuiLayerPost(RenderGuiLayerEvent.Post event) {
+        if (event.getName().equals(VanillaGuiLayers.CROSSHAIR)) {
             ArVisionClientRenderer.renderHudOverlay(event.getGuiGraphics());
         }
     }
-}
 
+    private void onRenderTooltipPre(RenderTooltipEvent.Pre event) {
+        Screen current = Minecraft.getInstance().screen;
+        boolean inSysCoreScreen = current instanceof Tier1MachineScreen
+                || current instanceof ExtendedWorkbenchScreen
+                || current instanceof AutocrafterScreen
+                || current instanceof SysCoreManualScreen
+                || current instanceof PeriodicTableScreen;
+
+        ItemStack stack = event.getItemStack();
+        boolean isSysCoreItem = false;
+        if (!stack.isEmpty()) {
+            Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            isSysCoreItem = SysCoreConstants.MOD_ID.equals(key.getNamespace());
+        }
+
+        if (!inSysCoreScreen && !isSysCoreItem) {
+            return;
+        }
+
+        // Technical widgets & machine blocks receive ACCENT_CORE (#3B8DF8) border; standard items receive BEVEL_HIGHLIGHT (#5B6B85)
+        boolean technicalAccent = stack.isEmpty() || (isSysCoreItem && stack.getItem() instanceof BlockItem);
+        SysCoreUiTheme.drawIndustrialTooltip(
+                event.getGraphics(),
+                event.getFont(),
+                event.getComponents(),
+                event.getX(),
+                event.getY(),
+                event.getTooltipPositioner(),
+                technicalAccent
+        );
+        event.setCanceled(true);
+    }
+}

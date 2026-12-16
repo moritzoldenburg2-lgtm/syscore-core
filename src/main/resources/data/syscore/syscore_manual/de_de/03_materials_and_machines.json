@@ -8,8 +8,8 @@
       "body": "SysCore Core enthält alle 118 IUPAC-Elemente sowie Industrie-Legierungen (Stahl, Bronze, Messing). Über den Button 'Periodensystem' in der Seitenleiste kannst du alle Elemente, Schmelzpunkte, Zustände und freigeschalteten Formen einsehen. Add-ons schalten weitere Elemente ohne Umbau frei."
     },
     {
-      "title": "Tier-1-Maschinen & Crafting",
-      "body": "Brecher, Plattenbieger, Drahtzieherei, Elektroofen und Montageautomat laufen auf 400V / 50Hz. Die Erweiterte Werkbank behält ihr 3x3-Gitter dauerhaft und zieht Nachschub automatisch aus angrenzenden Truhen. Der Autocrafter automatisiert wiederkehrende 3x3-Rezepte."
+      "title": "Tier-1-Maschinen & Werkbank",
+      "body": "Brecher, Plattenbieger, Drahtzieherei, Elektroofen und Montageautomat laufen auf 400V / 50Hz. Die Erweiterte Werkbank speichert ihr 3x3-Gitter dauerhaft (Items liegen sichtbar auf der Werkbank), bindet links Truhen an Nord/Ost/Süd/West direkt ins Menü ein und zeigt rechts 8 Rezept-Presets mit allen Eingangs- und Ausgangs-Items."
     },
     {
       "title": "AR-Industriebrille & Auto-Build",

@@ -1,19 +1,34 @@
 package de.mts.syscore.platform.client.screen;
 
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
+import de.mts.syscore.platform.client.ui.SysCoreUiTheme.GhostIcon;
 import de.mts.syscore.platform.menu.Tier1MachineMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Inventory;
 
+import java.util.List;
+import java.util.Locale;
+
 /**
- * Industrial dark-themed screen for all 5 Tier-1 machines using NeoForge 26.1.2 GuiGraphicsExtractor.
+ * Industrial Slate screen for all 5 Tier-1 machines (DESIGN_RULES.md):
+ * - 1px micro-chamfered 176x172 frame with 18px SURFACE_ELEVATED header & 4x4px semantic status LED
+ * - Vertical 10x52px power bar on left edge with 20% scale ticks
+ * - Input slots (#3B8DF8 marker + Ghost-Icons), 22x15 angular progress arrow (#3B8DF8 + 1px #79BAFF leading edge),
+ *   Output slots (#E0A82E marker + Ghost-Icons), telemetry strip, lockout banner, and double inventory divider.
  */
 public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu> {
 
     public Tier1MachineScreen(Tier1MachineMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title);
+        super(menu, playerInventory, title, 176, 172);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+        gui.text(this.font, this.title, 8, 5, SysCoreUiTheme.TEXT_PRIMARY, false);
+        gui.text(this.font, this.playerInventoryTitle, 8, Tier1MachineMenu.PLAYER_INV_Y - 10, SysCoreUiTheme.TEXT_SECONDARY, false);
     }
 
     @Override
@@ -23,23 +38,61 @@ public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu
         int y = this.topPos;
 
         SysCoreUiTheme.drawIndustrialFrame(gui, x, y, this.imageWidth, this.imageHeight);
-        SysCoreUiTheme.drawStatusLed(gui, x + 158, y + 10, menu.getMachineState());
+        SysCoreUiTheme.drawHeaderStatusLed(gui, x, y, this.imageWidth, menu.getMachineState());
 
-        // Machine input & output slot frames
-        SysCoreUiTheme.drawSlotFrame(gui, x + 16, y + 26);
-        SysCoreUiTheme.drawSlotFrame(gui, x + 36, y + 26);
-        SysCoreUiTheme.drawSlotFrame(gui, x + 124, y + 26, SysCoreUiTheme.ACCENT_BLUE);
-        SysCoreUiTheme.drawSlotFrame(gui, x + 144, y + 26, SysCoreUiTheme.ACCENT_BLUE);
+        // Vertical 10x52px power supply gauge on the left edge of the workspace
+        SysCoreUiTheme.drawVerticalEnergyBar(gui, x + 8, y + 22, menu.getPowerSupplyRatio());
 
-        // Progress bar between input and output
-        SysCoreUiTheme.drawProgressBar(gui, x + 58, y + 29, 60, 10, menu.getProgressRatio(), SysCoreUiTheme.ACCENT_CYAN);
+        // 2 Input slots with ACCENT_CORE (#3B8DF8) marker + Ghost-Icons when empty
+        SysCoreUiTheme.drawInputSlotFrame(gui, x + 26, y + 25);
+        if (!menu.getSlot(0).hasItem()) {
+            SysCoreUiTheme.drawGhostIcon(gui, x + 26, y + 25, GhostIcon.INPUT_INGOT);
+        }
+        SysCoreUiTheme.drawInputSlotFrame(gui, x + 46, y + 25);
+        if (!menu.getSlot(1).hasItem()) {
+            SysCoreUiTheme.drawGhostIcon(gui, x + 46, y + 25, GhostIcon.INPUT_INGOT);
+        }
+
+        // Angular 22x15px process arrow with 1px #79BAFF leading edge
+        SysCoreUiTheme.drawProgressArrow(gui, x + 76, y + 26, menu.getProgressRatio());
+
+        // 2 Output slots with STATUS_WARN (#E0A82E) semantic output marker + Ghost-Icons when empty
+        SysCoreUiTheme.drawOutputSlotFrame(gui, x + 114, y + 25, false);
+        if (!menu.getSlot(2).hasItem()) {
+            SysCoreUiTheme.drawGhostIcon(gui, x + 114, y + 25, GhostIcon.OUTPUT_SPARK);
+        }
+        SysCoreUiTheme.drawOutputSlotFrame(gui, x + 134, y + 25, false);
+        if (!menu.getSlot(3).hasItem()) {
+            SysCoreUiTheme.drawGhostIcon(gui, x + 134, y + 25, GhostIcon.OUTPUT_SPARK);
+        }
 
         // Live electrical telemetry strip & optional lockout banner
-        SysCoreUiTheme.drawTelemetryStrip(gui, this.font, x + 13, y + 48, menu.getVoltageV(), menu.getCurrentA(), menu.getFrequencyHz());
-        SysCoreUiTheme.drawLockoutBanner(gui, this.font, x + 13, y + 66, 150, menu.getLockoutReason());
+        SysCoreUiTheme.drawTelemetryStrip(gui, this.font, x + 24, y + 47, 144, menu.getVoltageV(), menu.getCurrentA(), menu.getFrequencyHz());
+        SysCoreUiTheme.drawLockoutBanner(gui, this.font, x + 24, y + 62, 144, menu.getLockoutReason());
 
-        // Standard player inventory slot frames
-        SysCoreUiTheme.drawPlayerInventorySlots(gui, x, y, 84);
+        // Double horizontal divider + standard player inventory slot frames
+        SysCoreUiTheme.drawPlayerInventorySlots(gui, x, y, Tier1MachineMenu.PLAYER_INV_Y);
+    }
+
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
+        super.extractTooltip(gui, mouseX, mouseY);
+        int barX = this.leftPos + 8;
+        int barY = this.topPos + 22;
+        if (this.menu.getCarried().isEmpty() && mouseX >= barX && mouseX < barX + 10 && mouseY >= barY && mouseY < barY + 52) {
+            List<Component> lines = List.of(
+                    Component.translatable("ui.syscore.voltage").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY)),
+                    Component.literal(String.format(Locale.ROOT, "%.0f", menu.getVoltageV()))
+                            .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
+                            .append(Component.literal(" V / 400 V").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY))),
+                    Component.literal(String.format(Locale.ROOT, "%.1f", menu.getCurrentA()))
+                            .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
+                            .append(Component.literal(" A | ").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)))
+                            .append(Component.literal(String.format(Locale.ROOT, "%.1f", menu.getFrequencyHz()))
+                                    .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW)))
+                            .append(Component.literal(" Hz").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)))
+            );
+            gui.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+        }
     }
 }
-

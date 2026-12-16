@@ -21,6 +21,8 @@ public class Tier1MachineMenu extends AbstractContainerMenu {
 
     public static final int DATA_COUNT = 7;
     public static final int MACHINE_SLOTS = 4; // 0-1 input, 2-3 output
+    public static final int PLAYER_INV_Y = 90;
+    public static final int HOTBAR_Y = 148;
 
     private final ContainerData data;
 
@@ -40,18 +42,18 @@ public class Tier1MachineMenu extends AbstractContainerMenu {
         checkContainerDataCount(data, DATA_COUNT);
         addDataSlots(data);
 
-        // 2 Input slots (left of progress bar)
-        addSlot(new ResourceHandlerSlot(machineInventory, machineInventory::set, 0, 16, 26));
-        addSlot(new ResourceHandlerSlot(machineInventory, machineInventory::set, 1, 36, 26));
+        // 2 Input slots (right of 10x52 vertical power bar)
+        addSlot(new ResourceHandlerSlot(machineInventory, machineInventory::set, 0, 26, 25));
+        addSlot(new ResourceHandlerSlot(machineInventory, machineInventory::set, 1, 46, 25));
 
-        // 2 Output slots (right of progress bar — extraction only)
-        addSlot(new ResourceHandlerSlot(machineInventory, machineInventory::set, 2, 124, 26) {
+        // 2 Output slots (right of angular progress arrow — extraction only)
+        addSlot(new ResourceHandlerSlot(machineInventory, machineInventory::set, 2, 114, 25) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
         });
-        addSlot(new ResourceHandlerSlot(machineInventory, machineInventory::set, 3, 144, 26) {
+        addSlot(new ResourceHandlerSlot(machineInventory, machineInventory::set, 3, 134, 25) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -61,11 +63,11 @@ public class Tier1MachineMenu extends AbstractContainerMenu {
         // Player inventory slots (3 rows + hotbar)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
         }
     }
 
@@ -75,6 +77,10 @@ public class Tier1MachineMenu extends AbstractContainerMenu {
             return 0.0f;
         }
         return Math.clamp((float) data.get(0) / (float) target, 0.0f, 1.0f);
+    }
+
+    public float getPowerSupplyRatio() {
+        return Math.clamp((float) (getVoltageV() / 400.0), 0.0f, 1.0f);
     }
 
     public MachineState getMachineState() {
@@ -129,4 +135,3 @@ public class Tier1MachineMenu extends AbstractContainerMenu {
         return true;
     }
 }
-

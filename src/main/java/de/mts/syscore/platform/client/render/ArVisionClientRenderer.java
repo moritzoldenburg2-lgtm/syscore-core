@@ -1,33 +1,38 @@
 package de.mts.syscore.platform.client.render;
 
 import de.mts.syscore.core.api.DirectionAxis;
+import de.mts.syscore.core.api.MachineState;
 import de.mts.syscore.core.api.NodePos;
 import de.mts.syscore.core.multiblock.MultiblockPattern;
 import de.mts.syscore.core.multiblock.MultiblockRegistry;
 import de.mts.syscore.core.multiblock.MultiblockValidationResult;
 import de.mts.syscore.core.multiblock.StructureIndex;
+import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import de.mts.syscore.platform.item.ArGogglesItem;
 import de.mts.syscore.platform.network.AutoBuildStepPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
+import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Client-side AR Vision helper evaluating multiblock overlays (Green=matched, Blue=missing, Red=wrong)
- * and dispatching AutoBuildStepPayload while right-click is held with AR Goggles equipped.
+ * Client-side AR Vision helper evaluating multiblock overlays using Industrial Slate semantic tokens
+ * (Green=matched, Signal-Blau=missing, Red=wrong) and rendering the Industrial Slate AR HUD panel.
  */
 public final class ArVisionClientRenderer {
 
-    public static final int COLOR_MATCHED_GREEN = 0x802ECC71;
-    public static final int COLOR_MISSING_BLUE = 0x802B7FD9;
-    public static final int COLOR_WRONG_RED = 0x80E74C3C;
+    public static final int COLOR_MATCHED_GREEN = 0x8036B34E;
+    public static final int COLOR_MISSING_BLUE = 0x803B8DF8;
+    public static final int COLOR_WRONG_RED = 0x80E54845;
 
     private static int autoBuildCooldownTicks = 0;
     private static MultiblockValidationResult lastValidationResult = null;
@@ -50,9 +55,7 @@ public final class ArVisionClientRenderer {
         Player player = mc.player;
         Level level = mc.level;
         if (player == null || level == null || !ArGogglesItem.isWearingArGoggles(player)) {
-            lastValidationResult = null;
-            lastControllerPos = null;
-            lastPatternId = null;
+            clearState();
             return;
         }
 
@@ -101,9 +104,10 @@ public final class ArVisionClientRenderer {
     }
 
     /**
-     * Renders a compact SysCore CI AR HUD panel while wearing AR Goggles and aiming at a Multiblock Controller.
+     * Renders an Industrial Slate AR HUD panel with 1px micro-chamfer, 18px SURFACE_ELEVATED header,
+     * and 4x4px semantic status LED while wearing AR Goggles and aiming at a Multiblock Controller.
      */
-    public static void renderHudOverlay(net.minecraft.client.gui.GuiGraphicsExtractor gui) {
+    public static void renderHudOverlay(GuiGraphicsExtractor gui) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || lastValidationResult == null || lastPatternId == null) {
             return;
@@ -112,19 +116,19 @@ public final class ArVisionClientRenderer {
             return;
         }
         var font = mc.font;
-        String header = "AR VISION // " + lastPatternId;
+        String header = "AR // " + lastPatternId;
         String statusText = lastValidationResult.valid()
                 ? "STATUS: STRUCTURE VALID"
                 : String.format(
-                        java.util.Locale.ROOT,
+                        Locale.ROOT,
                         "OK: %d | MISS: %d | ERR: %d",
                         lastValidationResult.matchedPositions().size(),
                         lastValidationResult.missingPositions().size(),
                         lastValidationResult.wrongBlockPositions().size()
                 );
-        net.minecraft.network.chat.Component hint = net.minecraft.network.chat.Component.translatable("ui.syscore.ar.autobuild_hint");
+        Component hint = Component.translatable("ui.syscore.ar.autobuild_hint");
 
-        int maxTextW = Math.max(font.width(header), font.width(statusText));
+        int maxTextW = Math.max(font.width(header) + 18, font.width(statusText));
         if (!lastValidationResult.valid()) {
             maxTextW = Math.max(maxTextW, font.width(hint));
         }
@@ -132,27 +136,25 @@ public final class ArVisionClientRenderer {
         int x = 10;
         int y = 10;
         int w = Math.max(196, maxTextW + 18);
-        int h = lastValidationResult.valid() ? 42 : 56;
+        int h = lastValidationResult.valid() ? 38 : 52;
 
-        de.mts.syscore.platform.client.ui.SysCoreUiTheme.drawIndustrialFrame(gui, x, y, w, h);
-        gui.text(font, header, x + 8, y + 8, de.mts.syscore.platform.client.ui.SysCoreUiTheme.ACCENT_CYAN, false);
+        MachineState hudLedState = lastValidationResult.valid()
+                ? MachineState.RUNNING
+                : (!lastValidationResult.wrongBlockPositions().isEmpty() ? MachineState.LOCKOUT : MachineState.IDLE);
+
+        SysCoreUiTheme.drawIndustrialFrame(gui, x, y, w, h);
+        SysCoreUiTheme.drawHeaderTitle(gui, font, header, x, y);
+        SysCoreUiTheme.drawHeaderStatusLed(gui, x, y, w, hudLedState);
 
         int statusColor = lastValidationResult.valid()
-                ? de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_OK
+                ? SysCoreUiTheme.STATUS_OK_HI
                 : (!lastValidationResult.wrongBlockPositions().isEmpty()
-                        ? de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_LOCKOUT
-                        : de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_WARN);
-        gui.text(font, statusText, x + 8, y + 22, statusColor, false);
+                        ? SysCoreUiTheme.STATUS_CRIT_HI
+                        : SysCoreUiTheme.STATUS_WARN_HI);
+        gui.text(font, statusText, x + 8, y + 23, statusColor, false);
 
         if (!lastValidationResult.valid()) {
-            gui.text(
-                    font,
-                    hint,
-                    x + 8,
-                    y + 36,
-                    de.mts.syscore.platform.client.ui.SysCoreUiTheme.TEXT_MUTED,
-                    false
-            );
+            gui.text(font, hint, x + 8, y + 36, SysCoreUiTheme.TEXT_SECONDARY, false);
         }
     }
 
@@ -167,4 +169,3 @@ public final class ArVisionClientRenderer {
         return null;
     }
 }
-

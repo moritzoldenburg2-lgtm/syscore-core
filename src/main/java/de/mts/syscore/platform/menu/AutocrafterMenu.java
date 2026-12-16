@@ -14,7 +14,7 @@ import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 /**
  * ContainerMenu for the Autocrafter exposing 3x3 pattern slots, 3x3 input buffer slots,
- * 2x2 output buffer slots, and player inventory.
+ * 2x2 output buffer slots, AUTO toggle action, and player inventory.
  */
 public class AutocrafterMenu extends AbstractContainerMenu {
 
@@ -23,6 +23,8 @@ public class AutocrafterMenu extends AbstractContainerMenu {
     public static final int INPUT_COUNT = 9;
     public static final int OUTPUT_COUNT = 4;
     public static final int TOTAL_MACHINE_SLOTS = PATTERN_COUNT + INPUT_COUNT + OUTPUT_COUNT;
+    public static final int PLAYER_INV_Y = 92;
+    public static final int HOTBAR_Y = 150;
 
     private final ContainerData data;
 
@@ -55,19 +57,19 @@ public class AutocrafterMenu extends AbstractContainerMenu {
         // 3x3 pattern slots (left)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                addSlot(new ResourceHandlerSlot(patternSlots, patternSlots::set, row * 3 + col, 8 + col * 18, 17 + row * 18));
+                addSlot(new ResourceHandlerSlot(patternSlots, patternSlots::set, row * 3 + col, 8 + col * 18, 22 + row * 18));
             }
         }
         // 3x3 input buffer (center)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                addSlot(new ResourceHandlerSlot(inputBuffer, inputBuffer::set, row * 3 + col, 68 + col * 18, 17 + row * 18));
+                addSlot(new ResourceHandlerSlot(inputBuffer, inputBuffer::set, row * 3 + col, 68 + col * 18, 22 + row * 18));
             }
         }
         // 2x2 output buffer (right — extraction only)
         for (int row = 0; row < 2; row++) {
             for (int col = 0; col < 2; col++) {
-                addSlot(new ResourceHandlerSlot(outputBuffer, outputBuffer::set, row * 2 + col, 130 + col * 18, 26 + row * 18) {
+                addSlot(new ResourceHandlerSlot(outputBuffer, outputBuffer::set, row * 2 + col, 132 + col * 18, 22 + row * 18) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
@@ -79,11 +81,11 @@ public class AutocrafterMenu extends AbstractContainerMenu {
         // Player inventory (3 rows + hotbar)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
         }
     }
 
@@ -94,6 +96,16 @@ public class AutocrafterMenu extends AbstractContainerMenu {
     public MachineState getMachineState() {
         int idx = Math.clamp(data.get(1), 0, MachineState.values().length - 1);
         return MachineState.values()[idx];
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == 0) {
+            data.set(0, isEnabledFlag() ? 0 : 1);
+            broadcastChanges();
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -126,4 +138,3 @@ public class AutocrafterMenu extends AbstractContainerMenu {
         return true;
     }
 }
-

@@ -2,8 +2,9 @@ package de.mts.syscore.platform.item;
 
 import de.mts.syscore.core.material.MaterialDefinition;
 import de.mts.syscore.core.material.MaterialForm;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -15,9 +16,13 @@ import java.util.function.Consumer;
 
 /**
  * Dynamically generated material item carrying its MaterialDefinition, MaterialForm, tint color,
- * and Periodic Table hover tooltip metadata.
+ * and Industrial Slate hover tooltip typography (#F0F5FA symbols, #79BAFF numeric values, #A9B7CC units/labels).
  */
 public class MaterialItem extends Item {
+
+    private static final int COLOR_PRIMARY = 0xF0F5FA;
+    private static final int COLOR_NUMERIC = 0x79BAFF;
+    private static final int COLOR_SECONDARY = 0xA9B7CC;
 
     private final MaterialDefinition material;
     private final MaterialForm form;
@@ -48,18 +53,20 @@ public class MaterialItem extends Item {
             Consumer<Component> tooltipAdder,
             TooltipFlag flag
     ) {
-        String formula = material.atomicNumber() > 0
-                ? String.format(Locale.ROOT, "%s (Z=%d)", material.symbol(), material.atomicNumber())
-                : material.symbol();
-        tooltipAdder.accept(Component.literal(formula).withStyle(ChatFormatting.AQUA));
-        String props = String.format(
-                Locale.ROOT,
-                "%.0f K | %s | %s",
-                material.meltingPointK(),
-                material.standardState().name(),
-                form.name()
-        );
-        tooltipAdder.accept(Component.literal(props).withStyle(ChatFormatting.GRAY));
+        MutableComponent line1 = Component.literal(material.symbol())
+                .withStyle(Style.EMPTY.withColor(COLOR_PRIMARY));
+        if (material.atomicNumber() > 0) {
+            line1.append(Component.literal(" (Z=").withStyle(Style.EMPTY.withColor(COLOR_SECONDARY)))
+                 .append(Component.literal(String.valueOf(material.atomicNumber())).withStyle(Style.EMPTY.withColor(COLOR_NUMERIC)))
+                 .append(Component.literal(")").withStyle(Style.EMPTY.withColor(COLOR_SECONDARY)));
+        }
+        tooltipAdder.accept(line1);
+
+        String kValue = String.format(Locale.ROOT, "%.0f", material.meltingPointK());
+        MutableComponent line2 = Component.literal(kValue)
+                .withStyle(Style.EMPTY.withColor(COLOR_NUMERIC))
+                .append(Component.literal(" K | " + material.standardState().name() + " | " + form.name())
+                        .withStyle(Style.EMPTY.withColor(COLOR_SECONDARY)));
+        tooltipAdder.accept(line2);
     }
 }
-

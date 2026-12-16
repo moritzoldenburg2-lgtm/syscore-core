@@ -8,8 +8,8 @@
       "body": "SysCore Core includes all 118 IUPAC elements plus core industrial alloys (Steel, Bronze, Brass). Use the 'Periodic Table' button in the sidebar to inspect every element's atomic number, melting point, state, and forms. Future add-ons unlock dormant elements seamlessly."
     },
     {
-      "title": "Tier-1 Machines & Crafting",
-      "body": "Crusher, Plate Bender, Wiremill, Electric Furnace, and Assembler operate on 400V / 50Hz 3-phase power. The Extended Workbench keeps its 3x3 grid persistent and automatically refills from adjacent chests. The Autocrafter automates repeatable 3x3 recipes."
+      "title": "Tier-1 Machines & Workbench",
+      "body": "Crusher, Plate Bender, Wiremill, Electric Furnace, and Assembler run on 400V / 50Hz 3-phase power. The Extended Workbench keeps its 3x3 grid persistent (visibly resting on top of the block), docks North/East/South/West chests on the left, and displays 8 Recipe Presets with full 3x3 inputs and crafting outputs on the right."
     },
     {
       "title": "AR Industrial Goggles & Auto-Build",

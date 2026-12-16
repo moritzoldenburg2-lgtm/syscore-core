@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import de.mts.syscore.core.manual.ManualChapter;
 import de.mts.syscore.core.manual.ManualRegistry;
 import de.mts.syscore.platform.assets.BaseTextureGenerator;
+import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -171,7 +173,7 @@ class AssetIntegrityTest {
     }
 
     @Test
-    void materialTemplateTexturesAreNeutralGrayscale() throws IOException {
+    void materialTemplateTexturesAreNeutralGrayscale5Step() throws IOException {
         Path itemTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/item");
         for (String name : List.of("material_ingot.png", "material_dust.png", "material_ore.png",
                 "material_plate.png", "material_wire.png", "material_wafer.png")) {
@@ -180,6 +182,7 @@ class AssetIntegrityTest {
             assertEquals(16, img.getWidth());
             assertEquals(16, img.getHeight());
             int opaquePixels = 0;
+            Set<Integer> levels = new HashSet<>();
             for (int y = 0; y < 16; y++) {
                 for (int x = 0; x < 16; x++) {
                     int argb = img.getRGB(x, y);
@@ -191,10 +194,108 @@ class AssetIntegrityTest {
                         int b = argb & 0xFF;
                         assertTrue(r == g && g == b,
                                 "Non-grayscale pixel in " + name + " at (" + x + "," + y + "): rgb(" + r + "," + g + "," + b + ")");
+                        assertTrue(r > 0, "Pure #000000 outline forbidden in " + name);
+                        levels.add(r);
                     }
                 }
             }
             assertTrue(opaquePixels >= 40, "Material template too empty: " + name);
+            assertEquals(5, levels.size(), "Material template must use exact 5-step brightness system: " + name);
+        }
+    }
+
+    @Test
+    void industrialSlateDesignRulesAndAll52TexturesPassAgentLinting() throws IOException {
+        // 1. Design rule files exist and define the Industrial Slate specification
+        Path designRules = Path.of("DESIGN_RULES.md");
+        Path agentsMd = Path.of("AGENTS.md");
+        Path workspaceRule = Path.of(".agents/rules/design-system.md");
+        assertTrue(Files.exists(designRules), "Missing DESIGN_RULES.md");
+        assertTrue(Files.exists(agentsMd), "Missing AGENTS.md");
+        assertTrue(Files.exists(workspaceRule), "Missing .agents/rules/design-system.md");
+        String rulesText = Files.readString(designRules, StandardCharsets.UTF_8);
+        assertTrue(rulesText.contains("Industrial Slate"));
+        assertTrue(rulesText.contains("#3B8DF8"));
+        assertTrue(rulesText.contains("#27303E"));
+
+        // 2. All 52 PNG textures satisfy zero #000000, zero semi-transparency, darkened block corners, and low-contrast inactive sides
+        Path blockTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/block");
+        Path itemTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/item");
+        Set<Integer> inactiveAllowedSteel = Set.of(0xFF27303E, 0xFF414E61, 0xFF65768F);
+
+        try (var stream = Files.list(blockTexDir)) {
+            List<Path> blockPngs = stream.filter(p -> p.toString().endsWith(".png")).toList();
+            assertEquals(43, blockPngs.size());
+            for (Path png : blockPngs) {
+                BufferedImage img = ImageIO.read(png.toFile());
+                assertEquals(16, img.getWidth());
+                assertEquals(16, img.getHeight());
+                boolean isInactiveChassis = png.getFileName().toString().startsWith("chassis_tier1");
+                for (int y = 0; y < 16; y++) {
+                    for (int x = 0; x < 16; x++) {
+                        int argb = img.getRGB(x, y);
+                        int a = (argb >>> 24) & 0xFF;
+                        assertEquals(255, a, "Block texture must be 100% opaque (no AA): " + png);
+                        assertNotEquals(0x000000, argb & 0x00FFFFFF, "Pure #000000 forbidden in " + png);
+                        if (isInactiveChassis) {
+                            assertTrue(inactiveAllowedSteel.contains(argb),
+                                    "Inactive side " + png.getFileName() + " must only use Steel steps 1..3, got "
+                                            + String.format("0x%08X", argb));
+                        }
+                    }
+                }
+                // Darkened corner pixels (Stufe 1 Outline #27303E) for optical micro-chamfer grid
+                assertEquals(0xFF27303E, img.getRGB(0, 0), "Top-left corner must be darkened #27303E: " + png);
+                assertEquals(0xFF27303E, img.getRGB(15, 0), "Top-right corner must be darkened #27303E: " + png);
+                assertEquals(0xFF27303E, img.getRGB(0, 15), "Bottom-left corner must be darkened #27303E: " + png);
+                assertEquals(0xFF27303E, img.getRGB(15, 15), "Bottom-right corner must be darkened #27303E: " + png);
+            }
+        }
+
+        try (var stream = Files.list(itemTexDir)) {
+            List<Path> itemPngs = stream.filter(p -> p.toString().endsWith(".png")).toList();
+            assertEquals(9, itemPngs.size());
+            for (Path png : itemPngs) {
+                BufferedImage img = ImageIO.read(png.toFile());
+                for (int y = 0; y < 16; y++) {
+                    for (int x = 0; x < 16; x++) {
+                        int argb = img.getRGB(x, y);
+                        int a = (argb >>> 24) & 0xFF;
+                        assertTrue(a == 0 || a == 255, "No semi-transparent AA allowed in item sprite: " + png);
+                        if (a > 0) {
+                            assertNotEquals(0x000000, argb & 0x00FFFFFF, "Pure #000000 forbidden in " + png);
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. UI Theme tokens & Screens linting (exact Master-Farbpalette, zero Vanilla #C6C6C6 or vanilla Button.builder)
+        assertEquals(0xFF191F28, SysCoreUiTheme.BORDER_DEEP);
+        assertEquals(0xFF262E3B, SysCoreUiTheme.SLOT_RECESSED);
+        assertEquals(0xFF333D4D, SysCoreUiTheme.PANEL_BASE);
+        assertEquals(0xFF414D61, SysCoreUiTheme.SURFACE_ELEVATED);
+        assertEquals(0xFF4D5B72, SysCoreUiTheme.SLOT_EDGE_LIGHT);
+        assertEquals(0xFF5B6B85, SysCoreUiTheme.BEVEL_HIGHLIGHT);
+        assertEquals(0xFFF0F5FA, SysCoreUiTheme.TEXT_PRIMARY);
+        assertEquals(0xFFA9B7CC, SysCoreUiTheme.TEXT_SECONDARY);
+        assertEquals(0xFF234B82, SysCoreUiTheme.ACCENT_DEEP);
+        assertEquals(0xFF3B8DF8, SysCoreUiTheme.ACCENT_CORE);
+        assertEquals(0xFF79BAFF, SysCoreUiTheme.ACCENT_GLOW);
+        assertEquals(0xFF36B34E, SysCoreUiTheme.STATUS_OK);
+        assertEquals(0xFFE0A82E, SysCoreUiTheme.STATUS_WARN);
+        assertEquals(0xFFE54845, SysCoreUiTheme.STATUS_CRIT);
+        assertEquals(0xF0191F28, SysCoreUiTheme.TOOLTIP_BG);
+
+        Path screenDir = Path.of("src/main/java/de/mts/syscore/platform/client/screen");
+        try (var stream = Files.list(screenDir)) {
+            for (Path screenJava : stream.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String src = Files.readString(screenJava, StandardCharsets.UTF_8);
+                assertFalse(src.contains("Button.builder("),
+                        "Screen must use Industrial Slate SysCoreButton instead of vanilla Button.builder: " + screenJava);
+                assertFalse(src.toUpperCase().contains("C6C6C6"),
+                        "Vanilla gray #C6C6C6 forbidden in Mod-GUIs: " + screenJava);
+            }
         }
     }
 

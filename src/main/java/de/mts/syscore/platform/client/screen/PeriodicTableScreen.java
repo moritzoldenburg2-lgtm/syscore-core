@@ -1,12 +1,13 @@
 package de.mts.syscore.platform.client.screen;
 
+import de.mts.syscore.core.api.MachineState;
 import de.mts.syscore.core.material.MaterialDefinition;
 import de.mts.syscore.core.material.MaterialForm;
 import de.mts.syscore.core.material.MaterialRegistry;
+import de.mts.syscore.platform.client.ui.SysCoreButton;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
@@ -16,9 +17,10 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
- * Interactive 118-element IUPAC Periodic Table viewer built on the unified SysCore UI CI.
- * Displays active Tier-1 core elements with bright accent borders and dormant add-on-ready elements
- * in muted industrial frames, with live hover inspection of atomic number, state, melting point, and forms.
+ * Interactive 118-element IUPAC Periodic Table viewer built strictly on the Industrial Slate Design System:
+ * - Single primary accent color (#3B8DF8 Signal-Blau) for active Tier-1 elements and focus hover states
+ * - Semantic green (#36B34E) strictly for live status indication in the detail telemetry strip
+ * - SysCoreButton back action and 1px micro-chamfered window frame with 18px SURFACE_ELEVATED header.
  */
 public class PeriodicTableScreen extends Screen {
 
@@ -44,9 +46,14 @@ public class PeriodicTableScreen extends Screen {
         int left = (this.width - panelW) / 2;
         int top = (this.height - panelH) / 2;
 
-        addRenderableWidget(Button.builder(Component.translatable("ui.syscore.manual.prev"), b -> {
-            Minecraft.getInstance().setScreen(parentScreen);
-        }).bounds(left + panelW - 64, top + 6, 56, 16).build());
+        addRenderableWidget(new SysCoreButton(
+                left + panelW - 72,
+                top + 2,
+                54,
+                14,
+                Component.translatable("ui.syscore.manual.prev"),
+                b -> Minecraft.getInstance().setScreen(parentScreen)
+        ));
     }
 
     @Override
@@ -57,10 +64,11 @@ public class PeriodicTableScreen extends Screen {
         int top = (this.height - panelH) / 2;
 
         SysCoreUiTheme.drawIndustrialFrame(gui, left, top, panelW, panelH);
-        gui.text(this.font, this.title, left + 10, top + 9, SysCoreUiTheme.ACCENT_CYAN, false);
+        SysCoreUiTheme.drawHeaderTitle(gui, this.font, this.title, left, top);
+        SysCoreUiTheme.drawHeaderStatusLed(gui, left, top, panelW, MachineState.RUNNING);
 
         int gridX = left + 8;
-        int gridY = top + 26;
+        int gridY = top + 24;
         hoveredElement = null;
 
         MaterialRegistry reg = MaterialRegistry.getInstance();
@@ -68,51 +76,88 @@ public class PeriodicTableScreen extends Screen {
             int[] rc = gridPositionForZ(el.atomicNumber());
             int cx = gridX + rc[1] * CELL_W;
             int cy = gridY + rc[0] * CELL_H + (rc[0] >= 7 ? 4 : 0);
+            int cw = CELL_W - 1;
+            int ch = CELL_H - 1;
             boolean active = reg.isMaterialActive(el.id());
-            boolean hovered = mouseX >= cx && mouseX < cx + CELL_W - 1 && mouseY >= cy && mouseY < cy + CELL_H - 1;
+            boolean hovered = mouseX >= cx && mouseX < cx + cw && mouseY >= cy && mouseY < cy + ch;
             if (hovered) {
                 hoveredElement = el;
             }
 
-            int rgb = el.colorHex() & 0x00FFFFFF;
-            int bg = active ? (0xFF000000 | darken(rgb, 0.45f)) : SysCoreUiTheme.SLOT_BG;
-            int border = hovered
-                    ? SysCoreUiTheme.ACCENT_CYAN
-                    : (active ? (0xFF000000 | rgb) : SysCoreUiTheme.BORDER);
+            int bg;
+            int borderTopLeft;
+            int borderBottomRight;
+            int textColor;
 
-            gui.fill(cx, cy, cx + CELL_W - 1, cy + CELL_H - 1, bg);
-            gui.outline(cx, cy, CELL_W - 1, CELL_H - 1, border);
+            if (hovered) {
+                bg = SysCoreUiTheme.BTN_HOVER_BG;
+                borderTopLeft = SysCoreUiTheme.ACCENT_CORE;
+                borderBottomRight = SysCoreUiTheme.ACCENT_CORE;
+                textColor = SysCoreUiTheme.BTN_HOVER_TEXT;
+            } else if (active) {
+                bg = SysCoreUiTheme.ACCENT_DEEP;
+                borderTopLeft = SysCoreUiTheme.ACCENT_CORE;
+                borderBottomRight = SysCoreUiTheme.BORDER_DEEP;
+                textColor = SysCoreUiTheme.TEXT_PRIMARY;
+            } else {
+                bg = SysCoreUiTheme.SLOT_RECESSED;
+                borderTopLeft = SysCoreUiTheme.BORDER_DEEP;
+                borderBottomRight = SysCoreUiTheme.SLOT_EDGE_LIGHT;
+                textColor = SysCoreUiTheme.TEXT_SECONDARY;
+            }
 
-            int textColor = active ? SysCoreUiTheme.TEXT_PRIMARY : SysCoreUiTheme.TEXT_MUTED;
+            gui.fill(cx, cy, cx + cw, cy + ch, bg);
+            gui.fill(cx, cy, cx + cw, cy + 1, borderTopLeft);
+            gui.fill(cx, cy, cx + 1, cy + ch, borderTopLeft);
+            gui.fill(cx, cy + ch - 1, cx + cw, cy + ch, borderBottomRight);
+            gui.fill(cx + cw - 1, cy + 1, cx + cw, cy + ch, borderBottomRight);
+
             gui.text(this.font, el.symbol(), cx + 3, cy + 5, textColor, false);
         }
 
-        // Bottom info detail strip
-        int infoY = top + panelH - 24;
-        gui.fill(left + 8, infoY, left + panelW - 8, infoY + 18, SysCoreUiTheme.BG_DARK);
-        gui.outline(left + 8, infoY, panelW - 16, 18, SysCoreUiTheme.BORDER);
+        // Bottom info detail telemetry strip
+        int infoY = top + panelH - 23;
+        int infoW = panelW - 16;
+        gui.fill(left + 8, infoY, left + 8 + infoW, infoY + 16, SysCoreUiTheme.SLOT_RECESSED);
+        gui.fill(left + 8, infoY, left + 8 + infoW, infoY + 1, SysCoreUiTheme.BORDER_DEEP);
+        gui.fill(left + 8, infoY, left + 9, infoY + 16, SysCoreUiTheme.BORDER_DEEP);
+        gui.fill(left + 8, infoY + 15, left + 8 + infoW, infoY + 16, SysCoreUiTheme.SLOT_EDGE_LIGHT);
+        gui.fill(left + 7 + infoW, infoY + 1, left + 8 + infoW, infoY + 16, SysCoreUiTheme.SLOT_EDGE_LIGHT);
 
         if (hoveredElement != null) {
             boolean active = reg.isMaterialActive(hoveredElement.id());
             String forms = hoveredElement.forms().stream()
                     .map(MaterialForm::name)
                     .collect(Collectors.joining(", "));
-            String status = active ? "TIER-1 ACTIVE" : "ADD-ON READY";
-            String summary = String.format(
-                    Locale.ROOT,
-                    "Z=%d %s (%s) | %.0f K | %s | %s | [%s]",
-                    hoveredElement.atomicNumber(),
-                    hoveredElement.symbol(),
-                    hoveredElement.id(),
-                    hoveredElement.meltingPointK(),
-                    hoveredElement.standardState().name(),
-                    status,
-                    forms
-            );
-            int infoColor = active ? SysCoreUiTheme.LED_OK : SysCoreUiTheme.TEXT_PRIMARY;
-            gui.text(this.font, summary, left + 12, infoY + 5, infoColor, false);
+
+            int tx = left + 12;
+            int ty = infoY + 4;
+
+            String titlePart = hoveredElement.symbol() + " (" + hoveredElement.id() + ") ";
+            gui.text(this.font, titlePart, tx, ty, SysCoreUiTheme.TEXT_PRIMARY, false);
+            tx += this.font.width(titlePart);
+
+            gui.text(this.font, "Z=", tx, ty, SysCoreUiTheme.TEXT_SECONDARY, false);
+            tx += this.font.width("Z=");
+            String zVal = String.valueOf(hoveredElement.atomicNumber());
+            gui.text(this.font, zVal, tx, ty, SysCoreUiTheme.ACCENT_GLOW, false);
+            tx += this.font.width(zVal);
+
+            gui.text(this.font, " | ", tx, ty, SysCoreUiTheme.TEXT_SECONDARY, false);
+            tx += this.font.width(" | ");
+            String kVal = String.format(Locale.ROOT, "%.0f", hoveredElement.meltingPointK());
+            gui.text(this.font, kVal, tx, ty, SysCoreUiTheme.ACCENT_GLOW, false);
+            tx += this.font.width(kVal);
+
+            String meta = " K | " + hoveredElement.standardState().name() + " | [" + forms + "] ";
+            gui.text(this.font, meta, tx, ty, SysCoreUiTheme.TEXT_SECONDARY, false);
+            tx += this.font.width(meta);
+
+            String status = active ? "ACTIVE" : "STANDBY";
+            int statusColor = active ? SysCoreUiTheme.STATUS_OK_HI : SysCoreUiTheme.TEXT_SECONDARY;
+            gui.text(this.font, status, tx, ty, statusColor, false);
         } else {
-            gui.text(this.font, Component.translatable("ui.syscore.periodic_table.hint"), left + 12, infoY + 5, SysCoreUiTheme.TEXT_MUTED, false);
+            gui.text(this.font, Component.translatable("ui.syscore.periodic_table.hint"), left + 12, infoY + 4, SysCoreUiTheme.TEXT_SECONDARY, false);
         }
 
         super.extractRenderState(gui, mouseX, mouseY, partialTick);
@@ -137,13 +182,6 @@ public class PeriodicTableScreen extends Screen {
         if (z <= 88) return new int[]{6, z - 87};
         if (z <= 103) return new int[]{8, z - 87}; // Actinides (cols 2..16)
         return new int[]{6, Math.min(17, z - 101)};
-    }
-
-    private static int darken(int rgb, float factor) {
-        int r = Math.round(((rgb >> 16) & 0xFF) * factor);
-        int g = Math.round(((rgb >> 8) & 0xFF) * factor);
-        int b = Math.round((rgb & 0xFF) * factor);
-        return (r << 16) | (g << 8) | b;
     }
 
     @Override
