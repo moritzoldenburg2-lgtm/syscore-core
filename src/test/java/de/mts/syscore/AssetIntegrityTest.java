@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import de.mts.syscore.core.manual.ManualChapter;
 import de.mts.syscore.core.manual.ManualRegistry;
+import de.mts.syscore.core.material.MaterialRegistry;
 import de.mts.syscore.platform.assets.BaseTextureGenerator;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,12 @@ class AssetIntegrityTest {
         Set<String> enKeys = en.keySet();
         assertEquals(deKeys, enKeys, "de_de.json and en_us.json must have 100% key parity");
         assertFalse(deKeys.isEmpty());
+
+        for (var mat : MaterialRegistry.getInstance().getAllMaterials()) {
+            String key = "material.syscore." + mat.id();
+            assertTrue(de.has(key), "Missing German translation for material: " + key);
+            assertTrue(en.has(key), "Missing English translation for material: " + key);
+        }
     }
 
     @Test
