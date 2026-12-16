@@ -32,10 +32,22 @@ class AssetIntegrityTest {
     private static final Path MAIN_RES = Path.of("src/main/resources");
     private static final Path GEN_RES = Path.of("src/generated/resources");
 
-    private static final List<String> CORE_BLOCKS = List.of(
-            "universal_cable_400v", "copper_data_cable", "basic_fluid_pipe",
-            "basic_network_switch", "fe_converter",
+    private static final List<String> CONDUIT_BLOCKS = List.of(
+            "universal_cable_400v", "copper_data_cable", "basic_fluid_pipe"
+    );
+
+    private static final List<String> DIRECTIONAL_MACHINE_BLOCKS = List.of(
+            "basic_network_switch", "fe_converter", "solid_fuel_generator", "creative_power_source", "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
+            "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
+            "extended_workbench", "autocrafter"
+    );
+
+    private static final List<String> SURVIVAL_CORE_BLOCKS = List.of(
+            "universal_cable_400v", "copper_data_cable", "basic_fluid_pipe",
+            "basic_network_switch", "fe_converter", "solid_fuel_generator", "basic_fluid_tank",
+            "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
+            "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
     );
 
@@ -98,7 +110,16 @@ class AssetIntegrityTest {
         assertTrue(sounds.has("ar_build_place"));
         assertTrue(sounds.has("ar_scan_ping"));
 
-        for (String blockId : CORE_BLOCKS) {
+        // 3D 6-Way Conduits use multipart blockstates (core + 6 directional arms across idle/active/locked)
+        for (String conduitId : CONDUIT_BLOCKS) {
+            Path bsPath = MAIN_RES.resolve("assets/syscore/blockstates/" + conduitId + ".json");
+            assertTrue(Files.exists(bsPath), "Missing conduit blockstate: " + bsPath);
+            JsonObject bs = parseJson(bsPath);
+            assertTrue(bs.has("multipart"), "Conduit blockstate must use 6-way multipart: " + conduitId);
+            assertEquals(21, bs.getAsJsonArray("multipart").size(), "Expected 3*(1 core + 6 arms) = 21 multipart rules");
+        }
+
+        for (String blockId : DIRECTIONAL_MACHINE_BLOCKS) {
             Path bsPath = MAIN_RES.resolve("assets/syscore/blockstates/" + blockId + ".json");
             assertTrue(Files.exists(bsPath), "Missing blockstate: " + bsPath);
             JsonObject bs = parseJson(bsPath);
@@ -132,12 +153,14 @@ class AssetIntegrityTest {
         assertTrue(Files.exists(pickaxeTag), "Missing pickaxe mineable tag");
         assertNotNull(parseJson(pickaxeTag).getAsJsonArray("values"));
 
-        for (String blockId : CORE_BLOCKS) {
-            assertTrue(Files.exists(resolveResource("data/syscore/loot_table/blocks/" + blockId + ".json")));
-            assertTrue(Files.exists(resolveResource("data/syscore/recipe/" + blockId + ".json")));
+        for (String blockId : SURVIVAL_CORE_BLOCKS) {
+            assertTrue(Files.exists(resolveResource("data/syscore/loot_table/blocks/" + blockId + ".json")),
+                    "Missing loot table for " + blockId);
+            assertTrue(Files.exists(resolveResource("data/syscore/recipe/" + blockId + ".json")),
+                    "Missing Survival crafting recipe for " + blockId);
         }
 
-        for (String toolId : List.of("syscore_manual", "ar_goggles", "network_tester", "gas_canister", "empty_ampoule")) {
+        for (String toolId : List.of("wrench", "syscore_manual", "ar_goggles", "network_tester", "gas_canister", "empty_ampoule")) {
             Path recipePath = resolveResource("data/syscore/recipe/" + toolId + ".json");
             assertTrue(Files.exists(recipePath), "Missing tool/container recipe: " + recipePath);
             assertTrue(parseJson(recipePath).has("result"));

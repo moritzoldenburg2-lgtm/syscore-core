@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "syscore:block/basic_fluid_tank_side",
+    "down": "syscore:block/basic_fluid_tank_top",
+    "up": "syscore:block/basic_fluid_tank_top",
+    "north": "syscore:block/basic_fluid_tank_front_locked",
+    "south": "syscore:block/basic_fluid_tank_side",
+    "west": "syscore:block/basic_fluid_tank_side",
+    "east": "syscore:block/basic_fluid_tank_side"
+  }
+}

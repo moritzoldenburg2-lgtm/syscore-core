@@ -4,17 +4,24 @@ import de.mts.syscore.core.api.LockoutReason;
 import de.mts.syscore.core.api.MachineState;
 import de.mts.syscore.core.api.NodePos;
 import de.mts.syscore.platform.block.AbstractSysCoreBlock;
+import de.mts.syscore.platform.network.WorldNetworkBridge;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
 /**
- * Base SysCore BlockEntity persisting state/lockout via NeoForge 26.1.2 ValueInput/ValueOutput
- * and updating BlockState ACTIVE/LOCKED flags strictly on change.
+ * Base SysCore BlockEntity persisting state/lockout via NeoForge 26.1.2 ValueInput/ValueOutput,
+ * updating BlockState ACTIVE/LOCKED flags strictly on change, and providing shared lockout-reset
+ * and inventory-drop helpers.
  */
 public abstract class AbstractSysCoreBlockEntity extends BlockEntity {
 
@@ -42,11 +49,58 @@ public abstract class AbstractSysCoreBlockEntity extends BlockEntity {
         if (this.enabled != enabled) {
             this.enabled = enabled;
             setChanged();
+            if (level instanceof ServerLevel serverLevel) {
+                WorldNetworkBridge.recomputeAround(serverLevel, worldPosition);
+            }
         }
+    }
+
+    /**
+     * Clears any latched lockout on this block entity (e.g. via {@code syscore:wrench}) and triggers a Zero-Tick re-solve.
+     */
+    public boolean resetBlockLockout() {
+        if (this.lockoutReason == LockoutReason.NONE && this.machineState != MachineState.LOCKOUT && this.machineState != MachineState.TRIPPED) {
+            return false;
+        }
+        this.lockoutReason = LockoutReason.NONE;
+        this.machineState = MachineState.IDLE;
+        updateBlockStateFlags(false, false);
+        setChanged();
+        if (level instanceof ServerLevel serverLevel) {
+            WorldNetworkBridge.recomputeAround(serverLevel, worldPosition);
+        }
+        return true;
     }
 
     public NodePos toNodePos() {
         return new NodePos(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.getServer().execute(() -> {
+                if (!isRemoved() && serverLevel.isLoaded(worldPosition)) {
+                    WorldNetworkBridge.recomputeAround(serverLevel, worldPosition);
+                }
+            });
+        }
+    }
+
+    protected void dropResourceHandlerContents(BlockPos pos, ItemStacksResourceHandler handler) {
+        if (level == null || level.isClientSide() || handler == null) {
+            return;
+        }
+        for (int i = 0; i < handler.size(); i++) {
+            ItemResource res = handler.getResource(i);
+            int amt = handler.getAmountAsInt(i);
+            if (!res.isEmpty() && amt > 0) {
+                ItemStack stack = res.toStack(amt);
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+                handler.set(i, ItemResource.EMPTY, 0);
+            }
+        }
     }
 
     protected void updateBlockStateFlags(boolean active, boolean locked) {

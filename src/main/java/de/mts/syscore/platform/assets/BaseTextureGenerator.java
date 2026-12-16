@@ -43,7 +43,8 @@ public final class BaseTextureGenerator {
             "gas_cylinder_base.png",
             "gas_cylinder_window.png",
             "liquid_bucket_base.png",
-            "liquid_bucket_overlay.png"
+            "liquid_bucket_overlay.png",
+            "wrench.png"
     );
 
     /**
@@ -448,6 +449,223 @@ public final class BaseTextureGenerator {
                 "1111111111111111"
         }, INDUSTRIAL_PALETTE));
 
+        // =========================================================================
+        // STANDALONE POWER & FLUID INFRASTRUCTURE (Tier 1 — 400V / 16,000 mB)
+        // =========================================================================
+
+        // Solid Fuel Generator: Copper alternator stator coils + cast-iron firebox grate glowing amber when burning
+        addMachineFrontSet(out, "solid_fuel_generator_front", new String[]{
+                "dKCssCKd",
+                "djcssjcd",
+                "dddddddd",
+                "ds1ss1sd",
+                "ds2ss2sd",
+                "ds1ss1sd",
+                "dddddddd"
+        }, new String[]{
+                "dPKBBKPd",
+                "dCKqqKCd",
+                "dddddddd",
+                "da1AA1ad",
+                "dA2ZZ2Ad",
+                "da1AA1ad",
+                "dddddddd"
+        });
+
+        // Creative Power Source: Porcelain HV bushings + brass busbars + 400V/50Hz reference calibration matrix
+        addMachineFrontSet(out, "creative_power_source_front", new String[]{
+                "dwLddLwd",
+                "dsbBBbsd",
+                "dsqssqsd",
+                "dLBBBBYd",
+                "dsqssqsd",
+                "dsbBBbsd",
+                "dwYddYwd"
+        }, new String[]{
+                "dwZddZwd",
+                "dsBqqBsd",
+                "dqwBBwqd",
+                "dZqqqqZd",
+                "dqwBBwqd",
+                "dsBqqBsd",
+                "dwLddLwd"
+        });
+
+        // Basic Fluid Tank (16,000 mB): Graduated tinted sight-glass window + brass drain/fill manifolds
+        addMachineFrontSet(out, "basic_fluid_tank_front", new String[]{
+                "ddZLLZdd",
+                "dsb43bsd",
+                "dsppppsd",
+                "dsb32bsd",
+                "dsppppsd",
+                "dsb32bsd",
+                "ddYuuYdd"
+        }, new String[]{
+                "ddZLLZdd",
+                "dsqwwqsd",
+                "dsqBBqsd",
+                "dsppppsd",
+                "dsBBBBsd",
+                "dsbBBbsd",
+                "ddLYYLdd"
+        });
+
+        out.put("basic_fluid_tank_side.png", renderGrid(new String[]{
+                "1244444444444321",
+                "254333YLLY333321",
+                "44332dddddd23321",
+                "43332dsb4bsd2321",
+                "43332dspppsd2321",
+                "43332dsBqqsd2321",
+                "43222dspppsd2221",
+                "43111dsBBBsd1121",
+                "43332dspppsd2321",
+                "43332dsbBBsd2321",
+                "43332dspppsd2321",
+                "43332dsb3bsd2321",
+                "43332dddddd23321",
+                "332333YuuY333221",
+                "2322222222222211",
+                "1111111111111111"
+        }, INDUSTRIAL_PALETTE));
+
+        out.put("basic_fluid_tank_top.png", renderGrid(new String[]{
+                "1244444444444321",
+                "2544333333333321",
+                "4433222222223321",
+                "43223ddYYYYdd221",
+                "4323dZLLLLLYud21",
+                "432dZLddddddYud1",
+                "432dZdsbBBbsdYd1",
+                "432dZdsBBBBsdYd1",
+                "432dZdsBBBBsdYd1",
+                "432dZdsbbbbddYd1",
+                "432dLYddddddud21",
+                "4323duYYYYuuud21",
+                "43222ddduuudd221",
+                "3323332222223221",
+                "2322222222222211",
+                "1111111111111111"
+        }, INDUSTRIAL_PALETTE));
+
+        // =========================================================================
+        // TIER-1 COMPACT PROCESS MACHINES (51-Element Processing Chains)
+        // =========================================================================
+
+        // 1. Arc Smelter: Twin graphite electrodes over refractory crucible; electric arc plasma when active
+        addMachineFrontSet(out, "arc_smelter_front", new String[]{
+                "dK1dd1Kd",
+                "ds4ss4sd",
+                "ds2ss2sd",
+                "dssssssd",
+                "d3sccs3d",
+                "d2jCCj2d",
+                "d111111d"
+        }, new String[]{
+                "dP1dd1Pd",
+                "ds5ss5sd",
+                "dsqwwqsd",
+                "dqwqqwqd",
+                "d3AZZA3d",
+                "d2aAAa2d",
+                "d111111d"
+        });
+
+        // 2. Fluid Caster: Copper tundish pouring spout over precision ingot/ampoule mold basin
+        addMachineFrontSet(out, "fluid_caster_front", new String[]{
+                "ddKCCjdd",
+                "ddssCjsd",
+                "dssssssd",
+                "dssssssd",
+                "d4dddd3d",
+                "d3ssss2d",
+                "d222221d"
+        }, new String[]{
+                "ddPKKCdd",
+                "ddssZAad",
+                "dsssZAsd",
+                "dssAZAsd",
+                "d4AZZA3d",
+                "d3aAAa2d",
+                "d222221d"
+        });
+
+        // 3. Electrolyzer: Copper anode & steel cathode plates immersed in electrolyte sight-cell
+        addMachineFrontSet(out, "electrolyzer_front", new String[]{
+                "dKCdd43d",
+                "dsCss4sd",
+                "dbCbb3bd",
+                "dbCbb3bd",
+                "dbjbb2bd",
+                "dsbbbbbd",
+                "dddddddd"
+        }, new String[]{
+                "dPKdd54d",
+                "dsKqq4sd",
+                "dBKwq4Bd",
+                "dqKGB3qd",
+                "dBCqG2Bd",
+                "dsBBBBsd",
+                "dddddddd"
+        });
+
+        // 4. Chemical Reactor: Glass-lined reaction chamber with central impeller shaft & brass valve manifold
+        addMachineFrontSet(out, "chemical_reactor_front", new String[]{
+                "dLY32YLd",
+                "dsb42bsd",
+                "ds4422sd",
+                "dsb32bsd",
+                "ds4422sd",
+                "dsbbbbbd",
+                "ddYuuYdd"
+        }, new String[]{
+                "dZL54LZd",
+                "dsG53qsd",
+                "dg5432Bd",
+                "dqG42Bqd",
+                "dB5422Gd",
+                "dsgBBgsd",
+                "ddLYYLdd"
+        });
+
+        // 5. Cryo Separator: Frosted heat-exchanger fins & deep cryogenic distillation sight-column
+        addMachineFrontSet(out, "cryo_separator_front", new String[]{
+                "d54db43d",
+                "d22db22d",
+                "d54dB43d",
+                "d22db22d",
+                "d54dB43d",
+                "d22db22d",
+                "dddddddd"
+        }, new String[]{
+                "dw5dq54d",
+                "d33dw33d",
+                "dw5dq54d",
+                "d33dw33d",
+                "dw5dB54d",
+                "d33dq33d",
+                "dddddddd"
+        });
+
+        // 6. Nuclear Cell: Lead-slate radiation containment window with dual vertical fuel-rod channels
+        addMachineFrontSet(out, "nuclear_cell_front", new String[]{
+                "dYddddYd",
+                "d2s3ss3d",
+                "d2s2ss2d",
+                "dYddddYd",
+                "d2s3ss3d",
+                "d2s2ss2d",
+                "dYddddYd"
+        }, new String[]{
+                "dZddddZd",
+                "dBqGqqGd",
+                "dBbgBBgd",
+                "dZqqqqZd",
+                "dBqGqqGd",
+                "dBbgBBgd",
+                "dLddddLd"
+        });
+
         return out;
     }
 
@@ -778,6 +996,26 @@ public final class BaseTextureGenerator {
                 "................",
                 "................"
         }, METAL_GRAY_PALETTE));
+
+        // 15. wrench.png — Forged Steel Industrial Engineer's Wrench with open-end top-left spanner jaws & Signal-Blau insulated grip
+        out.put("wrench.png", renderGrid(new String[]{
+                "..1111..........",
+                ".145541..11.....",
+                "145411..1451....",
+                "1541...14541....",
+                "1441..145421....",
+                ".14411454321....",
+                "..145554321.....",
+                "....1454321.....",
+                ".....1443421....",
+                "......14qB321...",
+                ".......1qBB321..",
+                "........1BBb421.",
+                ".........1b45421",
+                "..........143421",
+                "...........13221",
+                "............111."
+        }, INDUSTRIAL_PALETTE));
 
         return out;
     }

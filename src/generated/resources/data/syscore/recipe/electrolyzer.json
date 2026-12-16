@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:basic_fluid_tank",
+    "C": "minecraft:copper_ingot",
+    "E": "syscore:graphite",
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "CGC",
+    "IEI",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:electrolyzer"
+  }
+}

@@ -425,6 +425,8 @@ public class PeriodicTableScreen extends Screen {
                     : "ui.syscore.periodic_table.variant_unlocked";
             lines.add(Component.translatable(sourceKey)
                     .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.STATUS_OK_HI)));
+            lines.add(Component.translatable("ui.syscore.recipes.drilldown_hint")
+                    .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW)));
         } else {
             String key = elementActive
                     ? "ui.syscore.periodic_table.variant_medium"
@@ -466,6 +468,32 @@ public class PeriodicTableScreen extends Screen {
         return item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }
 
+    private static @Nullable String resolveRecipeLookupId(MaterialDefinition el, MaterialForm form) {
+        if (form == MaterialForm.GAS) {
+            var chemOpt = de.mts.syscore.registry.element.ChemicalElement.byId(el.id());
+            if (chemOpt.isPresent() && chemOpt.get().has(de.mts.syscore.registry.element.ElementForm.GAS)) {
+                return "syscore:" + el.id() + "_gas";
+            }
+            return null;
+        }
+        if (form == MaterialForm.FLUID) {
+            var chemOpt = de.mts.syscore.registry.element.ChemicalElement.byId(el.id());
+            if (chemOpt.isPresent()) {
+                if (chemOpt.get().has(de.mts.syscore.registry.element.ElementForm.LIQUID_RT)) {
+                    return "syscore:liquid_" + el.id();
+                }
+                if (chemOpt.get().has(de.mts.syscore.registry.element.ElementForm.MOLTEN)) {
+                    return "syscore:molten_" + el.id();
+                }
+                if (chemOpt.get().has(de.mts.syscore.registry.element.ElementForm.CRYO_LIQUID)) {
+                    return "syscore:liquid_" + el.id();
+                }
+            }
+        }
+        ItemStack st = resolveRegisteredMaterialItem(el, form);
+        return st.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(st.getItem()).toString();
+    }
+
     private static Component getLocalizedElementName(MaterialDefinition el) {
         return Component.translatable("material.syscore." + el.id());
     }
@@ -479,20 +507,50 @@ public class PeriodicTableScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        if (event.button() != 0) {
+        if (event.button() != 0 && event.button() != 1) {
             return false;
         }
 
         if (selectedElement != null) {
             int mx = (this.width - MODAL_W) / 2;
             int my = (this.height - MODAL_H) / 2;
-            // Clicking outside the Element Inspector modal dismisses it cleanly
-            if (event.x() < mx || event.x() >= mx + MODAL_W || event.y() < my || event.y() >= my + MODAL_H) {
+
+            // Check click on any unlocked variant card inside the Element Inspector Modal
+            List<MaterialForm> elementForms = new ArrayList<>();
+            for (MaterialForm f : ORDERED_FORMS) {
+                if (selectedElement.forms().contains(f)) {
+                    elementForms.add(f);
+                }
+            }
+            int varY = my + 88;
+            int cardW = elementForms.size() >= 8 ? 25 : 28;
+            int cardGap = elementForms.size() >= 8 ? 3 : 4;
+            int cardH = 34;
+            for (int i = 0; i < elementForms.size(); i++) {
+                int vx = mx + 8 + i * (cardW + cardGap);
+                if (event.x() >= vx && event.x() < vx + cardW && event.y() >= varY && event.y() < varY + cardH) {
+                    String lookupId = resolveRecipeLookupId(selectedElement, elementForms.get(i));
+                    if (lookupId != null) {
+                        AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
+                        SysCoreRecipeBrowserScreen.Mode openMode = event.button() == 1
+                                ? SysCoreRecipeBrowserScreen.Mode.CONSUMING
+                                : SysCoreRecipeBrowserScreen.Mode.PRODUCING;
+                        Minecraft.getInstance().setScreen(new SysCoreRecipeBrowserScreen(this, lookupId, openMode));
+                        return true;
+                    }
+                }
+            }
+
+            if (event.button() == 0 && (event.x() < mx || event.x() >= mx + MODAL_W || event.y() < my || event.y() >= my + MODAL_H)) {
                 AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
                 setSelectedElement(null);
                 return true;
             }
             return true;
+        }
+
+        if (event.button() != 0) {
+            return false;
         }
 
         int left = (this.width - PANEL_W) / 2;

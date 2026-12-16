@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:basic_fluid_pipe",
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "K": "minecraft:brick",
+    "U": "minecraft:cauldron"
+  },
+  "pattern": [
+    "ICI",
+    "KUK",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:fluid_caster"
+  }
+}

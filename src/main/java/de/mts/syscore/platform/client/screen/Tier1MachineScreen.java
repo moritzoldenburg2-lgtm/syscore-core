@@ -3,8 +3,11 @@ package de.mts.syscore.platform.client.screen;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme.GhostIcon;
 import de.mts.syscore.platform.menu.Tier1MachineMenu;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,13 +16,17 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Industrial Slate screen for all 5 Tier-1 machines (DESIGN_RULES.md):
+ * Industrial Slate screen for all 5 Tier-1 mechanical machines (DESIGN_RULES.md):
  * - 1px micro-chamfered 176x172 frame with 18px SURFACE_ELEVATED header & 4x4px semantic status LED
  * - Vertical 10x52px power bar on left edge with 20% scale ticks
- * - Input slots (#3B8DF8 marker + Ghost-Icons), 22x15 angular progress arrow (#3B8DF8 + 1px #79BAFF leading edge),
- *   Output slots (#E0A82E marker + Ghost-Icons), telemetry strip, lockout banner, and double inventory divider.
+ * - Input slots (#3B8DF8 marker + Ghost-Icons), clickable 22x15 angular progress arrow opening
+ *   {@link SysCoreRecipeBrowserScreen}, Output slots (#E0A82E marker + Ghost-Icons), telemetry strip,
+ *   lockout banner, and double inventory divider.
  */
 public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu> {
+
+    private static final int ARROW_X = 76;
+    private static final int ARROW_Y = 26;
 
     public Tier1MachineScreen(Tier1MachineMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 172);
@@ -53,8 +60,8 @@ public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu
             SysCoreUiTheme.drawGhostIcon(gui, x + 46, y + 25, GhostIcon.INPUT_INGOT);
         }
 
-        // Angular 22x15px process arrow with 1px #79BAFF leading edge
-        SysCoreUiTheme.drawProgressArrow(gui, x + 76, y + 26, menu.getProgressRatio());
+        // Angular 22x15px process arrow with 1px #79BAFF leading edge (clickable for recipes!)
+        SysCoreUiTheme.drawProgressArrow(gui, x + ARROW_X, y + ARROW_Y, menu.getProgressRatio());
 
         // 2 Output slots with STATUS_WARN (#E0A82E) semantic output marker + Ghost-Icons when empty
         SysCoreUiTheme.drawOutputSlotFrame(gui, x + 114, y + 25, false);
@@ -77,9 +84,12 @@ public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu
     @Override
     protected void extractTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
         super.extractTooltip(gui, mouseX, mouseY);
+        if (!this.menu.getCarried().isEmpty()) {
+            return;
+        }
         int barX = this.leftPos + 8;
         int barY = this.topPos + 22;
-        if (this.menu.getCarried().isEmpty() && mouseX >= barX && mouseX < barX + 10 && mouseY >= barY && mouseY < barY + 52) {
+        if (mouseX >= barX && mouseX < barX + 10 && mouseY >= barY && mouseY < barY + 52) {
             List<Component> lines = List.of(
                     Component.translatable("ui.syscore.voltage").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY)),
                     Component.literal(String.format(Locale.ROOT, "%.0f", menu.getVoltageV()))
@@ -93,6 +103,32 @@ public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu
                             .append(Component.literal(" Hz").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)))
             );
             gui.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+            return;
         }
+        int ax = this.leftPos + ARROW_X;
+        int ay = this.topPos + ARROW_Y;
+        if (mouseX >= ax && mouseX < ax + 22 && mouseY >= ay && mouseY < ay + 15) {
+            gui.setComponentTooltipForNextFrame(
+                    this.font,
+                    List.of(Component.translatable("ui.syscore.recipes.click_to_view")
+                            .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))),
+                    mouseX,
+                    mouseY
+            );
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0) {
+            int ax = this.leftPos + ARROW_X;
+            int ay = this.topPos + ARROW_Y;
+            if (event.x() >= ax && event.x() < ax + 22 && event.y() >= ay && event.y() < ay + 15) {
+                AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
+                Minecraft.getInstance().setScreen(new SysCoreRecipeBrowserScreen(this, menu.getMachineType().getId()));
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 }

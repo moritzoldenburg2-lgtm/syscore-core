@@ -3,6 +3,7 @@ package de.mts.syscore.platform.registry;
 import de.mts.syscore.SysCoreConstants;
 import de.mts.syscore.platform.menu.AutocrafterMenu;
 import de.mts.syscore.platform.menu.ExtendedWorkbenchMenu;
+import de.mts.syscore.platform.menu.ProcessMachineMenu;
 import de.mts.syscore.platform.menu.Tier1MachineMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
@@ -23,6 +24,16 @@ public final class ModMenus {
             MENUS.register("tier1_machine", () -> new MenuType<>(
                     (containerId, inv) -> new Tier1MachineMenu(ModMenus.TIER1_MACHINE.get(), containerId, inv),
                     FeatureFlags.DEFAULT_FLAGS
+            ));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ProcessMachineMenu>> PROCESS_MACHINE =
+            MENUS.register("process_machine", () -> IMenuTypeExtension.create(
+                    (containerId, inv, extraData) -> ProcessMachineMenu.createClientMenu(
+                            ModMenus.PROCESS_MACHINE.get(),
+                            containerId,
+                            inv,
+                            extraData
+                    )
             ));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ExtendedWorkbenchMenu>> EXTENDED_WORKBENCH =

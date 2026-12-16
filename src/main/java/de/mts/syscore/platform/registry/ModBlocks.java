@@ -2,12 +2,17 @@ package de.mts.syscore.platform.registry;
 
 import de.mts.syscore.SysCoreConstants;
 import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.core.machine.ProcessMachineType;
 import de.mts.syscore.core.machine.Tier1MachineType;
 import de.mts.syscore.platform.block.AutocrafterBlock;
+import de.mts.syscore.platform.block.BasicFluidTankBlock;
 import de.mts.syscore.platform.block.BasicNetworkSwitchBlock;
 import de.mts.syscore.platform.block.CableConduitBlock;
+import de.mts.syscore.platform.block.CreativePowerSourceBlock;
 import de.mts.syscore.platform.block.ExtendedWorkbenchBlock;
 import de.mts.syscore.platform.block.FeConverterBlock;
+import de.mts.syscore.platform.block.ProcessMachineBlock;
+import de.mts.syscore.platform.block.SolidFuelGeneratorBlock;
 import de.mts.syscore.platform.block.Tier1MachineBlock;
 import de.mts.syscore.registry.element.ElementRegistry;
 import net.minecraft.world.level.block.SoundType;
@@ -16,13 +21,14 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * DeferredRegister for all 12 SysCore Core machine/conduit blocks plus all data-driven
- * Native Elemental Ore blocks, Storage/Raw blocks, and LiquidBlocks from {@link ElementRegistry}.
+ * DeferredRegister for all 21 SysCore Core machine/conduit/utility blocks plus all data-driven
+ * Native Elemental Ore blocks, Compound Ore blocks, Storage/Raw blocks, and LiquidBlocks from {@link ElementRegistry}.
  */
 public final class ModBlocks {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SysCoreConstants.MOD_ID);
 
+    // 3D 6-Way Conduits (Power, Data, Fluid/Gas)
     public static final DeferredBlock<CableConduitBlock> UNIVERSAL_CABLE_400V = BLOCKS.registerBlock(
             "universal_cable_400v",
             props -> new CableConduitBlock(props, MediumType.POWER, ModBlockEntities.CABLE_CONDUIT),
@@ -41,6 +47,7 @@ public final class ModBlocks {
             ModBlocks::conduitProperties
     );
 
+    // Network, Power & Fluid Storage Infrastructure
     public static final DeferredBlock<BasicNetworkSwitchBlock> BASIC_NETWORK_SWITCH = BLOCKS.registerBlock(
             "basic_network_switch",
             props -> new BasicNetworkSwitchBlock(props, ModBlockEntities.BASIC_NETWORK_SWITCH),
@@ -53,12 +60,40 @@ public final class ModBlocks {
             ModBlocks::machineProperties
     );
 
+    public static final DeferredBlock<SolidFuelGeneratorBlock> SOLID_FUEL_GENERATOR = BLOCKS.registerBlock(
+            "solid_fuel_generator",
+            props -> new SolidFuelGeneratorBlock(props, ModBlockEntities.SOLID_FUEL_GENERATOR),
+            ModBlocks::machineProperties
+    );
+
+    public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(
+            "creative_power_source",
+            props -> new CreativePowerSourceBlock(props, ModBlockEntities.CREATIVE_POWER_SOURCE),
+            props -> props.strength(-1.0f, 3600000.0f).sound(SoundType.METAL).noLootTable()
+    );
+
+    public static final DeferredBlock<BasicFluidTankBlock> BASIC_FLUID_TANK = BLOCKS.registerBlock(
+            "basic_fluid_tank",
+            props -> new BasicFluidTankBlock(props, ModBlockEntities.BASIC_FLUID_TANK),
+            ModBlocks::machineProperties
+    );
+
+    // 5 Mechanical Tier-1 Single-Block Machines (400V / 50Hz)
     public static final DeferredBlock<Tier1MachineBlock> CRUSHER = registerTier1Machine("crusher", Tier1MachineType.CRUSHER);
     public static final DeferredBlock<Tier1MachineBlock> PLATE_BENDER = registerTier1Machine("plate_bender", Tier1MachineType.PLATE_BENDER);
     public static final DeferredBlock<Tier1MachineBlock> WIREMILL = registerTier1Machine("wiremill", Tier1MachineType.WIREMILL);
     public static final DeferredBlock<Tier1MachineBlock> ELECTRIC_FURNACE = registerTier1Machine("electric_furnace", Tier1MachineType.ELECTRIC_FURNACE);
     public static final DeferredBlock<Tier1MachineBlock> ASSEMBLER = registerTier1Machine("assembler", Tier1MachineType.ASSEMBLER);
 
+    // 6 Chemical, Thermal, Cryogenic & Nuclear Tier-1 Process Machines (400V / 50Hz)
+    public static final DeferredBlock<ProcessMachineBlock> ARC_SMELTER = registerProcessMachine("arc_smelter", ProcessMachineType.ARC_SMELTER);
+    public static final DeferredBlock<ProcessMachineBlock> FLUID_CASTER = registerProcessMachine("fluid_caster", ProcessMachineType.FLUID_CASTER);
+    public static final DeferredBlock<ProcessMachineBlock> ELECTROLYZER = registerProcessMachine("electrolyzer", ProcessMachineType.ELECTROLYZER);
+    public static final DeferredBlock<ProcessMachineBlock> CHEMICAL_REACTOR = registerProcessMachine("chemical_reactor", ProcessMachineType.CHEMICAL_REACTOR);
+    public static final DeferredBlock<ProcessMachineBlock> CRYO_SEPARATOR = registerProcessMachine("cryo_separator", ProcessMachineType.CRYO_SEPARATOR);
+    public static final DeferredBlock<ProcessMachineBlock> NUCLEAR_CELL = registerProcessMachine("nuclear_cell", ProcessMachineType.NUCLEAR_CELL);
+
+    // Crafting Workstations
     public static final DeferredBlock<ExtendedWorkbenchBlock> EXTENDED_WORKBENCH = BLOCKS.registerBlock(
             "extended_workbench",
             props -> new ExtendedWorkbenchBlock(props, ModBlockEntities.EXTENDED_WORKBENCH, ModMenus.EXTENDED_WORKBENCH),
@@ -86,11 +121,19 @@ public final class ModBlocks {
         );
     }
 
+    private static DeferredBlock<ProcessMachineBlock> registerProcessMachine(String id, ProcessMachineType type) {
+        return BLOCKS.registerBlock(
+                id,
+                props -> new ProcessMachineBlock(props, type, ModBlockEntities.PROCESS_MACHINE, ModMenus.PROCESS_MACHINE),
+                ModBlocks::machineProperties
+        );
+    }
+
     private static BlockBehaviour.Properties machineProperties(BlockBehaviour.Properties props) {
         return props.strength(3.5f, 6.0f).sound(SoundType.METAL).requiresCorrectToolForDrops();
     }
 
     private static BlockBehaviour.Properties conduitProperties(BlockBehaviour.Properties props) {
-        return props.strength(1.5f, 3.0f).sound(SoundType.METAL);
+        return props.strength(1.5f, 3.0f).sound(SoundType.METAL).noOcclusion();
     }
 }

@@ -77,10 +77,16 @@ public class SysCoreClient {
             String lang = mc.getLanguageManager().getSelected();
             mc.setScreen(new SysCoreManualScreen(lang));
         });
+
+        de.mts.syscore.platform.client.screen.ProcessMachineScreen.setOpenRecipesHook(machineId -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new de.mts.syscore.platform.client.screen.SysCoreRecipeBrowserScreen(mc.screen, machineId));
+        });
     }
 
     private void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.TIER1_MACHINE.get(), Tier1MachineScreen::new);
+        event.register(ModMenus.PROCESS_MACHINE.get(), de.mts.syscore.platform.client.screen.ProcessMachineScreen::new);
         event.register(ModMenus.EXTENDED_WORKBENCH.get(), ExtendedWorkbenchScreen::new);
         event.register(ModMenus.AUTOCRAFTER.get(), AutocrafterScreen::new);
     }
@@ -137,6 +143,8 @@ public class SysCoreClient {
     private void onRenderTooltipPre(RenderTooltipEvent.Pre event) {
         Screen current = Minecraft.getInstance().screen;
         boolean inSysCoreScreen = current instanceof Tier1MachineScreen
+                || current instanceof de.mts.syscore.platform.client.screen.ProcessMachineScreen
+                || current instanceof de.mts.syscore.platform.client.screen.SysCoreRecipeBrowserScreen
                 || current instanceof ExtendedWorkbenchScreen
                 || current instanceof AutocrafterScreen
                 || current instanceof SysCoreManualScreen

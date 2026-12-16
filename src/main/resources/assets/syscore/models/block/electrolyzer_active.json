@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "syscore:block/chassis_tier1",
+    "down": "syscore:block/chassis_tier1_bottom",
+    "up": "syscore:block/chassis_tier1_top",
+    "north": "syscore:block/electrolyzer_front_active",
+    "south": "syscore:block/chassis_tier1",
+    "west": "syscore:block/chassis_tier1",
+    "east": "syscore:block/chassis_tier1"
+  }
+}

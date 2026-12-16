@@ -6,15 +6,19 @@
   "category": "basics",
   "pages": [
     {
-      "title": "Welcome to SysCore Core",
-      "body": "SysCore Core provides the industrial foundation for 400V 3-phase power grids, point-to-point data networks, fluid logistics, and Tier-1 processing machines. All networks run on a Zero-Tick topology engine that recalculates strictly on structural or load changes.",
+      "title": "Welcome to SysCore Core v1.0",
+      "body": "SysCore Core is the self-contained industrial foundation for 400V 3-phase grids, point-to-point data links, fluid/gas logistics, and all 51 technical elements. All networks run on a Zero-Tick topology engine exposed via official NeoForge Capabilities for upcoming SysCore Add-ons.",
       "iconItemId": "syscore:syscore_manual"
     },
     {
-      "title": "Tier-1 Machines & Crafting",
-      "body": "Start with an FE-to-400V Converter and run 400V Universal Cables to your Crusher, Plate Bender, Wiremill, Electric Furnace, and Assembler. The Extended Workbench pulls missing ingredients from adjacent chests, while the Autocrafter executes locked 3x3 patterns deterministically.",
-      "iconItemId": "syscore:crusher",
-      "recipeId": "syscore:crusher/iron_ore_to_dust"
+      "title": "Standalone 400V Start & Wrench",
+      "body": "Craft the 400V Solid Fuel Generator (or FE-to-400V Converter) and connect 3D 400V Universal Cables to your machines. Use the Industrial Engineer's Wrench to rotate machines, toggle individual 6-way cable/pipe arms, reset latched lockouts, or Sneak + Right-Click to dismantle blocks cleanly.",
+      "iconItemId": "syscore:solid_fuel_generator"
+    },
+    {
+      "title": "Extended Workbench & Recipe Browser",
+      "body": "The Extended Workbench keeps its 3x3 grid visibly resting on top, docks N/E/S/W chests on the left, and stores 8 Recipe Presets on the right. Click 'Recipes' in the Manual, any variant in the Periodic Table, or any machine progress arrow to open the In-Game Recipe Browser alongside JEI/EMI.",
+      "iconItemId": "syscore:extended_workbench"
     },
     {
       "title": "AR Goggles & Auto-Build",

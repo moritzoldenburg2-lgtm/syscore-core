@@ -67,19 +67,29 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.syscore.core"))
                     .icon(() -> new ItemStack(ModItems.AR_GOGGLES.get()))
                     .displayItems((params, output) -> {
-                        // 1. Core Machines, Conduits, Tools & Reusable Containers
+                        // 1. Core Conduits, Power/Fluid Infrastructure, Tier-1 Machines, Tools & Containers
                         output.accept(ModItems.UNIVERSAL_CABLE_400V.get());
                         output.accept(ModItems.COPPER_DATA_CABLE.get());
                         output.accept(ModItems.BASIC_FLUID_PIPE.get());
                         output.accept(ModItems.BASIC_NETWORK_SWITCH.get());
+                        output.accept(ModItems.SOLID_FUEL_GENERATOR.get());
                         output.accept(ModItems.FE_CONVERTER.get());
+                        output.accept(ModItems.CREATIVE_POWER_SOURCE.get());
+                        output.accept(ModItems.BASIC_FLUID_TANK.get());
                         output.accept(ModItems.CRUSHER.get());
                         output.accept(ModItems.PLATE_BENDER.get());
                         output.accept(ModItems.WIREMILL.get());
                         output.accept(ModItems.ELECTRIC_FURNACE.get());
                         output.accept(ModItems.ASSEMBLER.get());
+                        output.accept(ModItems.ARC_SMELTER.get());
+                        output.accept(ModItems.FLUID_CASTER.get());
+                        output.accept(ModItems.ELECTROLYZER.get());
+                        output.accept(ModItems.CHEMICAL_REACTOR.get());
+                        output.accept(ModItems.CRYO_SEPARATOR.get());
+                        output.accept(ModItems.NUCLEAR_CELL.get());
                         output.accept(ModItems.EXTENDED_WORKBENCH.get());
                         output.accept(ModItems.AUTOCRAFTER.get());
+                        output.accept(ModItems.WRENCH.get());
                         output.accept(ModItems.AR_GOGGLES.get());
                         output.accept(ModItems.SYSCORE_MANUAL.get());
                         output.accept(ModItems.NETWORK_TESTER.get());

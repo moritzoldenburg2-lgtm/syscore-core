@@ -1,10 +1,12 @@
 package de.mts.syscore.platform.registry;
 
+import de.mts.syscore.platform.capability.SysCoreCapabilities;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 /**
- * NeoForge 26.1.2 Transfer API capability registrations for all SysCore Core BlockEntities.
+ * NeoForge 26.1.2 Transfer API + Star-Topology {@link SysCoreCapabilities} registrations
+ * for all SysCore Core BlockEntities.
  */
 public final class ModCapabilities {
 
@@ -12,9 +14,22 @@ public final class ModCapabilities {
     }
 
     public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
+        // =====================================================================
+        // 1. Standard NeoForge Item / Fluid / Energy Transfer Capabilities
+        // =====================================================================
         event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
                 ModBlockEntities.TIER1_MACHINE.get(),
+                (be, side) -> be.getItemHandler()
+        );
+        event.registerBlockEntity(
+                Capabilities.Item.BLOCK,
+                ModBlockEntities.PROCESS_MACHINE.get(),
+                (be, side) -> be.getItemHandler()
+        );
+        event.registerBlockEntity(
+                Capabilities.Item.BLOCK,
+                ModBlockEntities.SOLID_FUEL_GENERATOR.get(),
                 (be, side) -> be.getItemHandler()
         );
         event.registerBlockEntity(
@@ -27,15 +42,112 @@ public final class ModCapabilities {
                 ModBlockEntities.AUTOCRAFTER.get(),
                 (be, side) -> be.getItemHandler()
         );
+
         event.registerBlockEntity(
                 Capabilities.Fluid.BLOCK,
                 ModBlockEntities.CABLE_CONDUIT.get(),
+                (be, side) -> be.getFluidHandler(side)
+        );
+        event.registerBlockEntity(
+                Capabilities.Fluid.BLOCK,
+                ModBlockEntities.BASIC_FLUID_TANK.get(),
                 (be, side) -> be.getFluidHandler()
         );
+        event.registerBlockEntity(
+                Capabilities.Fluid.BLOCK,
+                ModBlockEntities.PROCESS_MACHINE.get(),
+                (be, side) -> be.getFluidHandler(side)
+        );
+
         event.registerBlockEntity(
                 Capabilities.Energy.BLOCK,
                 ModBlockEntities.FE_CONVERTER.get(),
                 (be, side) -> be.getEnergyHandler()
+        );
+
+        // =====================================================================
+        // 2. Official Star-Topology SysCore Capabilities (POWER, DATA, FLUID)
+        // =====================================================================
+
+        // POWER_NODE (400V / 3-Phase / 50Hz)
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.CABLE_CONDUIT.get(),
+                (be, side) -> be.getPowerNode(side)
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.FE_CONVERTER.get(),
+                (be, side) -> be
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.SOLID_FUEL_GENERATOR.get(),
+                (be, side) -> be
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.CREATIVE_POWER_SOURCE.get(),
+                (be, side) -> be
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.TIER1_MACHINE.get(),
+                (be, side) -> be
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.PROCESS_MACHINE.get(),
+                (be, side) -> be
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.AUTOCRAFTER.get(),
+                (be, side) -> be
+        );
+
+        // DATA_NODE (1 Gbps P2P Copper, 4 Gbps Switch, Machine Endpoints)
+        event.registerBlockEntity(
+                SysCoreCapabilities.DATA_NODE,
+                ModBlockEntities.CABLE_CONDUIT.get(),
+                (be, side) -> be.getDataNode(side)
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.DATA_NODE,
+                ModBlockEntities.BASIC_NETWORK_SWITCH.get(),
+                (be, side) -> be.getDataNode()
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.DATA_NODE,
+                ModBlockEntities.TIER1_MACHINE.get(),
+                (be, side) -> be.getDataNode()
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.DATA_NODE,
+                ModBlockEntities.PROCESS_MACHINE.get(),
+                (be, side) -> be.getDataNode()
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.DATA_NODE,
+                ModBlockEntities.AUTOCRAFTER.get(),
+                (be, side) -> be.getDataNode()
+        );
+
+        // FLUID_NODE (Fluid & Gas Topology Graph)
+        event.registerBlockEntity(
+                SysCoreCapabilities.FLUID_NODE,
+                ModBlockEntities.CABLE_CONDUIT.get(),
+                (be, side) -> be.getFluidNode(side)
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.FLUID_NODE,
+                ModBlockEntities.BASIC_FLUID_TANK.get(),
+                (be, side) -> be.getFluidNode(side)
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.FLUID_NODE,
+                ModBlockEntities.PROCESS_MACHINE.get(),
+                (be, side) -> be.getFluidNode(side)
         );
     }
 }

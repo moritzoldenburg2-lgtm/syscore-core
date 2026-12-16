@@ -1,19 +1,22 @@
 {
   "chapterId": "syscore:materials_and_machines",
   "sortOrder": 30,
-  "title": "Materialien, Maschinen & AR",
+  "title": "51 Elemente & Prozessmaschinen",
   "pages": [
     {
-      "title": "Periodensystem (118 Elemente)",
-      "body": "SysCore Core enthält alle 118 IUPAC-Elemente sowie Industrie-Legierungen (Stahl, Bronze, Messing). Über den Button 'Periodensystem' in der Seitenleiste kannst du alle Elemente, Schmelzpunkte, Zustände und freigeschalteten Formen einsehen. Add-ons schalten weitere Elemente ohne Umbau frei."
+      "title": "21 Lagerstätten & 51 Aktive Elemente",
+      "body": "Neben 7 gediegenen Erzen (Graphit, Schwefel, Silber, Bismut, Antimon, Platin, Osmium) generiert SysCore 13 Verbund-Erze (Bauxit, Kassiterit, Galenit, Sphalerit, Pentlandit, Ilmenit, Chromit, Zinnober, Fluorit, Monazit, Wolframit, Coltan, Uraninit) sowie Evaporit-Salzlagerstätten.",
+      "iconItemId": "syscore:chemical_reactor"
     },
     {
-      "title": "Tier-1-Maschinen & Werkbank",
-      "body": "Brecher, Plattenbieger, Drahtzieherei, Elektroofen und Montageautomat laufen auf 400V / 50Hz. Die Erweiterte Werkbank speichert ihr 3x3-Gitter dauerhaft (Items liegen sichtbar auf der Werkbank), bindet links Truhen an Nord/Ost/Süd/West direkt ins Menü ein und zeigt rechts 8 Rezept-Presets mit allen Eingangs- und Ausgangs-Items."
+      "title": "Mechanische & Chemische Tier-1-Kette",
+      "body": "5 mechanische Maschinen (Brecher, Plattenbieger, Drahtzieherei, Elektroofen, Montageautomat) und 6 Prozessmaschinen (Lichtbogenschmelze, Gieß- & Abfüllanlage, Elektrolyseur, Chemiereaktor, Kryo-Luftzerleger, Kernbrutzelle) schalten alle 51 Elemente und Formen im Survival frei.",
+      "iconItemId": "syscore:arc_smelter"
     },
     {
-      "title": "AR-Industriebrille & Auto-Build",
-      "body": "Setze die AR-Industriebrille im Kopf-Slot auf und schaue auf einen Multiblock-Controller (z. B. FE-Umrichter). Das AR-HUD zeigt sofort passende, fehlende und falsche Blöcke. Halte Rechtsklick gedrückt, um fehlende Blöcke aus dem Inventar (oder im Kreativmodus) automatisch aufzubauen."
+      "title": "Luftzerlegung & Kernbrütung",
+      "body": "Der Kryo-Luftzerleger gewinnt Stickstoff, Sauerstoff und Argon direkt aus der Luft, verflüssigt Gase und fraktioniert Edelgase (He, Ne, Kr, Xe). Die Kernbrutzelle bestrahlt Uran-Pellets unter Abgabe von 400V-Drehstrom und Helium und bereitet abgebrannte Pellets mit Schwefelsäure zu Plutonium auf.",
+      "iconItemId": "syscore:nuclear_cell"
     }
   ]
 }

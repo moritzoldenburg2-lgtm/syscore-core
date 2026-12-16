@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:basic_fluid_tank",
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:piston",
+    "S": "syscore:silver_ingot"
+  },
+  "pattern": [
+    "SIS",
+    "CPC",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:cryo_separator"
+  }
+}

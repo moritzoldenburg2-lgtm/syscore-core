@@ -41,10 +41,17 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class SysCoreDataGenerators {
 
+    private static final List<String> NEW_SURVIVAL_CORE_BLOCKS = List.of(
+            "solid_fuel_generator", "basic_fluid_tank",
+            "arc_smelter", "fluid_caster", "electrolyzer",
+            "chemical_reactor", "cryo_separator", "nuclear_cell"
+    );
+
     private static final List<String> CORE_MACHINE_BLOCKS = List.of(
             "universal_cable_400v", "copper_data_cable", "basic_fluid_pipe",
-            "basic_network_switch", "fe_converter",
+            "basic_network_switch", "fe_converter", "solid_fuel_generator", "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
+            "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
     );
 
@@ -495,6 +502,10 @@ public final class SysCoreDataGenerators {
                 }
             }
 
+            for (String newCoreBlock : NEW_SURVIVAL_CORE_BLOCKS) {
+                futures.add(saveSelfDropLootTable(cache, newCoreBlock));
+            }
+
             for (ChemicalElement el : ChemicalElement.values()) {
                 for (ElementForm form : el.registeredForms()) {
                     if (!el.isVanillaOverride(form) && form.kind() == ElementForm.FormKind.BLOCK) {
@@ -940,7 +951,35 @@ public final class SysCoreDataGenerators {
         public CompletableFuture<?> run(CachedOutput cache) {
             List<CompletableFuture<?>> futures = new ArrayList<>();
 
-            // Container crafting recipes (empty_ampoule: 3x glass_pane + 1x tin_nugget -> 4x empty_ampoule)
+            // Container & Wrench & New Tier-1 Machine crafting recipes (100% deadlock-free Survival bootstrap)
+            futures.add(saveShaped(cache, "wrench", List.of("I I", " C ", " I "),
+                    Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot"),
+                    "syscore:wrench", 1));
+            futures.add(saveShaped(cache, "solid_fuel_generator", List.of("ICI", "RFR", "ICI"),
+                    Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "R", "minecraft:redstone", "F", "minecraft:furnace"),
+                    "syscore:solid_fuel_generator", 1));
+            futures.add(saveShaped(cache, "basic_fluid_tank", List.of("IGI", "GCG", "IGI"),
+                    Map.of("I", "minecraft:iron_ingot", "G", "minecraft:glass", "C", "minecraft:copper_ingot"),
+                    "syscore:basic_fluid_tank", 1));
+            futures.add(saveShaped(cache, "arc_smelter", List.of("EGE", "IBI", "ICI"),
+                    Map.of("E", "syscore:graphite", "G", "minecraft:copper_ingot", "I", "minecraft:iron_ingot", "B", "minecraft:blast_furnace", "C", "syscore:universal_cable_400v"),
+                    "syscore:arc_smelter", 1));
+            futures.add(saveShaped(cache, "fluid_caster", List.of("ICI", "KUK", "IBI"),
+                    Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "K", "minecraft:brick", "U", "minecraft:cauldron", "B", "syscore:basic_fluid_pipe"),
+                    "syscore:fluid_caster", 1));
+            futures.add(saveShaped(cache, "electrolyzer", List.of("CGC", "IEI", "IBI"),
+                    Map.of("C", "minecraft:copper_ingot", "G", "minecraft:glass", "I", "minecraft:iron_ingot", "E", "syscore:graphite", "B", "syscore:basic_fluid_tank"),
+                    "syscore:electrolyzer", 1));
+            futures.add(saveShaped(cache, "chemical_reactor", List.of("TGT", "ICI", "IBI"),
+                    Map.of("T", "syscore:tin_ingot", "G", "minecraft:glass", "I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "B", "syscore:basic_fluid_tank"),
+                    "syscore:chemical_reactor", 1));
+            futures.add(saveShaped(cache, "cryo_separator", List.of("SIS", "CPC", "IBI"),
+                    Map.of("S", "syscore:silver_ingot", "I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "P", "minecraft:piston", "B", "syscore:basic_fluid_tank"),
+                    "syscore:cryo_separator", 1));
+            futures.add(saveShaped(cache, "nuclear_cell", List.of("LSL", "ERE", "LBL"),
+                    Map.of("L", "syscore:lead_ingot", "S", "syscore:silver_ingot", "E", "syscore:graphite", "R", "minecraft:redstone_block", "B", "syscore:universal_cable_400v"),
+                    "syscore:nuclear_cell", 1));
+
             futures.add(saveShaped(cache, "gas_canister", List.of(" C ", "IGI", "III"),
                     Map.of("C", "minecraft:copper_ingot", "I", "minecraft:iron_ingot", "G", "minecraft:glass_pane"),
                     "syscore:gas_canister", 2));
@@ -1523,7 +1562,20 @@ public final class SysCoreDataGenerators {
                             entry("syscore:lead_dust", 1)
                     ), List.of(), 16000, 240));
 
-            return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+            return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new))
+                    .thenCompose(v -> {
+                        try {
+                            de.mts.syscore.core.recipe.RecipeCatalogService catalog =
+                                    de.mts.syscore.core.recipe.RecipeCatalogService.buildFromRecipeDirectory(
+                                            Path.of("src/main/resources/data/syscore/recipe"),
+                                            root.resolve("data/syscore/recipe")
+                                    );
+                            JsonObject parsed = com.google.gson.JsonParser.parseString(catalog.toJson()).getAsJsonObject();
+                            return DataProvider.saveStable(cache, parsed, root.resolve("assets/syscore/recipe_catalog.json"));
+                        } catch (java.io.IOException e) {
+                            throw new RuntimeException("Failed to build SysCore recipe_catalog.json", e);
+                        }
+                    });
         }
 
         private void addCompressionPair(
@@ -1654,14 +1706,24 @@ public final class SysCoreDataGenerators {
             put(de, en, "block.syscore.basic_fluid_pipe", "Basis-Fluidrohr", "Basic Fluid Pipe");
             put(de, en, "block.syscore.basic_network_switch", "Basis-Netzwerkswitch (6-Port)", "Basic Network Switch (6-Port)");
             put(de, en, "block.syscore.fe_converter", "FE-zu-400V-Umrichter", "FE-to-400V Converter");
+            putBlock(de, en, "solid_fuel_generator", "Festbrennstoff-Generator 400V (Tier 1)", "Solid Fuel Generator 400V (Tier 1)");
+            putBlock(de, en, "creative_power_source", "Kreativ-Stromquelle 400V (45–70 Hz)", "Creative Power Source 400V (45–70 Hz)");
+            putBlock(de, en, "basic_fluid_tank", "Basis-Fluid- & Gastank (16.000 mB)", "Basic Fluid & Gas Tank (16,000 mB)");
             put(de, en, "block.syscore.crusher", "Brecher (Tier 1)", "Crusher (Tier 1)");
             put(de, en, "block.syscore.plate_bender", "Plattenbieger (Tier 1)", "Plate Bender (Tier 1)");
             put(de, en, "block.syscore.wiremill", "Drahtzieherei (Tier 1)", "Wiremill (Tier 1)");
             put(de, en, "block.syscore.electric_furnace", "Elektroofen (Tier 1)", "Electric Furnace (Tier 1)");
             put(de, en, "block.syscore.assembler", "Montageautomat (Tier 1)", "Assembler (Tier 1)");
+            putBlock(de, en, "arc_smelter", "Lichtbogen- & Induktionsschmelze (Tier 1)", "Arc & Induction Smelter (Tier 1)");
+            putBlock(de, en, "fluid_caster", "Gieß- & Abfüllanlage (Tier 1)", "Fluid Caster & Bottler (Tier 1)");
+            putBlock(de, en, "electrolyzer", "Elektrolyseur & Verdampfer (Tier 1)", "Electrolyzer & Evaporator (Tier 1)");
+            putBlock(de, en, "chemical_reactor", "Chemiereaktor & Raffinerie (Tier 1)", "Chemical Reactor & Refiner (Tier 1)");
+            putBlock(de, en, "cryo_separator", "Kryo-Luftzerleger (Tier 1)", "Cryogenic Air Separator (Tier 1)");
+            putBlock(de, en, "nuclear_cell", "Kernbrut- & Aufbereitungszelle (Tier 1)", "Nuclear Breeder & Reprocessing Cell (Tier 1)");
             put(de, en, "block.syscore.extended_workbench", "Erweiterte Werkbank", "Extended Workbench");
             put(de, en, "block.syscore.autocrafter", "Autocrafter", "Autocrafter");
 
+            put(de, en, "item.syscore.wrench", "Industrie-Schraubenschlüssel", "Industrial Engineer's Wrench");
             put(de, en, "item.syscore.ar_goggles", "AR-Industriebrille", "AR Industrial Goggles");
             put(de, en, "item.syscore.syscore_manual", "SysCore Handbuch", "SysCore Manual");
             put(de, en, "item.syscore.network_tester", "Netz- & Kabeltester", "Network & Electrical Tester");
@@ -1708,8 +1770,28 @@ public final class SysCoreDataGenerators {
 
             put(de, en, "diagnostic.syscore.power_ok", "Stromnetz OK: %s V | %s A | %s Hz", "Power OK: %s V | %s A | %s Hz");
             put(de, en, "diagnostic.syscore.data_ok", "Datennetz OK: %s / %s Mbit/s | Latenz %s ms | VLAN %s", "Data OK: %s / %s Mbps | Latency %s ms | VLAN %s");
+            put(de, en, "diagnostic.syscore.fluid_pipe_ok", "Fluidrohr OK: %s / %s mB/t Durchfluss", "Fluid Pipe OK: %s / %s mB/t Flow");
             put(de, en, "diagnostic.syscore.bandwidth_overload", "BANDBREITEN-ÜBERLAST: %s / %s Mbit/s — Geräte ausgeblendet!", "BANDWIDTH OVERLOAD: %s / %s Mbps — Downstream devices dropped!");
             put(de, en, "diagnostic.syscore.cable_split", "KABEL-ABZWEIGFEHLER: Datenkabel sind Punkt-zu-Punkt. Nutze einen Switch!", "CABLE SPLIT ERROR: Data cables are point-to-point. Use a Switch!");
+            put(de, en, "diagnostic.syscore.generator_status", "Generator 400V: %s V | %s A | Puffer %s / %s FE | Brennstoff: %sx", "Generator 400V: %s V | %s A | Buffer %s / %s FE | Fuel: %sx");
+            put(de, en, "diagnostic.syscore.tank_empty", "Tank leer: 0 / %s mB", "Tank Empty: 0 / %s mB");
+            put(de, en, "diagnostic.syscore.tank_status", "Tank [%s]: %s / %s mB", "Tank [%s]: %s / %s mB");
+            put(de, en, "diagnostic.syscore.wrench_lockout_reset", "Lockout / Sicherung zurückgesetzt!", "Lockout / Breaker Reset!");
+            put(de, en, "diagnostic.syscore.wrench_side_connected", "Leitungsanschluss %s verbunden", "Conduit Side %s Connected");
+            put(de, en, "diagnostic.syscore.wrench_side_disconnected", "Leitungsanschluss %s getrennt", "Conduit Side %s Disconnected");
+            put(de, en, "diagnostic.syscore.wrench_rotated", "Ausrichtung: %s", "Facing: %s");
+
+            put(de, en, "ui.syscore.tank.input", "Fluid-/Gas-Eingang", "Fluid / Gas Input");
+            put(de, en, "ui.syscore.tank.output", "Fluid-/Gas-Ausgang", "Fluid / Gas Output");
+            put(de, en, "ui.syscore.recipes.title", "SysCore Rezept- & Prozessbrowser", "SysCore Recipe & Process Browser");
+            put(de, en, "ui.syscore.recipes.button", "Rezepte", "Recipes");
+            put(de, en, "ui.syscore.recipes.tab_producing", "Gewinnung", "Production");
+            put(de, en, "ui.syscore.recipes.tab_consuming", "Verwendung", "Uses");
+            put(de, en, "ui.syscore.recipes.tab_machines", "Maschinen", "Machines");
+            put(de, en, "ui.syscore.recipes.empty", "Keine Rezepte für diese Auswahl gefunden.", "No recipes found for this selection.");
+            put(de, en, "ui.syscore.recipes.worldgen", "Weltgenerierung / Bergbau", "Worldgen / Mining");
+            put(de, en, "ui.syscore.recipes.click_to_view", "Klicken für Maschinen-Rezepte", "Click to view machine recipes");
+            put(de, en, "ui.syscore.recipes.drilldown_hint", "Linksklick: Gewinnung | Rechtsklick: Verwendung", "Left-Click: Production | Right-Click: Uses");
 
             put(de, en, "ui.syscore.ar.autobuild_hint", "Rechtsklick halten für Auto-Build", "Hold Right-Click to Auto-Build");
             put(de, en, "ui.syscore.workbench.save", "Sichern", "Save");

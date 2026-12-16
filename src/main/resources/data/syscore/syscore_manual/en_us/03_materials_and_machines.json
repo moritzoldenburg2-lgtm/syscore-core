@@ -1,19 +1,22 @@
 {
   "chapterId": "syscore:materials_and_machines",
   "sortOrder": 30,
-  "title": "Materials, Machines & AR",
+  "title": "51 Elements & Process Machines",
   "pages": [
     {
-      "title": "Periodic Table (118 Elements)",
-      "body": "SysCore Core includes all 118 IUPAC elements plus core industrial alloys (Steel, Bronze, Brass). Use the 'Periodic Table' button in the sidebar to inspect every element's atomic number, melting point, state, and forms. Future add-ons unlock dormant elements seamlessly."
+      "title": "21 Mineral Deposits & 51 Elements",
+      "body": "Alongside 7 native ores (Graphite, Sulfur, Silver, Bismuth, Antimony, Platinum, Osmium), SysCore generates 13 compound ores (Bauxite, Cassiterite, Galena, Sphalerite, Pentlandite, Ilmenite, Chromite, Cinnabar, Fluorite, Monazite, Wolframite, Coltan, Uraninite) and Evaporite Salt Deposits.",
+      "iconItemId": "syscore:chemical_reactor"
     },
     {
-      "title": "Tier-1 Machines & Workbench",
-      "body": "Crusher, Plate Bender, Wiremill, Electric Furnace, and Assembler run on 400V / 50Hz 3-phase power. The Extended Workbench keeps its 3x3 grid persistent (visibly resting on top of the block), docks North/East/South/West chests on the left, and displays 8 Recipe Presets with full 3x3 inputs and crafting outputs on the right."
+      "title": "Mechanical & Chemical Tier-1 Chains",
+      "body": "5 mechanical machines (Crusher, Plate Bender, Wiremill, Electric Furnace, Assembler) and 6 process machines (Arc Smelter, Fluid Caster & Bottler, Electrolyzer, Chemical Reactor, Cryogenic Air Separator, Nuclear Breeder Cell) unlock all 51 elements and forms standalone in Survival.",
+      "iconItemId": "syscore:arc_smelter"
     },
     {
-      "title": "AR Industrial Goggles & Auto-Build",
-      "body": "Equip the AR Industrial Goggles in your head slot and look at any Multiblock Controller (e.g. FE Converter). The AR HUD displays matched, missing, and wrong blocks live. Hold Right-Click to auto-place missing blocks from your inventory (or freely in Creative mode)."
+      "title": "Air Separation & Nuclear Breeding",
+      "body": "The Cryogenic Air Separator extracts Nitrogen, Oxygen, and Argon from air, liquefies gases, and fractionates noble gases (He, Ne, Kr, Xe). The Nuclear Cell irradiates Uranium Pellets while supplying 400V power + Helium Gas, and reprocesses Depleted Pellets with Sulfuric Acid into Plutonium.",
+      "iconItemId": "syscore:nuclear_cell"
     }
   ]
 }

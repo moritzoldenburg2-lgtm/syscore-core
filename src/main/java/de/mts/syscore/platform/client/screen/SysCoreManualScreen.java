@@ -61,6 +61,16 @@ public class SysCoreManualScreen extends Screen {
             ).withActiveToggle(() -> this.selectedChapterIndex == idx));
         }
 
+        // In-Game Recipe & Process Browser quick-access button
+        addRenderableWidget(new SysCoreButton(
+                left + 8,
+                top + PANEL_H - 44,
+                88,
+                16,
+                Component.translatable("ui.syscore.recipes.button"),
+                b -> Minecraft.getInstance().setScreen(new SysCoreRecipeBrowserScreen(this, "syscore:crusher"))
+        ));
+
         // Periodic Table (118 Elements) quick-access button
         addRenderableWidget(new SysCoreButton(
                 left + 8,

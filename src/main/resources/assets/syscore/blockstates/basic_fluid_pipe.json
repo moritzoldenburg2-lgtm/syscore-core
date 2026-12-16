@@ -1,64 +1,213 @@
 {
-  "variants": {
-    "active=false,facing=north,locked=false": {
-      "model": "syscore:block/basic_fluid_pipe"
+  "multipart": [
+    {
+      "when": {
+        "locked": "false",
+        "active": "false"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_core"
+      }
     },
-    "active=false,facing=east,locked=false": {
-      "model": "syscore:block/basic_fluid_pipe",
-      "y": 90
+    {
+      "when": {
+        "locked": "false",
+        "active": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm"
+      }
     },
-    "active=false,facing=south,locked=false": {
-      "model": "syscore:block/basic_fluid_pipe",
-      "y": 180
+    {
+      "when": {
+        "locked": "false",
+        "active": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm",
+        "y": 90
+      }
     },
-    "active=false,facing=west,locked=false": {
-      "model": "syscore:block/basic_fluid_pipe",
-      "y": 270
+    {
+      "when": {
+        "locked": "false",
+        "active": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm",
+        "y": 180
+      }
     },
-    "active=true,facing=north,locked=false": {
-      "model": "syscore:block/basic_fluid_pipe_active"
+    {
+      "when": {
+        "locked": "false",
+        "active": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm",
+        "y": 270
+      }
     },
-    "active=true,facing=east,locked=false": {
-      "model": "syscore:block/basic_fluid_pipe_active",
-      "y": 90
+    {
+      "when": {
+        "locked": "false",
+        "active": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_up"
+      }
     },
-    "active=true,facing=south,locked=false": {
-      "model": "syscore:block/basic_fluid_pipe_active",
-      "y": 180
+    {
+      "when": {
+        "locked": "false",
+        "active": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_down"
+      }
     },
-    "active=true,facing=west,locked=false": {
-      "model": "syscore:block/basic_fluid_pipe_active",
-      "y": 270
+    {
+      "when": {
+        "locked": "false",
+        "active": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_core_active"
+      }
     },
-    "active=false,facing=north,locked=true": {
-      "model": "syscore:block/basic_fluid_pipe_locked"
+    {
+      "when": {
+        "locked": "false",
+        "active": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_active"
+      }
     },
-    "active=false,facing=east,locked=true": {
-      "model": "syscore:block/basic_fluid_pipe_locked",
-      "y": 90
+    {
+      "when": {
+        "locked": "false",
+        "active": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_active",
+        "y": 90
+      }
     },
-    "active=false,facing=south,locked=true": {
-      "model": "syscore:block/basic_fluid_pipe_locked",
-      "y": 180
+    {
+      "when": {
+        "locked": "false",
+        "active": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_active",
+        "y": 180
+      }
     },
-    "active=false,facing=west,locked=true": {
-      "model": "syscore:block/basic_fluid_pipe_locked",
-      "y": 270
+    {
+      "when": {
+        "locked": "false",
+        "active": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_active",
+        "y": 270
+      }
     },
-    "active=true,facing=north,locked=true": {
-      "model": "syscore:block/basic_fluid_pipe_locked"
+    {
+      "when": {
+        "locked": "false",
+        "active": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_up_active"
+      }
     },
-    "active=true,facing=east,locked=true": {
-      "model": "syscore:block/basic_fluid_pipe_locked",
-      "y": 90
+    {
+      "when": {
+        "locked": "false",
+        "active": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_down_active"
+      }
     },
-    "active=true,facing=south,locked=true": {
-      "model": "syscore:block/basic_fluid_pipe_locked",
-      "y": 180
+    {
+      "when": {
+        "locked": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_core_locked"
+      }
     },
-    "active=true,facing=west,locked=true": {
-      "model": "syscore:block/basic_fluid_pipe_locked",
-      "y": 270
+    {
+      "when": {
+        "locked": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_locked"
+      }
+    },
+    {
+      "when": {
+        "locked": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_locked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "locked": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_locked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "locked": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_locked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "locked": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_up_locked"
+      }
+    },
+    {
+      "when": {
+        "locked": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "syscore:block/basic_fluid_pipe_arm_down_locked"
+      }
     }
-  }
+  ]
 }

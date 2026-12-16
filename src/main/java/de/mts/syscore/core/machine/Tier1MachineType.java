@@ -1,21 +1,28 @@
 package de.mts.syscore.core.machine;
 
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.Set;
+
 /**
- * Five core Tier-1 single-block processing machine types.
+ * Five core mechanical Tier-1 single-block processing machine types, mapped to all mechanical
+ * {@code SysCoreMachineRecipe} categories. Pure Java — zero Minecraft or NeoForge imports.
  */
 public enum Tier1MachineType {
-    CRUSHER("crusher", 1200.0),
-    PLATE_BENDER("plate_bender", 1600.0),
-    WIREMILL("wiremill", 1400.0),
-    ELECTRIC_FURNACE("electric_furnace", 2400.0),
-    ASSEMBLER("assembler", 2000.0);
+    CRUSHER("crusher", 1200.0, Set.of("crusher", "pulverizer", "centrifuge", "precision_saw")),
+    PLATE_BENDER("plate_bender", 1600.0, Set.of("plate_bender", "rolling_mill", "metal_former", "compactor", "extruder", "weaving_press")),
+    WIREMILL("wiremill", 1400.0, Set.of("wiremill", "coiler")),
+    ELECTRIC_FURNACE("electric_furnace", 2400.0, Set.of("electric_furnace")),
+    ASSEMBLER("assembler", 2000.0, Set.of("assembler"));
 
     private final String id;
     private final double basePowerWatts;
+    private final Set<String> acceptedRecipeMachines;
 
-    Tier1MachineType(String id, double basePowerWatts) {
+    Tier1MachineType(String id, double basePowerWatts, Set<String> acceptedRecipeMachines) {
         this.id = id;
         this.basePowerWatts = basePowerWatts;
+        this.acceptedRecipeMachines = Set.copyOf(acceptedRecipeMachines);
     }
 
     public String getId() {
@@ -24,5 +31,22 @@ public enum Tier1MachineType {
 
     public double getBasePowerWatts() {
         return basePowerWatts;
+    }
+
+    public Set<String> getAcceptedRecipeMachines() {
+        return acceptedRecipeMachines;
+    }
+
+    public boolean acceptsRecipeMachine(String recipeMachineId) {
+        return recipeMachineId != null && acceptedRecipeMachines.contains(recipeMachineId);
+    }
+
+    public static Optional<Tier1MachineType> forRecipeMachine(String recipeMachineId) {
+        if (recipeMachineId == null) {
+            return Optional.empty();
+        }
+        return Arrays.stream(values())
+                .filter(t -> t.acceptsRecipeMachine(recipeMachineId))
+                .findFirst();
     }
 }

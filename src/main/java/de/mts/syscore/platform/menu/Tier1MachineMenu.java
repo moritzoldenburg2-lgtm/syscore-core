@@ -19,7 +19,7 @@ import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
  */
 public class Tier1MachineMenu extends AbstractContainerMenu {
 
-    public static final int DATA_COUNT = 7;
+    public static final int DATA_COUNT = 8;
     public static final int MACHINE_SLOTS = 4; // 0-1 input, 2-3 output
     public static final int PLAYER_INV_Y = 90;
     public static final int HOTBAR_Y = 148;
@@ -69,6 +69,11 @@ public class Tier1MachineMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
         }
+    }
+
+    public de.mts.syscore.core.machine.Tier1MachineType getMachineType() {
+        var vals = de.mts.syscore.core.machine.Tier1MachineType.values();
+        return vals[Math.clamp(data.get(7), 0, vals.length - 1)];
     }
 
     public float getProgressRatio() {
