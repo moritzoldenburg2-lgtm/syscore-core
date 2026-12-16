@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    "III",
+    "CCC",
+    "III"
+  ],
+  "result": {
+    "count": 6,
+    "id": "syscore:power_cable_230v"
+  }
+}

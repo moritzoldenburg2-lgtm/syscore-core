@@ -91,14 +91,10 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
 
     public static final int NUCLEAR_MAX_BUFFER_FE = 80_000;
     public static final int NUCLEAR_FE_PER_TICK = 96;
+    public static final int MAX_INTERNAL_BUFFER_FE = 32_000;
+    public static final int MAX_CAPACITOR_CHARGE_PER_TICK_FE = 400;
 
-    private static final PowerSpec PROCESS_POWER_SPEC = new PowerSpec(
-            SysCoreConstants.NOMINAL_VOLTAGE_V,
-            SysCoreConstants.CORE_CABLE_MAX_AMPS,
-            PhaseConfig.THREE_PHASE_N,
-            SysCoreConstants.NOMINAL_FREQUENCY_HZ,
-            0.01
-    );
+    private static final PowerSpec PROCESS_POWER_SPEC = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
 
     private final ProcessMachineType machineType;
     private final @Nullable Supplier<? extends MenuType<ProcessMachineMenu>> menuTypeSupplier;
@@ -120,6 +116,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
     private @Nullable String activeRecipeKey = null;
     private boolean breederGeneratingMode = false;
     private int nuclearStoredFe = 0;
+    private int storedEnergyFe = 0;
     private int vlanId = 1;
 
     private final ResourceHandler<ItemResource> automationItemHandler = new ResourceHandler<>() {
@@ -262,9 +259,13 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
                 case 1 -> targetTicks;
                 case 2 -> machineState.ordinal();
                 case 3 -> lockoutReason.ordinal();
-                case 4 -> (int) Math.round(breederGeneratingMode && nuclearStoredFe > 0 ? 400.0 : lastVoltageV);
+                case 4 -> (int) Math.round(breederGeneratingMode && nuclearStoredFe > 0
+                        ? SysCoreConstants.NOMINAL_VOLTAGE_V
+                        : lastVoltageV);
                 case 5 -> (int) Math.round(lastCurrentA * 10.0);
                 case 6 -> (int) Math.round(lastFrequencyHz * 10.0);
+                case 19 -> breederGeneratingMode ? nuclearStoredFe : storedEnergyFe;
+                case 20 -> breederGeneratingMode ? NUCLEAR_MAX_BUFFER_FE : MAX_INTERNAL_BUFFER_FE;
                 default -> {
                     int rel = index - 7;
                     int tankIdx = rel / 2;
@@ -478,6 +479,17 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
             return;
         }
 
+        // Charge internal smoothing capacitor whenever connected to a valid 230V AC line
+        boolean linePowered = lastVoltageV >= SysCoreConstants.CORE_MIN_OPERATING_VOLTAGE_V;
+        if (linePowered && !breederGeneratingMode && storedEnergyFe < MAX_INTERNAL_BUFFER_FE) {
+            int want = Math.min(MAX_CAPACITOR_CHARGE_PER_TICK_FE, MAX_INTERNAL_BUFFER_FE - storedEnergyFe);
+            int charged = WorldNetworkBridge.drainNetworkEnergyUpToFe(serverLevel, worldPosition, want);
+            if (charged > 0) {
+                storedEnergyFe += charged;
+                setChanged();
+            }
+        }
+
         Map<String, Integer> itemIn = collectItemInputs();
         Map<String, Integer> fluidIn = collectFluidInputs();
         Optional<RecipeHolder<SysCoreMachineRecipe>> matchOpt = findBestMatchingRecipe(serverLevel, itemIn, fluidIn);
@@ -506,6 +518,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
             return;
         }
 
+        double effectiveCycleRate = 1.0;
         if (isBreeder) {
             boolean wasSourceReady = hasAvailableSourceEnergy();
             breederGeneratingMode = true;
@@ -518,18 +531,26 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
                 breederGeneratingMode = false;
                 WorldNetworkBridge.recomputePowerAround(serverLevel, worldPosition);
             }
-            if (lastVoltageV < 360.0) {
-                setRunningState(false, serverLevel);
-                return;
-            }
-            double cycle = Math.max(0.1, speedMultiplier * processModifier.speedMultiplier());
-            double eff = Math.max(0.1, efficiencyFactor);
+            double gridSpeed = linePowered && speedMultiplier > 0.0 ? speedMultiplier : 1.0;
+            double gridEff = linePowered && efficiencyFactor > 0.0 ? efficiencyFactor : 1.0;
+            effectiveCycleRate = Math.max(0.1, gridSpeed * processModifier.speedMultiplier());
             int fePerTick = Math.max(1, (int) Math.round((Math.max(100, recipe.energyFe()) / (double) Math.max(1, recipe.ticks()))
-                    * processModifier.energyMultiplier() * cycle / eff));
-            if (!WorldNetworkBridge.consumeNetworkEnergyFe(serverLevel, worldPosition, fePerTick)) {
+                    * processModifier.energyMultiplier() * effectiveCycleRate / Math.max(0.1, gridEff)));
+
+            if (storedEnergyFe < fePerTick && linePowered) {
+                int topUp = WorldNetworkBridge.drainNetworkEnergyUpToFe(
+                        serverLevel,
+                        worldPosition,
+                        Math.min(MAX_INTERNAL_BUFFER_FE - storedEnergyFe, Math.max(fePerTick, MAX_CAPACITOR_CHARGE_PER_TICK_FE))
+                );
+                storedEnergyFe += topUp;
+            }
+            if (storedEnergyFe < fePerTick) {
                 setRunningState(false, serverLevel);
                 return;
             }
+            storedEnergyFe -= fePerTick;
+            setChanged();
         }
 
         String key = holder.id().identifier().toString();
@@ -540,8 +561,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         }
         setRunningState(true, serverLevel);
 
-        double effectiveSpeed = isBreeder ? 1.0 : Math.max(0.1, speedMultiplier * processModifier.speedMultiplier());
-        progressTicks += effectiveSpeed;
+        progressTicks += effectiveCycleRate;
         if (progressTicks >= targetTicks) {
             consumeItemInputs(recipe.itemInputs());
             consumeFluidInputs(recipe.fluidInputs());
@@ -898,6 +918,10 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         return new ProcessMachineMenu(menuTypeSupplier.get(), containerId, playerInventory, itemInventory, containerData, machineType);
     }
 
+    public int getStoredEnergyFe() {
+        return storedEnergyFe;
+    }
+
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
@@ -910,6 +934,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         output.putDouble("LastCurrentA", lastCurrentA);
         output.putBoolean("BreederMode", breederGeneratingMode);
         output.putInt("NuclearStoredFe", nuclearStoredFe);
+        output.putInt("StoredEnergyFe", storedEnergyFe);
     }
 
     @Override
@@ -924,5 +949,6 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         this.lastCurrentA = input.getDoubleOr("LastCurrentA", 0.0);
         this.breederGeneratingMode = input.getBooleanOr("BreederMode", false);
         this.nuclearStoredFe = input.getIntOr("NuclearStoredFe", 0);
+        this.storedEnergyFe = Math.clamp(input.getIntOr("StoredEnergyFe", 0), 0, MAX_INTERNAL_BUFFER_FE);
     }
 }

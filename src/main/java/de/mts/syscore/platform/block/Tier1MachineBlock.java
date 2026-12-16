@@ -70,7 +70,7 @@ public class Tier1MachineBlock extends AbstractSysCoreBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof Tier1MachineBlockEntity machineBe) {
-            player.openMenu(machineBe);
+            player.openMenu(machineBe, buf -> buf.writeVarInt(machineBe.getMachineType().ordinal()));
         }
         return InteractionResult.SUCCESS;
     }

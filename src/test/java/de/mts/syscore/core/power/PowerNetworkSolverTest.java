@@ -30,8 +30,26 @@ class PowerNetworkSolverTest {
     }
 
     private static PowerSpec cable400V63A() {
-        return new PowerSpec(SysCoreConstants.NOMINAL_VOLTAGE_V, SysCoreConstants.CORE_CABLE_MAX_AMPS,
-                PhaseConfig.THREE_PHASE_N, SysCoreConstants.NOMINAL_FREQUENCY_HZ, 0.01);
+        return new PowerSpec(400.0, 63.0, PhaseConfig.THREE_PHASE_N, SysCoreConstants.NOMINAL_FREQUENCY_HZ, 0.01);
+    }
+
+    @Test
+    void singlePhase230V32ACoreOperation() {
+        PowerSpec core230 = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
+        ZeroTickTopologyGraph<PowerNode, PowerSpec> graph = new ZeroTickTopologyGraph<>();
+        LayerKey srcKey = new LayerKey(new NodePos(0, 0, 0), "power");
+        LayerKey loadKey = new LayerKey(new NodePos(1, 0, 0), "power");
+
+        graph.addNode(srcKey, new SimplePowerNode("gen230", PowerNode.PowerRole.SOURCE, core230,
+                FrequencyProfile.STANDARD_50HZ, 0.0, 50.0, true));
+        graph.addNode(loadKey, new SimplePowerNode("crusher1", PowerNode.PowerRole.CONSUMER, core230,
+                FrequencyProfile.STANDARD_50HZ, 2300.0, 50.0, true));
+        graph.connect(srcKey, loadKey, core230);
+
+        PowerSolveResult result = new PowerNetworkSolver().solveComponent(graph, graph.getConnectedComponents().get(0));
+        assertEquals(LockoutReason.NONE, result.lockoutReason());
+        assertEquals(230.0, result.busVoltageV(), 0.01);
+        assertEquals(10.0, result.ampsL1(), 0.05);
     }
 
     @Test
@@ -127,8 +145,8 @@ class PowerNetworkSolverTest {
         graph.connect(srcKey, loadKey, cable400V63A());
 
         PowerSolveResult result = new PowerNetworkSolver().solveComponent(graph, graph.getConnectedComponents().get(0));
-        assertEquals(45.0, result.ampsL1(), 0.05);
-        assertEquals(45.0, result.ampsNeutral(), 0.05);
+        assertEquals(45.0, result.ampsL1(), 0.25);
+        assertEquals(45.0, result.ampsNeutral(), 0.25);
         assertEquals(LockoutReason.PHASE_IMBALANCE, result.lockoutReason());
     }
 

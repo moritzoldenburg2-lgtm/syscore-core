@@ -22,6 +22,42 @@ public class ExtendedWorkbenchLogic {
 
     public static final int GRID_SIZE = 9;
     public static final int MAX_PRESETS = 8;
+    public static final int ADJ_MAX_COLS = 9;
+    public static final int ADJ_MAX_ROWS = 6;
+    public static final int ADJ_VISIBLE_SLOTS = ADJ_MAX_COLS * ADJ_MAX_ROWS; // 54 slots = full Double Chest without scrolling
+
+    public record AdjacentGridShape(int cols, int rows, int startCol, int panelWidth, int panelHeight, boolean scrollable) {
+    }
+
+    /**
+     * Computes the exact zero-scroll container shape for adjacent inventories (1x3 Furnace, 1x5 Hopper,
+     * 3x3 Dispenser/Dropper, 9x3 Single/Ender Chest/Barrel, 9x6 Double Chest).
+     */
+    public static AdjacentGridShape computeAdjacentGridShape(int totalSlots) {
+        if (totalSlots <= 0) {
+            return new AdjacentGridShape(0, 0, 9, 116, 118, false);
+        }
+        int cols;
+        int rows;
+        if (totalSlots <= 3) {
+            cols = totalSlots;
+            rows = 1;
+        } else if (totalSlots == 5) {
+            cols = 5;
+            rows = 1;
+        } else if (totalSlots == 9) {
+            cols = 3;
+            rows = 3;
+        } else {
+            cols = Math.min(ADJ_MAX_COLS, totalSlots);
+            rows = Math.min(ADJ_MAX_ROWS, (totalSlots + cols - 1) / cols);
+        }
+        int startCol = ADJ_MAX_COLS - cols;
+        boolean scrollable = totalSlots > ADJ_VISIBLE_SLOTS;
+        int panelWidth = 16 + cols * 18;
+        int panelHeight = 35 + rows * 18 + (scrollable ? 20 : 0);
+        return new AdjacentGridShape(cols, rows, startCol, panelWidth, panelHeight, scrollable);
+    }
 
     public static final List<DirectionAxis> ALLOWED_CHEST_SIDES = List.of(
             DirectionAxis.NORTH,

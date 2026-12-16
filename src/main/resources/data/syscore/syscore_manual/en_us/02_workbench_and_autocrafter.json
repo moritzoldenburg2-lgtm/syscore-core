@@ -1,0 +1,38 @@
+{
+  "chapterId": "02_workbench_and_autocrafter",
+  "namespace": "syscore",
+  "sortOrder": 2,
+  "title": "2. Bench & Crafter",
+  "category": "crafting",
+  "pages": [
+    {
+      "title": "Extended Workbench: Adjacent Inventories",
+      "iconItemId": "syscore:extended_workbench",
+      "cards": [
+        { "item": "syscore:extended_workbench", "label": "Ext. Workbench", "sub": "3D Persistent Grid" },
+        { "item": "minecraft:chest", "label": "Chest / Double Chest", "sub": "Up to 54 Slots Left" },
+        { "item": "minecraft:ender_chest", "label": "Ender Chest", "sub": "N / E / S / W" },
+        { "item": "minecraft:barrel", "label": "Barrel & Hopper", "sub": "Dynamic Panel Size" }
+      ],
+      "body": "• Items placed in the 3x3 crafting grid stay stored permanently and render flat in 3D centered on the 9 workbench pads.\n• Place Chests, Double Chests, Barrels, or Ender Chests on North, East, South, or West: the left panel dynamically displays up to 54 slots without scrollbars, switchable via N/E/S/W tabs."
+    },
+    {
+      "title": "Extended Workbench: 8 Recipe Presets",
+      "iconItemId": "syscore:extended_workbench",
+      "cards": [
+        { "item": "syscore:extended_workbench", "label": "Left-Click Preset", "sub": "Load / Save Recipe" },
+        { "item": "syscore:iron_gear", "label": "Shift + Left-Click", "sub": "Overwrite Preset" }
+      ],
+      "body": "All 8 Recipe Presets are stacked vertically on the right panel showing Inputs -> Output:\n• Save: Arrange a recipe in the 3x3 grid and click an empty '[+ Save]' card (or Shift + Left-Click to overwrite).\n• Load: Left-click pulls ingredients from your player inventory and connected adjacent chest into the 3x3 grid. Right-click clears a preset."
+    },
+    {
+      "title": "Autocrafter (230V): Step-by-Step",
+      "iconItemId": "syscore:autocrafter",
+      "cards": [
+        { "item": "syscore:autocrafter", "label": "230V Autocrafter", "sub": "Automated 3x3" },
+        { "item": "syscore:power_cable_230v", "label": "230V Connection", "sub": "8,000 FE Buffer" }
+      ],
+      "body": "The Autocrafter UI is divided into 3 numbered zones:\n1. Pattern (Left): Lay out your 1x1, 2x2, or 3x3 recipe template once. The live preview box immediately shows the resulting item ('x' clears the pattern).\n2. Input (Center): Supply raw materials here (via Shift-Click or hopper/pipe) — the Pattern on the left is NEVER consumed!\n3. Out (Right): Collect crafted items + toggle AUTO on/off."
+    }
+  ]
+}

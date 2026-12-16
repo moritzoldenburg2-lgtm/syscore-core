@@ -28,6 +28,7 @@ sourceSets.main.resources {
 
 repositories {
     maven { url = 'https://maven-central.storage-download.googleapis.com/maven2' }
+    maven { url = 'https://maven.blamejared.com/' }
     mavenCentral()
 }
 
@@ -112,6 +113,10 @@ configurations {
 }
 
 dependencies {
+    compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
+    localRuntime 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
+
+    testImplementation 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testImplementation 'com.google.code.gson:gson:2.11.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

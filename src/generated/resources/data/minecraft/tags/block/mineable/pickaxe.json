@@ -1,11 +1,11 @@
 {
   "replace": false,
   "values": [
-    "syscore:universal_cable_400v",
+    "syscore:power_cable_230v",
     "syscore:copper_data_cable",
     "syscore:basic_fluid_pipe",
+    "syscore:cable_tray",
     "syscore:basic_network_switch",
-    "syscore:fe_converter",
     "syscore:solid_fuel_generator",
     "syscore:basic_fluid_tank",
     "syscore:crusher",

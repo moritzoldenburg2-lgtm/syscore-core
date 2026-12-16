@@ -17,12 +17,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class Tier1MachineLogicTest {
 
     private static PowerSolveResult powerAt(double freqHz, double speedMult, double effFactor, LockoutReason reason) {
-        return new PowerSolveResult(400.0, freqHz, 5.0, 5.0, 5.0, 0.0, speedMult, effFactor, reason, Collections.emptyMap());
+        return new PowerSolveResult(230.0, freqHz, 5.0, 0.0, 0.0, 0.0, speedMult, effFactor, reason, Collections.emptyMap());
     }
 
     @Test
-    void crusherWiremillAndElectricFurnaceMatchVanillaAndMetalBucketRecipes() {
+    void crusherWiremillElectricFurnaceAndAssemblerRespectSingleVsDualInputDesign() {
+        assertEquals(1, Tier1MachineType.CRUSHER.getInputSlotCount());
+        assertEquals(1, Tier1MachineType.PLATE_BENDER.getInputSlotCount());
+        assertEquals(1, Tier1MachineType.WIREMILL.getInputSlotCount());
+        assertEquals(1, Tier1MachineType.ELECTRIC_FURNACE.getInputSlotCount());
+        assertEquals(2, Tier1MachineType.ASSEMBLER.getInputSlotCount());
+        assertEquals(Tier1MachineType.ASSEMBLER, Tier1MachineType.forRecipeMachine("coiler").orElseThrow());
+
         RecipeRegistry recipes = RecipeRegistry.createWithCoreDefaults();
+        for (BlueprintRecipe r : recipes.getRecipesForMachine("electric_furnace")) {
+            assertEquals(1, r.itemInputs().size(), "Electric Furnace recipes must be strictly 1-input: " + r.recipeId());
+        }
+
         Tier1MachineLogic wiremill = new Tier1MachineLogic("wm1", Tier1MachineType.WIREMILL);
         wiremill.applyPowerState(powerAt(50.0, 1.0, 1.0, LockoutReason.NONE));
 
@@ -41,13 +52,13 @@ class Tier1MachineLogicTest {
         assertTrue(wiremill.advanceWork(60.0, in2, out2, recipes));
         assertEquals(3, out2.get("syscore:copper_wire"));
 
-        // Newly activated Periodic Table metal chain + molten bucket melting
+        // Strictly single-input Electric Furnace smelting
         Tier1MachineLogic furnace = new Tier1MachineLogic("ef1", Tier1MachineType.ELECTRIC_FURNACE);
         furnace.applyPowerState(powerAt(50.0, 1.0, 1.0, LockoutReason.NONE));
-        Map<String, Integer> meltIn = new HashMap<>(Map.of("syscore:titanium_ingot", 1, "minecraft:bucket", 1));
-        Map<String, Integer> meltOut = new HashMap<>();
-        assertTrue(furnace.advanceWork(120.0, meltIn, meltOut, recipes));
-        assertEquals(1, meltOut.get("syscore:molten_titanium_bucket"));
+        Map<String, Integer> smeltIn = new HashMap<>(Map.of("syscore:silver_dust", 1));
+        Map<String, Integer> smeltOut = new HashMap<>();
+        assertTrue(furnace.advanceWork(100.0, smeltIn, smeltOut, recipes));
+        assertEquals(1, smeltOut.get("syscore:silver_ingot"));
     }
 
     @Test

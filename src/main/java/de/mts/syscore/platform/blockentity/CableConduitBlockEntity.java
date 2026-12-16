@@ -42,13 +42,7 @@ import java.util.Set;
 public class CableConduitBlockEntity extends AbstractSysCoreBlockEntity
         implements SysCoreCapabilities.PowerNetworkListener, SysCoreCapabilities.DataNetworkListener {
 
-    private static final PowerSpec CORE_CABLE_POWER_SPEC = new PowerSpec(
-            SysCoreConstants.NOMINAL_VOLTAGE_V,
-            SysCoreConstants.CORE_CABLE_MAX_AMPS,
-            PhaseConfig.THREE_PHASE_N,
-            SysCoreConstants.NOMINAL_FREQUENCY_HZ,
-            0.01
-    );
+    private static final PowerSpec CORE_CABLE_POWER_SPEC = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
 
     public static final FluidPipeSpec CORE_FLUID_PIPE_SPEC = new FluidPipeSpec(
             SysCoreConstants.CORE_FLUID_FLOW_MB_PER_TICK,
@@ -321,7 +315,7 @@ public class CableConduitBlockEntity extends AbstractSysCoreBlockEntity
         this.lastVoltageV = result.busVoltageV();
         this.lastFrequencyHz = result.busFrequencyHz();
         updateDiagnostics(maxAmps, SysCoreConstants.CORE_CABLE_MAX_AMPS, this.lastLatencyMs, result.lockoutReason());
-        if (result.lockoutReason() == LockoutReason.NONE && result.busVoltageV() >= 360.0) {
+        if (result.lockoutReason() == LockoutReason.NONE && result.busVoltageV() >= SysCoreConstants.CORE_MIN_OPERATING_VOLTAGE_V) {
             updateBlockStateFlags(true, false);
         }
     }

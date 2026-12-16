@@ -6,7 +6,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 /**
  * NeoForge 26.1.2 Transfer API + Star-Topology {@link SysCoreCapabilities} registrations
- * for all SysCore Core BlockEntities.
+ * for all SysCore Core BlockEntities (230V AC Power, 1 Gbps Data, Cable Tray, and Fluid/Gas).
  */
 public final class ModCapabilities {
 
@@ -15,7 +15,7 @@ public final class ModCapabilities {
 
     public static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         // =====================================================================
-        // 1. Standard NeoForge Item / Fluid / Energy Transfer Capabilities
+        // 1. Standard NeoForge Item / Fluid Transfer Capabilities
         // =====================================================================
         event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
@@ -59,17 +59,11 @@ public final class ModCapabilities {
                 (be, side) -> be.getFluidHandler(side)
         );
 
-        event.registerBlockEntity(
-                Capabilities.Energy.BLOCK,
-                ModBlockEntities.FE_CONVERTER.get(),
-                (be, side) -> be.getEnergyHandler()
-        );
-
         // =====================================================================
         // 2. Official Star-Topology SysCore Capabilities (POWER, DATA, FLUID)
         // =====================================================================
 
-        // POWER_NODE (400V / 3-Phase / 50Hz)
+        // POWER_NODE (230V / Single-Phase / 50Hz AC in Core)
         event.registerBlockEntity(
                 SysCoreCapabilities.POWER_NODE,
                 ModBlockEntities.CABLE_CONDUIT.get(),
@@ -77,8 +71,8 @@ public final class ModCapabilities {
         );
         event.registerBlockEntity(
                 SysCoreCapabilities.POWER_NODE,
-                ModBlockEntities.FE_CONVERTER.get(),
-                (be, side) -> be
+                ModBlockEntities.CABLE_TRAY.get(),
+                (be, side) -> be.getPowerNode(side)
         );
         event.registerBlockEntity(
                 SysCoreCapabilities.POWER_NODE,
@@ -106,10 +100,15 @@ public final class ModCapabilities {
                 (be, side) -> be
         );
 
-        // DATA_NODE (1 Gbps P2P Copper, 4 Gbps Switch, Machine Endpoints)
+        // DATA_NODE (1 Gbps P2P Copper, Cable Tray, 4 Gbps Switch, Machine Endpoints)
         event.registerBlockEntity(
                 SysCoreCapabilities.DATA_NODE,
                 ModBlockEntities.CABLE_CONDUIT.get(),
+                (be, side) -> be.getDataNode(side)
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.DATA_NODE,
+                ModBlockEntities.CABLE_TRAY.get(),
                 (be, side) -> be.getDataNode(side)
         );
         event.registerBlockEntity(
@@ -133,7 +132,7 @@ public final class ModCapabilities {
                 (be, side) -> be.getDataNode()
         );
 
-        // FLUID_NODE (Fluid & Gas Topology Graph)
+        // FLUID_NODE (Fluid & Gas Topology Graph — strictly separate from Cable Tray!)
         event.registerBlockEntity(
                 SysCoreCapabilities.FLUID_NODE,
                 ModBlockEntities.CABLE_CONDUIT.get(),

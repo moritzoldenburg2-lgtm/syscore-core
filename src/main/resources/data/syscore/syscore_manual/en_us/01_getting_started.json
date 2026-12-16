@@ -2,28 +2,52 @@
   "chapterId": "01_getting_started",
   "namespace": "syscore",
   "sortOrder": 1,
-  "title": "Getting Started with SysCore",
+  "title": "1. Survival Start",
   "category": "basics",
   "pages": [
     {
       "title": "Welcome to SysCore Core v1.0",
-      "body": "SysCore Core is the self-contained industrial foundation for 400V 3-phase grids, point-to-point data links, fluid/gas logistics, and all 51 technical elements. All networks run on a Zero-Tick topology engine exposed via official NeoForge Capabilities for upcoming SysCore Add-ons.",
-      "iconItemId": "syscore:syscore_manual"
+      "iconItemId": "syscore:syscore_manual",
+      "cards": [
+        { "item": "syscore:extended_workbench", "label": "Ext. Workbench", "sub": "Step 1: Craft" },
+        { "item": "syscore:wrench", "label": "Engineer Wrench", "sub": "Rotate & Disconnect" },
+        { "item": "syscore:solid_fuel_generator", "label": "230V Generator", "sub": "First Power" },
+        { "item": "syscore:power_cable_230v", "label": "230V Power Cable", "sub": "Connect Machines" }
+      ],
+      "body": "SysCore Core is your industrial foundation for 230V AC power, point-to-point data networks, fluid/gas logistics, and all 51 technical elements.\n\nTip: Click any illustrated item or machine card inside this manual to immediately open its crafting recipe and uses!"
     },
     {
-      "title": "Standalone 400V Start & Wrench",
-      "body": "Craft the 400V Solid Fuel Generator (or FE-to-400V Converter) and connect 3D 400V Universal Cables to your machines. Use the Industrial Engineer's Wrench to rotate machines, toggle individual 6-way cable/pipe arms, reset latched lockouts, or Sneak + Right-Click to dismantle blocks cleanly.",
-      "iconItemId": "syscore:solid_fuel_generator"
+      "title": "Step 1: First Ores & Tools",
+      "iconItemId": "syscore:silver_ore",
+      "cards": [
+        { "item": "syscore:graphite_ore", "label": "Graphite Ore", "sub": "Stone Pickaxe+" },
+        { "item": "syscore:sulfur_ore", "label": "Sulfur Ore", "sub": "Stone Pickaxe+" },
+        { "item": "syscore:cassiterite_ore", "label": "Cassiterite (Tin)", "sub": "Direct Furnace Smelt" },
+        { "item": "syscore:silver_ore", "label": "Silver Ore", "sub": "Iron Pickaxe+" }
+      ],
+      "body": "Mine Iron, Copper, Coal, and early SysCore deposits:\n• Graphite, Sulfur, Bauxite, Cassiterite (Tin), Fluorite, and Evaporite Salt can be mined with a Stone Pickaxe.\n• Cassiterite, Galena (Lead), and Sphalerite (Zinc) smelt directly into ingots in a normal furnace for smooth early bootstrap."
     },
     {
-      "title": "Extended Workbench & Recipe Browser",
-      "body": "The Extended Workbench keeps its 3x3 grid visibly resting on top, docks N/E/S/W chests on the left, and stores 8 Recipe Presets on the right. Click 'Recipes' in the Manual, any variant in the Periodic Table, or any machine progress arrow to open the In-Game Recipe Browser alongside JEI/EMI.",
-      "iconItemId": "syscore:extended_workbench"
+      "title": "Step 2: Your First 230V Workshop",
+      "iconItemId": "syscore:solid_fuel_generator",
+      "cards": [
+        { "item": "syscore:solid_fuel_generator", "label": "230V Generator", "sub": "Coal / Wood -> 230V" },
+        { "item": "syscore:crusher", "label": "Crusher", "sub": "Ore Doubling" },
+        { "item": "syscore:plate_bender", "label": "Plate Bender", "sub": "Plates & Rods" },
+        { "item": "syscore:wiremill", "label": "Wiremill", "sub": "1 Ingot -> 2 Wire" }
+      ],
+      "body": "1. Craft the Extended Workbench and Engineer's Wrench.\n2. Place the Solid Fuel Generator (230V AC / 50 Hz) and insert Coal.\n3. Connect 230V Power Cables to your Crusher, Plate Bender, and Wiremill — each machine charges a persistent internal capacitor buffer."
     },
     {
-      "title": "AR Goggles & Auto-Build",
-      "body": "Equip the AR Industrial Goggles in your helmet slot and look at a multiblock controller to inspect hologram overlays (Green = matched, Blue = missing, Red = wrong block). Hold right-click to auto-place missing blocks from bottom to top using your inventory.",
-      "iconItemId": "syscore:ar_goggles"
+      "title": "Engineer's Wrench & AR Goggles",
+      "iconItemId": "syscore:ar_goggles",
+      "cards": [
+        { "item": "syscore:wrench", "label": "Engineer Wrench", "sub": "Sneak+R-Click Pickup" },
+        { "item": "syscore:network_tester", "label": "Network Tester", "sub": "Live Multimeter" },
+        { "item": "syscore:ar_goggles", "label": "AR Goggles", "sub": "Head-Slot Visor" },
+        { "item": "syscore:cable_tray", "label": "Cable Tray", "sub": "Bundle Power + IT" }
+      ],
+      "body": "• Wrench: Right-click disconnects individual cable/pipe arms, rotates machines, or resets lockouts. Sneak + Right-click dismantles losslessly.\n• AR Industrial Goggles: Worn across the eyes in the head slot to project multiblock holograms and auto-place missing blocks while holding Right-Click."
     }
   ]
 }

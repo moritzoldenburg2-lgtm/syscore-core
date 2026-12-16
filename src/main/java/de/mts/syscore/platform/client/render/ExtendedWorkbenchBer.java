@@ -26,8 +26,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public class ExtendedWorkbenchBer extends AbstractSysCoreBer<ExtendedWorkbenchBlockEntity, ExtendedWorkbenchRenderState> {
 
-    private static final float CELL_SPACING = 0.21875f; // 3.5 / 16 — centers on pads at pixels 4.5, 8.0, 11.5
-    private static final float ITEM_SCALE = 0.21f;
+    private static final float CELL_SPACING = 5.0f / 16.0f; // 0.3125f — exact centers of 4x4px square pads at 3.0, 8.0, 13.0 px!
+    private static final float ITEM_SCALE = 0.22f;
     private static final float TOP_Y = 1.015625f;
 
     private final ItemModelResolver itemModelResolver;

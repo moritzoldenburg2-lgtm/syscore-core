@@ -71,15 +71,11 @@ import java.util.function.Supplier;
 public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         implements MenuProvider, PowerNode, SysCoreCapabilities.PowerNetworkListener {
 
-    public static final int SLOT_COUNT = 4; // 0-1 input, 2-3 output
+    public static final int SLOT_COUNT = 4; // 0 (or 0-1) input, 2-3 output
+    public static final int MAX_INTERNAL_BUFFER_FE = 16_000;
+    private static final int MAX_CHARGE_RATE_FE_PER_TICK = 320;
 
-    private static final PowerSpec TIER1_POWER_SPEC = new PowerSpec(
-            SysCoreConstants.NOMINAL_VOLTAGE_V,
-            SysCoreConstants.CORE_CABLE_MAX_AMPS,
-            PhaseConfig.THREE_PHASE_N,
-            SysCoreConstants.NOMINAL_FREQUENCY_HZ,
-            0.01
-    );
+    private static final PowerSpec TIER1_POWER_SPEC = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
 
     private final Tier1MachineType machineType;
     private final Tier1MachineLogic logic;
@@ -104,17 +100,19 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
 
         @Override
         public long getCapacityAsLong(int index, ItemResource resource) {
-            return inventory.getCapacityAsLong(index, resource);
+            return index < machineType.getInputSlotCount() || index >= 2
+                    ? inventory.getCapacityAsLong(index, resource)
+                    : 0L;
         }
 
         @Override
         public boolean isValid(int index, ItemResource resource) {
-            return index < 2 && inventory.isValid(index, resource);
+            return index < machineType.getInputSlotCount() && inventory.isValid(index, resource);
         }
 
         @Override
         public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            return index < 2 ? inventory.insert(index, resource, amount, transaction) : 0;
+            return index < machineType.getInputSlotCount() ? inventory.insert(index, resource, amount, transaction) : 0;
         }
 
         @Override
@@ -125,6 +123,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
 
     private double lastVoltageV = 0.0;
     private double lastCurrentA = 0.0;
+    private int storedEnergyFe = 0;
     private double datagenProgressTicks = 0.0;
     private int datagenTargetTicks = 0;
     private @Nullable String activeDatagenRecipeKey = null;
@@ -186,6 +185,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
                 case 5 -> (int) Math.round(lastCurrentA * 10.0);
                 case 6 -> (int) Math.round(logic.getLastFrequencyHz() * 10.0);
                 case 7 -> machineType.ordinal();
+                case 8 -> storedEnergyFe;
                 default -> 0;
             };
         }
@@ -255,6 +255,10 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         return lastCurrentA;
     }
 
+    public int getStoredEnergyFe() {
+        return storedEnergyFe;
+    }
+
     @Override
     public void setEnabled(boolean enabled) {
         this.logic.setEnabled(enabled);
@@ -293,21 +297,43 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
 
     /**
      * Advances active Tier-1 processing on the server across datagen {@link SysCoreMachineRecipe}s,
-     * Electric Furnace blasting/smelting recipes, and programmatic {@link BlueprintRecipe}s.
+     * Electric Furnace blasting/smelting recipes, and programmatic {@link BlueprintRecipe}s,
+     * backed by a persistent {@code 16,000 FE} internal 230V capacitor buffer.
      */
     public void serverTick() {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        if (lastVoltageV < 360.0 || lockoutReason != LockoutReason.NONE || !logic.isEnabled()) {
+        if (lockoutReason != LockoutReason.NONE || !logic.isEnabled()) {
             if (machineState == MachineState.RUNNING) {
                 machineState = MachineState.IDLE;
                 updateBlockStateFlags(false, lockoutReason != LockoutReason.NONE);
             }
             return;
         }
-        double cycleRate = Math.max(0.1, logic.getEffectiveCycleRate());
-        double efficiency = Math.max(0.1, logic.getLastEfficiencyFactor());
+
+        // Top up persistent internal capacitor when 230V AC bus is live
+        boolean lineHealthy = lastVoltageV >= SysCoreConstants.CORE_MIN_OPERATING_VOLTAGE_V;
+        if (lineHealthy && storedEnergyFe < MAX_INTERNAL_BUFFER_FE) {
+            int request = Math.min(MAX_INTERNAL_BUFFER_FE - storedEnergyFe, MAX_CHARGE_RATE_FE_PER_TICK);
+            int gained = WorldNetworkBridge.drainNetworkEnergyUpToFe(serverLevel, worldPosition, request);
+            if (gained > 0) {
+                storedEnergyFe += gained;
+                setChanged();
+            }
+        }
+
+        double cycleRate = lineHealthy
+                ? Math.max(0.1, logic.getEffectiveCycleRate())
+                : (storedEnergyFe > 0 ? 1.0 : 0.0);
+        if (cycleRate <= 0.0) {
+            if (machineState == MachineState.RUNNING) {
+                machineState = MachineState.IDLE;
+                updateBlockStateFlags(false, false);
+            }
+            return;
+        }
+        double efficiency = lineHealthy ? Math.max(0.1, logic.getLastEfficiencyFactor()) : 1.0;
         Map<String, Integer> inputs = collectInputCounts();
         if (inputs.isEmpty()) {
             resetIdleProgress();
@@ -323,8 +349,11 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
                 return;
             }
             int fePerTick = Math.max(1, (int) Math.round((work.energyFe() / (double) Math.max(1, work.ticks())) * cycleRate / efficiency));
-            if (!WorldNetworkBridge.consumeNetworkEnergyFe(serverLevel, worldPosition, fePerTick)) {
-                resetIdleProgress();
+            if (!consumeBufferedEnergyFe(serverLevel, lineHealthy, fePerTick)) {
+                if (machineState == MachineState.RUNNING) {
+                    machineState = MachineState.IDLE;
+                    updateBlockStateFlags(false, false);
+                }
                 return;
             }
             if (!work.key().equals(activeDatagenRecipeKey)) {
@@ -361,15 +390,32 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             return;
         }
         int fePerTick = Math.max(1, (int) Math.round((machineType.getBasePowerWatts() / 40.0) * cycleRate / efficiency));
-        if (!WorldNetworkBridge.consumeNetworkEnergyFe(serverLevel, worldPosition, fePerTick)) {
-            resetIdleProgress();
+        if (!consumeBufferedEnergyFe(serverLevel, lineHealthy, fePerTick)) {
+            if (machineState == MachineState.RUNNING) {
+                machineState = MachineState.IDLE;
+                updateBlockStateFlags(false, false);
+            }
             return;
         }
 
         Map<String, Integer> outputs = new LinkedHashMap<>();
         MachineState prev = this.machineState;
-        boolean completed = logic.advanceWork(1.0, new HashMap<>(inputs), outputs, RecipeRegistry.getInstance());
-        this.machineState = logic.getMachineState();
+        boolean completed;
+        if (lineHealthy) {
+            completed = logic.advanceWork(1.0, new HashMap<>(inputs), outputs, RecipeRegistry.getInstance());
+            this.machineState = logic.getMachineState();
+        } else {
+            // Running off internal capacitor while unplugged from 230V AC line
+            BlueprintRecipe bp = bpOpt.get();
+            this.machineState = MachineState.RUNNING;
+            datagenTargetTicks = Math.max(1, bp.baseDurationTicks());
+            datagenProgressTicks += 1.0;
+            completed = datagenProgressTicks >= datagenTargetTicks;
+            if (completed) {
+                datagenProgressTicks = 0.0;
+                outputs.putAll(bp.itemOutputs());
+            }
+        }
 
         if (completed && !outputs.isEmpty()) {
             consumeBlueprintInputs(bpOpt.get());
@@ -380,6 +426,22 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             updateBlockStateFlags(this.machineState == MachineState.RUNNING, this.lockoutReason != LockoutReason.NONE);
             setChanged();
         }
+    }
+
+    private boolean consumeBufferedEnergyFe(ServerLevel serverLevel, boolean lineHealthy, int feNeeded) {
+        if (storedEnergyFe < feNeeded && lineHealthy) {
+            int deficit = Math.min(MAX_INTERNAL_BUFFER_FE - storedEnergyFe, Math.max(feNeeded - storedEnergyFe, MAX_CHARGE_RATE_FE_PER_TICK));
+            int gained = WorldNetworkBridge.drainNetworkEnergyUpToFe(serverLevel, worldPosition, deficit);
+            if (gained > 0) {
+                storedEnergyFe += gained;
+            }
+        }
+        if (storedEnergyFe < feNeeded) {
+            return false;
+        }
+        storedEnergyFe -= feNeeded;
+        setChanged();
+        return true;
     }
 
     private void resetIdleProgress() {
@@ -448,7 +510,8 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             return datagen;
         }
         // Electric Furnace natively supports Blasting & Smelting recipes (covering both FURNACE and BLAST_ONLY tiers!)
-        for (int slot = 0; slot < 2; slot++) {
+        int inputLimit = machineType.getInputSlotCount();
+        for (int slot = 0; slot < inputLimit; slot++) {
             ItemResource res = inventory.getResource(slot);
             int amt = inventory.getAmountAsInt(slot);
             if (res.isEmpty() || amt <= 0) {
@@ -492,7 +555,8 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
 
     private Map<String, Integer> collectInputCounts() {
         Map<String, Integer> map = new HashMap<>();
-        for (int i = 0; i < 2; i++) {
+        int inputLimit = machineType.getInputSlotCount();
+        for (int i = 0; i < inputLimit; i++) {
             ItemResource res = inventory.getResource(i);
             int amt = (int) inventory.getAmountAsLong(i);
             if (!res.isEmpty() && amt > 0) {
@@ -538,9 +602,10 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
     }
 
     private void consumeCountedInputs(List<SysCoreMachineRecipe.CountedEntry> inputs) {
+        int inputLimit = machineType.getInputSlotCount();
         for (SysCoreMachineRecipe.CountedEntry entry : inputs) {
             int remaining = entry.amount();
-            for (int i = 0; i < 2 && remaining > 0; i++) {
+            for (int i = 0; i < inputLimit && remaining > 0; i++) {
                 ItemResource res = inventory.getResource(i);
                 int amt = inventory.getAmountAsInt(i);
                 if (!res.isEmpty() && amt > 0 && BuiltInRegistries.ITEM.getKey(res.getItem()).toString().equals(entry.id())) {
@@ -647,7 +712,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         if (menuTypeSupplier == null) {
             return null;
         }
-        return new Tier1MachineMenu(menuTypeSupplier.get(), containerId, playerInventory, inventory, containerData);
+        return new Tier1MachineMenu(menuTypeSupplier.get(), containerId, playerInventory, machineType, inventory, containerData);
     }
 
     @Override
@@ -656,6 +721,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         inventory.serialize(output.child("Inventory"));
         output.putDouble("LastVoltageV", lastVoltageV);
         output.putDouble("LastCurrentA", lastCurrentA);
+        output.putInt("StoredEnergyFe", storedEnergyFe);
         output.putDouble("DatagenProgress", datagenProgressTicks);
         output.putInt("DatagenTarget", datagenTargetTicks);
     }
@@ -666,6 +732,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         input.child("Inventory").ifPresent(inventory::deserialize);
         this.lastVoltageV = input.getDoubleOr("LastVoltageV", 0.0);
         this.lastCurrentA = input.getDoubleOr("LastCurrentA", 0.0);
+        this.storedEnergyFe = Math.clamp(input.getIntOr("StoredEnergyFe", 0), 0, MAX_INTERNAL_BUFFER_FE);
         this.datagenProgressTicks = input.getDoubleOr("DatagenProgress", 0.0);
         this.datagenTargetTicks = input.getIntOr("DatagenTarget", 0);
         this.logic.setEnabled(this.enabled);

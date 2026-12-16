@@ -13,19 +13,20 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * DeferredRegister for all 21 core BlockItems, utility tools (including {@code syscore:wrench}),
- * reusable Gas Canister & Empty Ampoule containers, and all data-driven items/buckets/block-items populated by {@link ElementRegistry}.
+ * DeferredRegister for all 21 core BlockItems (including {@code power_cable_230v} and {@code cable_tray}),
+ * utility tools (including {@code syscore:wrench}), reusable Gas Canister & Empty Ampoule containers,
+ * and all data-driven items/buckets/block-items populated by {@link ElementRegistry}.
  */
 public final class ModItems {
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SysCoreConstants.MOD_ID);
 
-    // BlockItems for Conduits & Power/Fluid Infrastructure
-    public static final DeferredItem<BlockItem> UNIVERSAL_CABLE_400V = ITEMS.registerSimpleBlockItem(ModBlocks.UNIVERSAL_CABLE_400V);
+    // BlockItems for Conduits, Cable Tray & Power/Fluid Infrastructure
+    public static final DeferredItem<BlockItem> POWER_CABLE_230V = ITEMS.registerSimpleBlockItem(ModBlocks.POWER_CABLE_230V);
     public static final DeferredItem<BlockItem> COPPER_DATA_CABLE = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_DATA_CABLE);
     public static final DeferredItem<BlockItem> BASIC_FLUID_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.BASIC_FLUID_PIPE);
+    public static final DeferredItem<BlockItem> CABLE_TRAY = ITEMS.registerSimpleBlockItem(ModBlocks.CABLE_TRAY);
     public static final DeferredItem<BlockItem> BASIC_NETWORK_SWITCH = ITEMS.registerSimpleBlockItem(ModBlocks.BASIC_NETWORK_SWITCH);
-    public static final DeferredItem<BlockItem> FE_CONVERTER = ITEMS.registerSimpleBlockItem(ModBlocks.FE_CONVERTER);
     public static final DeferredItem<BlockItem> SOLID_FUEL_GENERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.SOLID_FUEL_GENERATOR);
     public static final DeferredItem<BlockItem> CREATIVE_POWER_SOURCE = ITEMS.registerSimpleBlockItem(ModBlocks.CREATIVE_POWER_SOURCE);
     public static final DeferredItem<BlockItem> BASIC_FLUID_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.BASIC_FLUID_TANK);

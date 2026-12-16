@@ -21,9 +21,13 @@ public final class ModMenus {
             DeferredRegister.create(Registries.MENU, SysCoreConstants.MOD_ID);
 
     public static final DeferredHolder<MenuType<?>, MenuType<Tier1MachineMenu>> TIER1_MACHINE =
-            MENUS.register("tier1_machine", () -> new MenuType<>(
-                    (containerId, inv) -> new Tier1MachineMenu(ModMenus.TIER1_MACHINE.get(), containerId, inv),
-                    FeatureFlags.DEFAULT_FLAGS
+            MENUS.register("tier1_machine", () -> IMenuTypeExtension.create(
+                    (containerId, inv, extraData) -> Tier1MachineMenu.createClientMenu(
+                            ModMenus.TIER1_MACHINE.get(),
+                            containerId,
+                            inv,
+                            extraData
+                    )
             ));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ProcessMachineMenu>> PROCESS_MACHINE =

@@ -42,14 +42,15 @@ import java.util.concurrent.CompletableFuture;
 public final class SysCoreDataGenerators {
 
     private static final List<String> NEW_SURVIVAL_CORE_BLOCKS = List.of(
+            "power_cable_230v", "cable_tray",
             "solid_fuel_generator", "basic_fluid_tank",
             "arc_smelter", "fluid_caster", "electrolyzer",
             "chemical_reactor", "cryo_separator", "nuclear_cell"
     );
 
     private static final List<String> CORE_MACHINE_BLOCKS = List.of(
-            "universal_cable_400v", "copper_data_cable", "basic_fluid_pipe",
-            "basic_network_switch", "fe_converter", "solid_fuel_generator", "basic_fluid_tank",
+            "power_cable_230v", "copper_data_cable", "basic_fluid_pipe", "cable_tray",
+            "basic_network_switch", "solid_fuel_generator", "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
@@ -952,6 +953,12 @@ public final class SysCoreDataGenerators {
             List<CompletableFuture<?>> futures = new ArrayList<>();
 
             // Container & Wrench & New Tier-1 Machine crafting recipes (100% deadlock-free Survival bootstrap)
+            futures.add(saveShaped(cache, "power_cable_230v", List.of("III", "CCC", "III"),
+                    Map.of("I", "minecraft:iron_nugget", "C", "minecraft:copper_ingot"),
+                    "syscore:power_cable_230v", 6));
+            futures.add(saveShaped(cache, "cable_tray", List.of("N N", "III"),
+                    Map.of("N", "minecraft:iron_nugget", "I", "minecraft:iron_ingot"),
+                    "syscore:cable_tray", 6));
             futures.add(saveShaped(cache, "wrench", List.of("I I", " C ", " I "),
                     Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot"),
                     "syscore:wrench", 1));
@@ -962,7 +969,7 @@ public final class SysCoreDataGenerators {
                     Map.of("I", "minecraft:iron_ingot", "G", "minecraft:glass", "C", "minecraft:copper_ingot"),
                     "syscore:basic_fluid_tank", 1));
             futures.add(saveShaped(cache, "arc_smelter", List.of("EGE", "IBI", "ICI"),
-                    Map.of("E", "syscore:graphite", "G", "minecraft:copper_ingot", "I", "minecraft:iron_ingot", "B", "minecraft:blast_furnace", "C", "syscore:universal_cable_400v"),
+                    Map.of("E", "syscore:graphite", "G", "minecraft:copper_ingot", "I", "minecraft:iron_ingot", "B", "minecraft:blast_furnace", "C", "syscore:power_cable_230v"),
                     "syscore:arc_smelter", 1));
             futures.add(saveShaped(cache, "fluid_caster", List.of("ICI", "KUK", "IBI"),
                     Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "K", "minecraft:brick", "U", "minecraft:cauldron", "B", "syscore:basic_fluid_pipe"),
@@ -977,7 +984,7 @@ public final class SysCoreDataGenerators {
                     Map.of("S", "syscore:silver_ingot", "I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "P", "minecraft:piston", "B", "syscore:basic_fluid_tank"),
                     "syscore:cryo_separator", 1));
             futures.add(saveShaped(cache, "nuclear_cell", List.of("LSL", "ERE", "LBL"),
-                    Map.of("L", "syscore:lead_ingot", "S", "syscore:silver_ingot", "E", "syscore:graphite", "R", "minecraft:redstone_block", "B", "syscore:universal_cable_400v"),
+                    Map.of("L", "syscore:lead_ingot", "S", "syscore:silver_ingot", "E", "syscore:graphite", "R", "minecraft:redstone_block", "B", "syscore:power_cable_230v"),
                     "syscore:nuclear_cell", 1));
 
             futures.add(saveShaped(cache, "gas_canister", List.of(" C ", "IGI", "III"),
@@ -1701,27 +1708,27 @@ public final class SysCoreDataGenerators {
             put(de, en, "itemGroup.syscore.core", "SysCore Core & Elemente", "SysCore Core & Elements");
             put(de, en, "itemGroup.syscore.ores", "SysCore Erze & Mineralien", "SysCore Ores & Minerals");
 
-            put(de, en, "block.syscore.universal_cable_400v", "Universalkabel 400V (3-Phasen)", "Universal Cable 400V (3-Phase)");
-            put(de, en, "block.syscore.copper_data_cable", "Kupfer-Datenkabel (1 Gbit/s)", "Copper Data Cable (1 Gbps)");
-            put(de, en, "block.syscore.basic_fluid_pipe", "Basis-Fluidrohr", "Basic Fluid Pipe");
-            put(de, en, "block.syscore.basic_network_switch", "Basis-Netzwerkswitch (6-Port)", "Basic Network Switch (6-Port)");
-            put(de, en, "block.syscore.fe_converter", "FE-zu-400V-Umrichter", "FE-to-400V Converter");
-            putBlock(de, en, "solid_fuel_generator", "Festbrennstoff-Generator 400V (Tier 1)", "Solid Fuel Generator 400V (Tier 1)");
-            putBlock(de, en, "creative_power_source", "Kreativ-Stromquelle 400V (45–70 Hz)", "Creative Power Source 400V (45–70 Hz)");
+            putBlock(de, en, "power_cable_230v", "Stromkabel 230V AC (32A)", "230V AC Power Cable (32A)");
+            putBlock(de, en, "copper_data_cable", "Kupfer-Datenkabel (1 Gbit/s)", "Copper Data Cable (1 Gbps)");
+            putBlock(de, en, "basic_fluid_pipe", "Basis-Fluidrohr", "Basic Fluid Pipe");
+            putBlock(de, en, "cable_tray", "Elektro- & IT-Kabelkanal", "Electrical & IT Cable Tray");
+            putBlock(de, en, "basic_network_switch", "Basis-Netzwerkswitch (6-Port)", "Basic Network Switch (6-Port)");
+            putBlock(de, en, "solid_fuel_generator", "Festbrennstoff-Generator 230V (Tier 1)", "Solid Fuel Generator 230V (Tier 1)");
+            putBlock(de, en, "creative_power_source", "Kreativ-Stromquelle 230V (45–70 Hz)", "Creative Power Source 230V (45–70 Hz)");
             putBlock(de, en, "basic_fluid_tank", "Basis-Fluid- & Gastank (16.000 mB)", "Basic Fluid & Gas Tank (16,000 mB)");
-            put(de, en, "block.syscore.crusher", "Brecher (Tier 1)", "Crusher (Tier 1)");
-            put(de, en, "block.syscore.plate_bender", "Plattenbieger (Tier 1)", "Plate Bender (Tier 1)");
-            put(de, en, "block.syscore.wiremill", "Drahtzieherei (Tier 1)", "Wiremill (Tier 1)");
-            put(de, en, "block.syscore.electric_furnace", "Elektroofen (Tier 1)", "Electric Furnace (Tier 1)");
-            put(de, en, "block.syscore.assembler", "Montageautomat (Tier 1)", "Assembler (Tier 1)");
+            putBlock(de, en, "crusher", "Brecher (Tier 1)", "Crusher (Tier 1)");
+            putBlock(de, en, "plate_bender", "Plattenbieger (Tier 1)", "Plate Bender (Tier 1)");
+            putBlock(de, en, "wiremill", "Drahtzieherei (Tier 1)", "Wiremill (Tier 1)");
+            putBlock(de, en, "electric_furnace", "Elektroofen (Tier 1)", "Electric Furnace (Tier 1)");
+            putBlock(de, en, "assembler", "Montageautomat (Tier 1)", "Assembler (Tier 1)");
             putBlock(de, en, "arc_smelter", "Lichtbogen- & Induktionsschmelze (Tier 1)", "Arc & Induction Smelter (Tier 1)");
             putBlock(de, en, "fluid_caster", "Gieß- & Abfüllanlage (Tier 1)", "Fluid Caster & Bottler (Tier 1)");
             putBlock(de, en, "electrolyzer", "Elektrolyseur & Verdampfer (Tier 1)", "Electrolyzer & Evaporator (Tier 1)");
             putBlock(de, en, "chemical_reactor", "Chemiereaktor & Raffinerie (Tier 1)", "Chemical Reactor & Refiner (Tier 1)");
             putBlock(de, en, "cryo_separator", "Kryo-Luftzerleger (Tier 1)", "Cryogenic Air Separator (Tier 1)");
             putBlock(de, en, "nuclear_cell", "Kernbrut- & Aufbereitungszelle (Tier 1)", "Nuclear Breeder & Reprocessing Cell (Tier 1)");
-            put(de, en, "block.syscore.extended_workbench", "Erweiterte Werkbank", "Extended Workbench");
-            put(de, en, "block.syscore.autocrafter", "Autocrafter", "Autocrafter");
+            putBlock(de, en, "extended_workbench", "Erweiterte Werkbank", "Extended Workbench");
+            putBlock(de, en, "autocrafter", "Autocrafter", "Autocrafter");
 
             put(de, en, "item.syscore.wrench", "Industrie-Schraubenschlüssel", "Industrial Engineer's Wrench");
             put(de, en, "item.syscore.ar_goggles", "AR-Industriebrille", "AR Industrial Goggles");
@@ -1765,17 +1772,23 @@ public final class SysCoreDataGenerators {
             put(de, en, "ui.syscore.bandwidth", "Bandbreite", "Bandwidth");
             put(de, en, "ui.syscore.latency", "Latenz", "Latency");
             put(de, en, "ui.syscore.vlan", "VLAN", "VLAN");
+            put(de, en, "ui.syscore.energy_buffer", "Energiespeicher (230V AC)", "Energy Buffer (230V AC)");
             put(de, en, "ui.syscore.manual.prev", "Zurück", "Previous");
             put(de, en, "ui.syscore.manual.next", "Weiter", "Next");
+            put(de, en, "ui.syscore.manual.click_for_recipe", "Klicken für Rezept & Verwendung", "Click for recipe & uses");
 
             put(de, en, "diagnostic.syscore.power_ok", "Stromnetz OK: %s V | %s A | %s Hz", "Power OK: %s V | %s A | %s Hz");
             put(de, en, "diagnostic.syscore.data_ok", "Datennetz OK: %s / %s Mbit/s | Latenz %s ms | VLAN %s", "Data OK: %s / %s Mbps | Latency %s ms | VLAN %s");
             put(de, en, "diagnostic.syscore.fluid_pipe_ok", "Fluidrohr OK: %s / %s mB/t Durchfluss", "Fluid Pipe OK: %s / %s mB/t Flow");
             put(de, en, "diagnostic.syscore.bandwidth_overload", "BANDBREITEN-ÜBERLAST: %s / %s Mbit/s — Geräte ausgeblendet!", "BANDWIDTH OVERLOAD: %s / %s Mbps — Downstream devices dropped!");
             put(de, en, "diagnostic.syscore.cable_split", "KABEL-ABZWEIGFEHLER: Datenkabel sind Punkt-zu-Punkt. Nutze einen Switch!", "CABLE SPLIT ERROR: Data cables are point-to-point. Use a Switch!");
-            put(de, en, "diagnostic.syscore.generator_status", "Generator 400V: %s V | %s A | Puffer %s / %s FE | Brennstoff: %sx", "Generator 400V: %s V | %s A | Buffer %s / %s FE | Fuel: %sx");
+            put(de, en, "diagnostic.syscore.generator_status", "Generator 230V: %s V | %s A | Puffer %s / %s FE | Brennstoff: %sx", "Generator 230V: %s V | %s A | Buffer %s / %s FE | Fuel: %sx");
             put(de, en, "diagnostic.syscore.tank_empty", "Tank leer: 0 / %s mB", "Tank Empty: 0 / %s mB");
             put(de, en, "diagnostic.syscore.tank_status", "Tank [%s]: %s / %s mB", "Tank [%s]: %s / %s mB");
+            put(de, en, "diagnostic.syscore.cable_tray.empty", "Kabelkanal leer (Rechtsklick mit 230V- oder Datenkabel)", "Cable Tray empty (Right-click with 230V or Data Cable)");
+            put(de, en, "diagnostic.syscore.cable_tray.status", "Kabelkanal: %sx 230V Strom | %sx Daten (%s/%s Leitungen)", "Cable Tray: %sx 230V Power | %sx Data (%s/%s Strands)");
+            put(de, en, "diagnostic.syscore.cable_tray.full", "Kabelkanal voll (max. 8 Leitungen)", "Cable Tray full (max 8 strands)");
+            put(de, en, "diagnostic.syscore.cable_tray.no_fluids", "Kabelkanal ist nur für Strom- & Datenkabel (Fluidrohre separat verlegen)", "Cable Tray accepts only Power & Data cables (route Fluid Pipes separately)");
             put(de, en, "diagnostic.syscore.wrench_lockout_reset", "Lockout / Sicherung zurückgesetzt!", "Lockout / Breaker Reset!");
             put(de, en, "diagnostic.syscore.wrench_side_connected", "Leitungsanschluss %s verbunden", "Conduit Side %s Connected");
             put(de, en, "diagnostic.syscore.wrench_side_disconnected", "Leitungsanschluss %s getrennt", "Conduit Side %s Disconnected");
@@ -1808,8 +1821,21 @@ public final class SysCoreDataGenerators {
             put(de, en, "ui.syscore.workbench.no_recipe_output", "  (Kein gültiges Crafting-Ergebnis)", "  (No valid crafting output)");
             put(de, en, "ui.syscore.workbench.click_overwrite_hint", "Klicken zum Überschreiben mit aktuellem Rezept", "Click to overwrite with current recipe");
             put(de, en, "ui.syscore.workbench.click_load_hint", "Klicken zum Laden aus N/O/S/W-Truhen & Inventar", "Click to load from N/E/S/W chests & inventory");
+            put(de, en, "ui.syscore.workbench.load_hint", "Preset rechts anklicken zum Speichern", "Click preset on right to store current grid");
+            put(de, en, "ui.syscore.workbench.ready_hint", "3x3 bleibt erhalten | N/O/S/W-Truhen aktiv", "3x3 persisted | N/E/S/W chests linked");
             put(de, en, "ui.syscore.autocrafter.on", "AUTO", "AUTO");
             put(de, en, "ui.syscore.autocrafter.off", "AUS", "OFF");
+            put(de, en, "ui.syscore.autocrafter.zone_pattern", "1. Vorlage", "1. Pattern");
+            put(de, en, "ui.syscore.autocrafter.zone_input", "2. Lager", "2. Input");
+            put(de, en, "ui.syscore.autocrafter.zone_output", "3. Out", "3. Out");
+            put(de, en, "ui.syscore.autocrafter.preview_valid", "Ergebnis dieser Vorlage:", "Pattern Result:");
+            put(de, en, "ui.syscore.autocrafter.preview_invalid", "Ungültiges Crafting-Rezept", "Invalid Crafting Recipe");
+            put(de, en, "ui.syscore.autocrafter.preview_empty", "Vorlage links einlegen (1x1–3x3)", "Place recipe pattern on left (1x1–3x3)");
+            put(de, en, "ui.syscore.autocrafter.clear_pattern", "Vorlage leeren", "Clear recipe pattern");
+            put(de, en, "ui.syscore.autocrafter.help_title", "Autocrafter Kurzanleitung:", "Autocrafter Quick Guide:");
+            put(de, en, "ui.syscore.autocrafter.help_step1", "1. Vorlage: Rezeptmuster festlegen (wird nicht verbraucht)", "1. Pattern: Set recipe template (never consumed)");
+            put(de, en, "ui.syscore.autocrafter.help_step2", "2. Lager: Rohstoffe einfüllen (Shift-Klick / Trichter)", "2. Input: Insert raw materials (Shift-Click / Hopper)");
+            put(de, en, "ui.syscore.autocrafter.help_step3", "3. Out: Fertige Produkte entnehmen & AUTO schalten", "3. Out: Collect crafted items & toggle AUTO");
 
             put(de, en, "ui.syscore.periodic_table.title", "SysCore Periodensystem (118 Elemente)", "SysCore Periodic Table (118 Elements)");
             put(de, en, "ui.syscore.periodic_table.button", "Periodensystem", "Periodic Table");

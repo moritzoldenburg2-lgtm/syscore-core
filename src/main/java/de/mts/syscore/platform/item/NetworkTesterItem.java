@@ -8,8 +8,8 @@ import de.mts.syscore.platform.blockentity.AutocrafterBlockEntity;
 import de.mts.syscore.platform.blockentity.BasicFluidTankBlockEntity;
 import de.mts.syscore.platform.blockentity.BasicNetworkSwitchBlockEntity;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
+import de.mts.syscore.platform.blockentity.CableTrayBlockEntity;
 import de.mts.syscore.platform.blockentity.CreativePowerSourceBlockEntity;
-import de.mts.syscore.platform.blockentity.FeConverterBlockEntity;
 import de.mts.syscore.platform.blockentity.SolidFuelGeneratorBlockEntity;
 import de.mts.syscore.platform.blockentity.Tier1MachineBlockEntity;
 import de.mts.syscore.platform.capability.SysCoreCapabilities;
@@ -133,13 +133,11 @@ public class NetworkTesterItem extends Item {
         if (be instanceof BasicFluidTankBlockEntity tank) {
             return tank.buildStatusMessage();
         }
-        if (be instanceof FeConverterBlockEntity conv) {
-            return Component.translatable(
-                    "diagnostic.syscore.power_ok",
-                    conv.hasAvailableSourceEnergy() ? fmt(conv.getPowerSpec().nominalVoltageV()) : "0.0",
-                    fmt(conv.getLastBusAmps()),
-                    fmt(conv.getTargetFrequencyHz())
-            );
+        if (be instanceof CableTrayBlockEntity tray) {
+            if (tray.getLockoutReason() != LockoutReason.NONE) {
+                return Component.translatable("lockout.syscore." + tray.getLockoutReason().name().toLowerCase(Locale.ROOT));
+            }
+            return tray.buildStatusMessage();
         }
         if (be instanceof Tier1MachineBlockEntity machine) {
             LockoutReason reason = machine.getLogic().getLockoutReason();
@@ -175,10 +173,11 @@ public class NetworkTesterItem extends Item {
                     && sysBe.getLockoutReason() != LockoutReason.NONE) {
                 return Component.translatable("lockout.syscore." + sysBe.getLockoutReason().name().toLowerCase(Locale.ROOT));
             }
+            double nomV = Math.max(1.0, powerCap.getPowerSpec().nominalVoltageV());
             return Component.translatable(
                     "diagnostic.syscore.power_ok",
-                    fmt(powerCap.getPowerSpec().nominalVoltageV()),
-                    fmt(powerCap.getActivePowerWatts() / (Math.sqrt(3.0) * 400.0)),
+                    fmt(nomV),
+                    fmt(powerCap.getActivePowerWatts() / nomV),
                     fmt(powerCap.getActualFrequencyHz())
             );
         }

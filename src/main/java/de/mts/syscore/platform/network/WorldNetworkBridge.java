@@ -56,17 +56,11 @@ import java.util.Set;
 public final class WorldNetworkBridge {
 
     private static final int MAX_BFS_NODES = 256;
-    private static final String POWER_LAYER = "power_400v";
+    private static final String POWER_LAYER = "power_230v";
     private static final String DATA_LAYER = "data_1gbps";
     private static final String FLUID_LAYER = "fluid_pipe";
 
-    public static final PowerSpec CORE_CABLE_SPEC = new PowerSpec(
-            SysCoreConstants.NOMINAL_VOLTAGE_V,
-            SysCoreConstants.CORE_CABLE_MAX_AMPS,
-            PhaseConfig.THREE_PHASE_N,
-            SysCoreConstants.NOMINAL_FREQUENCY_HZ,
-            0.01
-    );
+    public static final PowerSpec CORE_CABLE_SPEC = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
 
     public static final DataLinkSpec CORE_DATA_SPEC = new DataLinkSpec(
             SysCoreConstants.CORE_DATA_BANDWIDTH_MBPS,
@@ -79,7 +73,7 @@ public final class WorldNetworkBridge {
     }
 
     /**
-     * Event-driven Zero-Tick topology re-solve for both 400V Power and 1 Gbps Data networks around {@code origin}.
+     * Event-driven Zero-Tick topology re-solve for both 230V Power and 1 Gbps Data networks around {@code origin}.
      */
     public static void recomputeAround(ServerLevel level, BlockPos origin) {
         if (level == null || origin == null) {
@@ -90,7 +84,7 @@ public final class WorldNetworkBridge {
     }
 
     // =========================================================================
-    // 1. 400V / 50Hz THREE-PHASE POWER NETWORK (Zero-Tick)
+    // 1. 230V / 50Hz AC POWER NETWORK (Zero-Tick)
     // =========================================================================
 
     public static void recomputePowerAround(ServerLevel level, BlockPos origin) {
@@ -150,7 +144,7 @@ public final class WorldNetworkBridge {
                     queue.add(next.immutable());
                 }
                 if (foundNodes.containsKey(next)) {
-                    graph.connect(key, toKey(next, POWER_LAYER), CORE_CABLE_SPEC);
+                    graph.connect(key, toKey(next, POWER_LAYER), resolvePowerEdgeSpec(rawNode, foundNodes.get(next)));
                 }
             }
         }
@@ -176,14 +170,14 @@ public final class WorldNetworkBridge {
     }
 
     /**
-     * Drains real FE-equivalent energy from active 400V {@code SOURCE} nodes connected to {@code consumerPos}.
-     * If a source depletes during this drain, automatically triggers a Zero-Tick re-solve.
+     * Drains up to {@code maxFeRequested} from active 230V {@code SOURCE} nodes connected to {@code consumerPos}
+     * (used to charge internal machine smoothing capacitors).
      *
-     * @return true if the full requested energy was supplied by connected 400V sources
+     * @return actual FE drained from connected grid sources (`0..maxFeRequested`)
      */
-    public static boolean consumeNetworkEnergyFe(ServerLevel level, BlockPos consumerPos, int feRequested) {
-        if (level == null || consumerPos == null || feRequested <= 0) {
-            return true;
+    public static int drainNetworkEnergyUpToFe(ServerLevel level, BlockPos consumerPos, int maxFeRequested) {
+        if (level == null || consumerPos == null || maxFeRequested <= 0) {
+            return 0;
         }
         Set<BlockPos> visited = new LinkedHashSet<>();
         Queue<BlockPos> queue = new ArrayDeque<>();
@@ -199,7 +193,7 @@ public final class WorldNetworkBridge {
                 continue;
             }
             BlockEntity be = level.getBlockEntity(pos);
-            if (node.getRole() == PowerNode.PowerRole.SOURCE && node.isEnabled()) {
+            if (!pos.equals(consumerPos) && node.getRole() == PowerNode.PowerRole.SOURCE && node.isEnabled()) {
                 PowerNetworkListener listener = resolvePowerListener(node, be);
                 if (listener == null || listener.hasAvailableSourceEnergy()) {
                     sources.add(new SourceHandle(pos, node, listener));
@@ -215,11 +209,10 @@ public final class WorldNetworkBridge {
         }
 
         if (sources.isEmpty()) {
-            recomputePowerAround(level, consumerPos);
-            return false;
+            return 0;
         }
 
-        int remaining = feRequested;
+        int remaining = maxFeRequested;
         List<BlockPos> depletedSources = new ArrayList<>();
         for (SourceHandle src : sources) {
             if (remaining <= 0) {
@@ -239,7 +232,23 @@ public final class WorldNetworkBridge {
         for (BlockPos depleted : depletedSources) {
             recomputePowerAround(level, depleted);
         }
-        return remaining <= 0;
+        return maxFeRequested - remaining;
+    }
+
+    /**
+     * Drains real FE-equivalent energy from active 230V {@code SOURCE} nodes connected to {@code consumerPos}.
+     *
+     * @return true if the full requested energy was supplied by connected 230V sources
+     */
+    public static boolean consumeNetworkEnergyFe(ServerLevel level, BlockPos consumerPos, int feRequested) {
+        if (feRequested <= 0) {
+            return true;
+        }
+        int drained = drainNetworkEnergyUpToFe(level, consumerPos, feRequested);
+        if (drained <= 0 && level != null && consumerPos != null) {
+            recomputePowerAround(level, consumerPos);
+        }
+        return drained >= feRequested;
     }
 
     private record SourceHandle(BlockPos pos, PowerNode node, @Nullable PowerNetworkListener listener) {
@@ -301,6 +310,26 @@ public final class WorldNetworkBridge {
         };
     }
 
+    private static PowerSpec resolvePowerEdgeSpec(PowerNode a, @Nullable PowerNode b) {
+        if (b == null) {
+            return CORE_CABLE_SPEC;
+        }
+        boolean aCond = a.getRole() == PowerNode.PowerRole.CONDUIT;
+        boolean bCond = b.getRole() == PowerNode.PowerRole.CONDUIT;
+        if (aCond && bCond) {
+            return a.getPowerSpec().maxCurrentA() <= b.getPowerSpec().maxCurrentA()
+                    ? a.getPowerSpec()
+                    : b.getPowerSpec();
+        }
+        if (aCond) {
+            return a.getPowerSpec();
+        }
+        if (bCond) {
+            return b.getPowerSpec();
+        }
+        return CORE_CABLE_SPEC;
+    }
+
     private static boolean canLinkPower(ServerLevel level, BlockPos a, BlockPos b, Direction dirFromAToB) {
         PowerNode sideA = queryPowerNode(level, a, dirFromAToB);
         PowerNode sideB = queryPowerNode(level, b, dirFromAToB.getOpposite());
@@ -311,11 +340,17 @@ public final class WorldNetworkBridge {
         if (!level.isLoaded(pos)) {
             return null;
         }
-        if (side != null && level.getBlockEntity(pos) instanceof CableConduitBlockEntity cb) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (side != null && be instanceof CableConduitBlockEntity cb) {
             return cb.getPowerNode(side);
         }
+        if (side != null && be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity tb) {
+            return tb.getPowerNode(side);
+        }
         PowerNode cap = level.getCapability(SysCoreCapabilities.POWER_NODE, pos, side);
-        if (cap == null && side != null && !(level.getBlockEntity(pos) instanceof CableConduitBlockEntity)) {
+        if (cap == null && side != null
+                && !(be instanceof CableConduitBlockEntity)
+                && !(be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity)) {
             cap = level.getCapability(SysCoreCapabilities.POWER_NODE, pos, null);
         }
         return cap;
@@ -490,11 +525,17 @@ public final class WorldNetworkBridge {
         if (!level.isLoaded(pos)) {
             return null;
         }
-        if (side != null && level.getBlockEntity(pos) instanceof CableConduitBlockEntity cb) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (side != null && be instanceof CableConduitBlockEntity cb) {
             return cb.getDataNode(side);
         }
+        if (side != null && be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity tb) {
+            return tb.getDataNode(side);
+        }
         DataDeviceNode cap = level.getCapability(SysCoreCapabilities.DATA_NODE, pos, side);
-        if (cap == null && side != null && !(level.getBlockEntity(pos) instanceof CableConduitBlockEntity)) {
+        if (cap == null && side != null
+                && !(be instanceof CableConduitBlockEntity)
+                && !(be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity)) {
             cap = level.getCapability(SysCoreCapabilities.DATA_NODE, pos, null);
         }
         return cap;

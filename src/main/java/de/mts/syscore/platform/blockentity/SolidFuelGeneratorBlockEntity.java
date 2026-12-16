@@ -36,13 +36,7 @@ public class SolidFuelGeneratorBlockEntity extends AbstractSysCoreBlockEntity
     public static final int MAX_BUFFER_FE = 60_000;
     public static final int FE_PER_BURN_TICK = 24;
 
-    private static final PowerSpec GENERATOR_SPEC = new PowerSpec(
-            SysCoreConstants.NOMINAL_VOLTAGE_V,
-            SysCoreConstants.CORE_CABLE_MAX_AMPS,
-            PhaseConfig.THREE_PHASE_N,
-            SysCoreConstants.NOMINAL_FREQUENCY_HZ,
-            0.008
-    );
+    private static final PowerSpec GENERATOR_SPEC = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
 
     private final ItemStacksResourceHandler fuelSlot = new ItemStacksResourceHandler(1);
     private int burnTimeRemaining = 0;
@@ -188,7 +182,7 @@ public class SolidFuelGeneratorBlockEntity extends AbstractSysCoreBlockEntity
         int fuelCount = fuelSlot.getResource(0).isEmpty() ? 0 : fuelSlot.getAmountAsInt(0);
         return Component.translatable(
                 "diagnostic.syscore.generator_status",
-                hasAvailableSourceEnergy() ? "400.0" : "0.0",
+                hasAvailableSourceEnergy() ? "230.0" : "0.0",
                 String.format(Locale.ROOT, "%.1f", lastBusAmps),
                 String.valueOf(storedFe),
                 String.valueOf(MAX_BUFFER_FE),

@@ -1,0 +1,31 @@
+{
+  "chapterId": "05_fluids_and_elements",
+  "namespace": "syscore",
+  "sortOrder": 5,
+  "title": "5. Fluids & Elements",
+  "category": "chemistry",
+  "pages": [
+    {
+      "title": "3D Fluid Pipes & Sight-Glass Tank",
+      "iconItemId": "syscore:basic_fluid_tank",
+      "cards": [
+        { "item": "syscore:basic_fluid_pipe", "label": "3D Fluid Pipe", "sub": "250 mB/t Liquid & Gas" },
+        { "item": "syscore:basic_fluid_tank", "label": "Sight-Glass Tank", "sub": "16,000 mB Live Fill" },
+        { "item": "syscore:gas_canister", "label": "Gas Canister", "sub": "1,000 mB Reusable" },
+        { "item": "syscore:empty_ampoule", "label": "Glass Ampoule", "sub": "250 mB Reactive Metals" }
+      ],
+      "body": "• Rounded 3D octagonal Fluid Pipes connect tanks and process machines with socket Muffen and smooth 90° elbows.\n• The transparent 16,000 mB Sight-Glass Tank renders rippling 3D liquid levels, glowing incandescent molten metals, and pressurized gas clouds.\n• Right-click with any Bucket, Gas Canister, or Ampoule to fill or drain immediately."
+    },
+    {
+      "title": "51 Elements & Interactive Periodic Table",
+      "iconItemId": "syscore:bismuth_ingot",
+      "cards": [
+        { "item": "syscore:bismuth_ingot", "label": "7 Native Ores", "sub": "Ag, Bi, Sb, Pt, Os, C, S" },
+        { "item": "syscore:raw_bauxite", "label": "14 Compound Ores", "sub": "Al, Sn, Pb, Zn, Ni, Ti, U..." },
+        { "item": "syscore:silicon_wafer", "label": "Semiconductors", "sub": "Quartz -> Boule -> Wafer" },
+        { "item": "syscore:uranium_pellet", "label": "Nuclear Fuels", "sub": "U, Th & Pu Breeding" }
+      ],
+      "body": "Open the 'Periodic Table' from the bottom-left sidebar:\n• Inspect all 118 elements, including 51 survival-playable elements across ingots, dusts, plates, wires, molten metals, cryogenic liquids, and gases.\n• Click any element tile and then click any of its item/fluid variants to trace its full refining chain!"
+    }
+  ]
+}

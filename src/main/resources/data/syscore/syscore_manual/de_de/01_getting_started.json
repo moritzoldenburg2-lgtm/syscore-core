@@ -2,28 +2,52 @@
   "chapterId": "01_getting_started",
   "namespace": "syscore",
   "sortOrder": 1,
-  "title": "Erste Schritte mit SysCore",
+  "title": "1. Survival-Start",
   "category": "basics",
   "pages": [
     {
       "title": "Willkommen bei SysCore Core v1.0",
-      "body": "SysCore Core bildet das selbsttragende Fundament für 400V-Drehstromnetze, Punkt-zu-Punkt-Datenleitungen, Fluid-/Gaslogistik und alle 51 technischen Elemente. Alle Netze arbeiten strikt nach dem Zero-Tick-Prinzip und sind über NeoForge Capabilities direkt offen für künftige SysCore-Add-ons.",
-      "iconItemId": "syscore:syscore_manual"
+      "iconItemId": "syscore:syscore_manual",
+      "cards": [
+        { "item": "syscore:extended_workbench", "label": "Erw. Werkbank", "sub": "Schritt 1: Bauen" },
+        { "item": "syscore:wrench", "label": "Schraubenschlüssel", "sub": "Drehen & Trennen" },
+        { "item": "syscore:solid_fuel_generator", "label": "230V Generator", "sub": "Erster Strom" },
+        { "item": "syscore:power_cable_230v", "label": "230V Stromkabel", "sub": "Maschinen verbinden" }
+      ],
+      "body": "SysCore Core ist dein industrielles Fundament für 230V-Wechselstrom, Datennetze, Fluid-/Gaslogistik und alle 51 technischen Elemente.\n\nTipp: Klicke auf jedes abgebildete Item- oder Maschinen-Kärtchen hier im Handbuch, um sofort das passende Rezept und alle Verwendungen zu öffnen!"
     },
     {
-      "title": "Autarker 400V-Start & Schraubenschlüssel",
-      "body": "Baue den Festbrennstoff-Generator 400V (oder den FE-zu-400V-Umrichter) und verbinde 3D-Universalkabel 400V mit deinen Maschinen. Mit dem Industrie-Schraubenschlüssel drehst du Maschinen, trennst einzelne 6-Wege-Kabel-/Rohrarme, setzt Lockouts zurück oder baust Blöcke per Sneak + Rechtsklick ab.",
-      "iconItemId": "syscore:solid_fuel_generator"
+      "title": "Schritt 1: Erste Erze & Werkzeuge",
+      "iconItemId": "syscore:silver_ore",
+      "cards": [
+        { "item": "syscore:graphite_ore", "label": "Graphit-Erz", "sub": "Ab Steinspitzhacke" },
+        { "item": "syscore:sulfur_ore", "label": "Schwefel-Erz", "sub": "Ab Steinspitzhacke" },
+        { "item": "syscore:cassiterite_ore", "label": "Kassiterit (Zinn)", "sub": "Direkt schmelzbar" },
+        { "item": "syscore:silver_ore", "label": "Silber-Erz", "sub": "Ab Eisenspitzhacke" }
+      ],
+      "body": "Sammle zu Beginn Eisen, Kupfer, Kohle sowie die frühen SysCore-Erze:\n• Graphit, Schwefel, Bauxit, Kassiterit (Zinn), Fluorit und Evaporit-Salz kannst du bereits mit einer Steinspitzhacke abbauen.\n• Kassiterit, Galenit (Blei) und Sphalerit (Zink) lassen sich für den Frühstart direkt im normalen Ofen zu Barren schmelzen."
     },
     {
-      "title": "Erweiterte Werkbank & Rezeptbrowser",
-      "body": "Die Erweiterte Werkbank speichert ihr 3x3-Gitter dauerhaft sichtbar auf dem Block, bindet N/O/S/W-Truhen links ein und zeigt rechts 8 Rezept-Presets. Über den Button 'Rezepte' im Handbuch, im Periodensystem oder per Klick auf jeden Prozesspfeil öffnest du den Ingame-Rezeptbrowser (parallel zu JEI/EMI).",
-      "iconItemId": "syscore:extended_workbench"
+      "title": "Schritt 2: Erste 230V-Werkstatt aufbauen",
+      "iconItemId": "syscore:solid_fuel_generator",
+      "cards": [
+        { "item": "syscore:solid_fuel_generator", "label": "Generator 230V", "sub": "Kohle / Holz -> 230V" },
+        { "item": "syscore:crusher", "label": "Brecher", "sub": "Erzverdopplung" },
+        { "item": "syscore:plate_bender", "label": "Plattenbieger", "sub": "Platten & Stäbe" },
+        { "item": "syscore:wiremill", "label": "Drahtzieherei", "sub": "1 Barren -> 2 Draht" }
+      ],
+      "body": "1. Fertige die Erweiterte Werkbank und den Schraubenschlüssel.\n2. Baue den Festbrennstoff-Generator (230V AC / 50 Hz) und lege Kohle ein.\n3. Verbinde ihn per 230V-Stromkabel mit Brecher, Plattenbieger und Drahtzieherei — jede Maschine lädt ihren internen Kondensator-Puffer dauerhaft auf."
     },
     {
-      "title": "AR-Industriebrille & Auto-Build",
-      "body": "Trage die AR-Industriebrille im Kopfslot und blicke auf einen Multiblock-Controller, um Hologramme (Grün = korrekt, Blau = fehlt, Rot = falscher Block) zu sehen. Halte Rechtsklick gedrückt, um fehlende Blöcke von unten nach oben automatisch aus deinem Inventar zu setzen.",
-      "iconItemId": "syscore:ar_goggles"
+      "title": "Schraubenschlüssel & AR-Industriebrille",
+      "iconItemId": "syscore:ar_goggles",
+      "cards": [
+        { "item": "syscore:wrench", "label": "Schraubenschlüssel", "sub": "Sneak+R-Klick = Abbau" },
+        { "item": "syscore:network_tester", "label": "Netz- & Kabeltester", "sub": "Live-Messgerät" },
+        { "item": "syscore:ar_goggles", "label": "AR-Industriebrille", "sub": "Kopfslot-Visier" },
+        { "item": "syscore:cable_tray", "label": "Kabelkanal", "sub": "Strom + IT bündeln" }
+      ],
+      "body": "• Schraubenschlüssel: Rechtsklick trennt einzelne Kabel-/Rohrarme, dreht Maschinen oder quittiert Lockouts. Sneak + Rechtsklick baut verlustfrei ab.\n• AR-Industriebrille: Sitzt direkt auf Augenhöhe im Kopfslot, zeigt Multiblock-Hologramme und setzt fehlende Blöcke bei gehaltenem Rechtsklick automatisch."
     }
   ]
 }

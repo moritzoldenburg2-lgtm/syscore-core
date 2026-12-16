@@ -9,19 +9,21 @@ import java.util.Set;
  * {@code SysCoreMachineRecipe} categories. Pure Java — zero Minecraft or NeoForge imports.
  */
 public enum Tier1MachineType {
-    CRUSHER("crusher", 1200.0, Set.of("crusher", "pulverizer", "centrifuge", "precision_saw")),
-    PLATE_BENDER("plate_bender", 1600.0, Set.of("plate_bender", "rolling_mill", "metal_former", "compactor", "extruder", "weaving_press")),
-    WIREMILL("wiremill", 1400.0, Set.of("wiremill", "coiler")),
-    ELECTRIC_FURNACE("electric_furnace", 2400.0, Set.of("electric_furnace")),
-    ASSEMBLER("assembler", 2000.0, Set.of("assembler"));
+    CRUSHER("crusher", 1200.0, 1, Set.of("crusher", "pulverizer", "centrifuge", "precision_saw")),
+    PLATE_BENDER("plate_bender", 1600.0, 1, Set.of("plate_bender", "rolling_mill", "metal_former", "compactor", "extruder", "weaving_press")),
+    WIREMILL("wiremill", 1400.0, 1, Set.of("wiremill")),
+    ELECTRIC_FURNACE("electric_furnace", 2400.0, 1, Set.of("electric_furnace")),
+    ASSEMBLER("assembler", 2000.0, 2, Set.of("assembler", "coiler"));
 
     private final String id;
     private final double basePowerWatts;
+    private final int inputSlotCount;
     private final Set<String> acceptedRecipeMachines;
 
-    Tier1MachineType(String id, double basePowerWatts, Set<String> acceptedRecipeMachines) {
+    Tier1MachineType(String id, double basePowerWatts, int inputSlotCount, Set<String> acceptedRecipeMachines) {
         this.id = id;
         this.basePowerWatts = basePowerWatts;
+        this.inputSlotCount = inputSlotCount;
         this.acceptedRecipeMachines = Set.copyOf(acceptedRecipeMachines);
     }
 
@@ -31,6 +33,10 @@ public enum Tier1MachineType {
 
     public double getBasePowerWatts() {
         return basePowerWatts;
+    }
+
+    public int getInputSlotCount() {
+        return inputSlotCount;
     }
 
     public Set<String> getAcceptedRecipeMachines() {

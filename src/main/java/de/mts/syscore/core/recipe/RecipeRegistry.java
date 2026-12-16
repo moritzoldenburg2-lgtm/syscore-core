@@ -96,14 +96,9 @@ public class RecipeRegistry {
                 Map.of("minecraft:coal", 1), Map.of("syscore:graphite_dust", 1), 80, 1000.0
         ));
         register(new BlueprintRecipe(
-                "syscore:electric_furnace/quartz_carbothermic_silicon", "electric_furnace", SysCoreConstants.MOD_ID, 2,
-                Map.of("minecraft:quartz", 2, "syscore:graphite_dust", 1),
-                Map.of("syscore:silicon_dust", 2), 120, 2400.0
-        ));
-        register(new BlueprintRecipe(
-                "syscore:assembler/universal_cable_400v", "assembler", SysCoreConstants.MOD_ID, 0,
+                "syscore:assembler/power_cable_230v", "assembler", SysCoreConstants.MOD_ID, 0,
                 Map.of("syscore:copper_wire", 3, "syscore:iron_plate", 1),
-                Map.of("syscore:universal_cable_400v", 4), 100, 2000.0
+                Map.of("syscore:power_cable_230v", 4), 100, 2000.0
         ));
         register(new BlueprintRecipe(
                 "syscore:assembler/copper_data_cable", "assembler", SysCoreConstants.MOD_ID, 0,
@@ -212,22 +207,6 @@ public class RecipeRegistry {
                             Map.of(el.resolveItemId(ElementForm.INGOT), 1), 100, 2400.0
                     ));
                 }
-            }
-
-            if (el.smeltingTier() == SmeltingTier.ARC_FURNACE && el.has(ElementForm.PELLET) && el.has(ElementForm.INGOT)) {
-                register(new BlueprintRecipe(
-                        "syscore:electric_furnace/sinter_" + eid + "_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 2,
-                        Map.of(el.resolveItemId(ElementForm.PELLET), 2, "syscore:carbon_electrode", 1),
-                        Map.of(el.resolveItemId(ElementForm.INGOT), 1), 160, 2400.0
-                ));
-            }
-
-            if (el.has(ElementForm.INGOT) && el.has(ElementForm.MOLTEN)) {
-                register(new BlueprintRecipe(
-                        "syscore:electric_furnace/melt_" + eid + "_bucket", "electric_furnace", SysCoreConstants.MOD_ID, 1,
-                        Map.of(el.resolveItemId(ElementForm.INGOT), 1, "minecraft:bucket", 1),
-                        Map.of(el.resolveItemId(ElementForm.MOLTEN), 1), 120, 2400.0
-                ));
             }
 
             if (el.has(ElementForm.INGOT) && el.has(ElementForm.PLATE)) {

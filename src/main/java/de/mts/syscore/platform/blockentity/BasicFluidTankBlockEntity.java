@@ -53,6 +53,7 @@ public class BasicFluidTankBlockEntity extends AbstractSysCoreBlockEntity {
             super.onContentsChanged(index, previousContents);
             setChanged();
             updateBlockStateFlags(getAmountAsInt(0) > 0, false);
+            syncToClients();
         }
     };
 

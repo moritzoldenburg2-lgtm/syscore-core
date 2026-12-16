@@ -28,11 +28,13 @@ public final class BaseTextureGenerator {
 
     public static final List<String> GENERATED_FILES = List.of(
             "chassis_tier1.png",
+            "voxel_surface.png",
             "led_ok.png",
             "led_lockout.png",
-            "cable_400v.png",
+            "cable_230v.png",
             "data_cable.png",
             "fluid_pipe.png",
+            "cable_tray.png",
             "material_ore.png",
             "material_dust.png",
             "material_ingot.png",
@@ -83,7 +85,7 @@ public final class BaseTextureGenerator {
             Map.entry('n', 0xFF7D583A), // Wood 3 - Base oak/walnut plank
             Map.entry('o', 0xFFA1754F), // Wood 4 - Lit hardwood plank
             Map.entry('v', 0xFFC4976C), // Wood 5 - Top-left grain highlight
-            // 5-Step JAPPA Copper Ramp (400V Busbars, Coils, Wiremill Spool)
+            // 5-Step JAPPA Copper Ramp (230V Conductors, Coils, Wiremill Spool)
             Map.entry('c', 0xFF4A261B), // Copper 1 - Outline
             Map.entry('j', 0xFF753D29), // Copper 2 - Shadow
             Map.entry('C', 0xFFA85C3E), // Copper 3 - Base copper
@@ -145,8 +147,12 @@ public final class BaseTextureGenerator {
         Objects.requireNonNull(texturesRoot, "texturesRoot");
         Path blockDir = texturesRoot.resolve("block");
         Path itemDir = texturesRoot.resolve("item");
+        Path humanoidDir = texturesRoot.resolve("entity/equipment/humanoid");
+        Path humanoidBabyDir = texturesRoot.resolve("entity/equipment/humanoid_baby");
         Files.createDirectories(blockDir);
         Files.createDirectories(itemDir);
+        Files.createDirectories(humanoidDir);
+        Files.createDirectories(humanoidBabyDir);
 
         for (Map.Entry<String, BufferedImage> entry : buildAllBlockTextures().entrySet()) {
             writePng(blockDir.resolve(entry.getKey()), entry.getValue());
@@ -154,6 +160,9 @@ public final class BaseTextureGenerator {
         for (Map.Entry<String, BufferedImage> entry : buildAllItemTextures().entrySet()) {
             writePng(itemDir.resolve(entry.getKey()), entry.getValue());
         }
+        BufferedImage arGogglesHumanoid = buildHumanoidArGogglesTexture();
+        writePng(humanoidDir.resolve("ar_goggles.png"), arGogglesHumanoid);
+        writePng(humanoidBabyDir.resolve("ar_goggles.png"), arGogglesHumanoid);
     }
 
     public static Map<String, BufferedImage> buildAllBlockTextures() {
@@ -217,17 +226,35 @@ public final class BaseTextureGenerator {
                 "1111111111111111"
         }, INDUSTRIAL_PALETTE));
 
+        // Pure neutral matte micro-grain surface for 3D vertex-colored BER voxel geometry (pipes, NYY-J cables, trays, fluid surfaces)
+        out.put("voxel_surface.png", buildVoxelSurfaceTexture());
+
         // Status LED blocks
         out.put("led_ok.png", renderLedBlock('g', 'G'));
         out.put("led_lockout.png", renderLedBlock('r', 'R'));
 
-        // Conduits with authentic material conductors & insulators:
-        // 1) 400V 3-phase power cable: Copper busbars ('j','C','K','P') + white ceramic insulator collars ('4','w')
+        // Calm Syscore-unfinished- aligned conduit & cable tray textures (used for item models & block particles):
         addPowerCableSet(out);
-        // 2) Copper Data Cable: Brass RJ45 collars ('u','Y','L') + Signal-Blau shielded data core ('b','B','q')
         addDataCableSet(out);
-        // 3) Basic Fluid Pipe: Flanged Steel pipe + brass seal ring ('Y','L') + tinted fluid sight-glass ('b','B','q')
         addFluidPipeSet(out);
+        out.put("cable_tray.png", renderGrid(new String[]{
+                "1454444444444541",
+                "2432222222222341",
+                "2423333333333241",
+                "2423113333113241",
+                "2423333333333241",
+                "2422222222222241",
+                "2423333333333241",
+                "2423113333113241",
+                "2423113333113241",
+                "2423333333333241",
+                "2422222222222241",
+                "2423333333333241",
+                "2423113333113241",
+                "2423333333333241",
+                "2321111111111231",
+                "1211111111111121"
+        }, INDUSTRIAL_PALETTE));
 
         // 5 Tier-1 Machine fronts with realistic mechanical/electrical details & copper/brass contacts
         // Crusher: interlocking hardened steel crushing jaws + brass hopper guides
@@ -320,28 +347,9 @@ public final class BaseTextureGenerator {
                 "dsb54bsd",
                 "dsBqqBsd",
                 "dsZqqZsd",
-                "dsLBBlsd".replace('l', 'L'),
+                "dsLBBLsd",
                 "dsbLLbsd",
                 "dddddddd"
-        });
-
-        // FE Converter: 3-phase Copper busbar lugs + ceramic standoffs + Signal-Blau 400V inverter meter
-        addMachineFrontSet(out, "fe_converter_front", new String[]{
-                "ddwddwdd",
-                "dKCssCKd",
-                "djcssjcd",
-                "dsbBBbsd",
-                "dKCssCKd",
-                "djcssjcd",
-                "ddYddYdd"
-        }, new String[]{
-                "ddwddwdd",
-                "dPKssKPd",
-                "dCKssKCd",
-                "dsqBBqsd",
-                "dPKssKPd",
-                "dCKssKCd",
-                "ddZddZdd"
         });
 
         // Basic Network Switch: 6-port RJ45 patch bay with gold/brass contact pins & Signal-Blau link LEDs
@@ -403,26 +411,27 @@ public final class BaseTextureGenerator {
 
         // =========================================================================
         // HYBRID BLOCK: Extended Workbench (DESIGN_RULES.md Section 2.C & 5.2)
-        // Warm 5-step Oak/Walnut Hardwood 3x3 Crafting Tabletop + Tool Cabinet,
-        // framed by Industrial Slate Steel corner brackets, brass handles, N/E/S/W chest couplings & 2x2 Status-LED.
+        // Exact symmetric 3x3 grid of nine identical 4x4px square Oak/Walnut pads ([1..4], [6..9], [11..14]),
+        // separated by 1px umber grooves (x/y = 5, 10) inside a 1px Industrial Slate steel rim (x/y = 0, 15).
+        // Matches ExtendedWorkbenchBer.CELL_SPACING = 5.0f / 16.0f (pad centers 3.0, 8.0, 13.0 px).
         // =========================================================================
         out.put("extended_workbench_top.png", renderGrid(new String[]{
-                "1244444BB4444321",
-                "254ovvooooon4321",
-                "44voooonnnnnnm21",
-                "4okkkkkkkkkkkkm1",
-                "4okvookoookonkm1",
-                "4okoookonoknnkm1",
-                "BokkkkkkkkkkkkmB",
-                "BokoookonoknnkmB",
-                "4okonoknnoknmkm1",
-                "4okkkkkkkkkkkkm1",
-                "4okonnknnoknmkm1",
-                "4oknnnknmmkmmkm1",
-                "4okkkkkkkkkkkkm1",
-                "43nmmmmmmmmmm321",
-                "232nmmmmmmmm2311",
-                "1122222BB2222211"
+                "124444YBBY444321",
+                "2voookvoookvoon1",
+                "4oonnkoonnkoonm1",
+                "4onnmkonnmkonmm1",
+                "4nmmmknmmmknmmm1",
+                "4kkkkkkkkkkkkkk2",
+                "YvoookvoookvoonY",
+                "BoonnkoonnkoonmB",
+                "BonnmkonnmkonmmB",
+                "YnmmmknmmmknmmmY",
+                "3kkkkkkkkkkkkkk2",
+                "3voookvoookvoon2",
+                "3oonnkoonnkoonm2",
+                "2onnmkonnmkonmm2",
+                "2nmmmknmmmknmmm1",
+                "112222YBBY222211"
         }, INDUSTRIAL_PALETTE));
 
         out.put("extended_workbench_front.png", renderHybridWorkbenchFront(FrontState.IDLE));
@@ -450,7 +459,7 @@ public final class BaseTextureGenerator {
         }, INDUSTRIAL_PALETTE));
 
         // =========================================================================
-        // STANDALONE POWER & FLUID INFRASTRUCTURE (Tier 1 — 400V / 16,000 mB)
+        // STANDALONE POWER & FLUID INFRASTRUCTURE (Tier 1 — 230V AC / 16,000 mB)
         // =========================================================================
 
         // Solid Fuel Generator: Copper alternator stator coils + cast-iron firebox grate glowing amber when burning
@@ -472,7 +481,7 @@ public final class BaseTextureGenerator {
                 "dddddddd"
         });
 
-        // Creative Power Source: Porcelain HV bushings + brass busbars + 400V/50Hz reference calibration matrix
+        // Creative Power Source: Porcelain bushings + brass busbars + 230V/50Hz reference calibration matrix
         addMachineFrontSet(out, "creative_power_source_front", new String[]{
                 "dwLddLwd",
                 "dsbBBbsd",
@@ -491,59 +500,45 @@ public final class BaseTextureGenerator {
                 "dwLddLwd"
         });
 
-        // Basic Fluid Tank (16,000 mB): Graduated tinted sight-glass window + brass drain/fill manifolds
-        addMachineFrontSet(out, "basic_fluid_tank_front", new String[]{
-                "ddZLLZdd",
-                "dsb43bsd",
-                "dsppppsd",
-                "dsb32bsd",
-                "dsppppsd",
-                "dsb32bsd",
-                "ddYuuYdd"
-        }, new String[]{
-                "ddZLLZdd",
-                "dsqwwqsd",
-                "dsqBBqsd",
-                "dsppppsd",
-                "dsBBBBsd",
-                "dsbBBbsd",
-                "ddLYYLdd"
-        });
+        // Basic Fluid Tank (16,000 mB): Panoramic 10x10 cutout transparent sight-glass window ('.') + brass manifolds
+        out.put("basic_fluid_tank_front.png", renderFluidTankFront(FrontState.IDLE));
+        out.put("basic_fluid_tank_front_active.png", renderFluidTankFront(FrontState.ACTIVE));
+        out.put("basic_fluid_tank_front_locked.png", renderFluidTankFront(FrontState.LOCKED));
 
         out.put("basic_fluid_tank_side.png", renderGrid(new String[]{
                 "1244444444444321",
                 "254333YLLY333321",
-                "44332dddddd23321",
-                "43332dsb4bsd2321",
-                "43332dspppsd2321",
-                "43332dsBqqsd2321",
-                "43222dspppsd2221",
-                "43111dsBBBsd1121",
-                "43332dspppsd2321",
-                "43332dsbBBsd2321",
-                "43332dspppsd2321",
-                "43332dsb3bsd2321",
-                "43332dddddd23321",
-                "332333YuuY333221",
-                "2322222222222211",
+                "43dddddddddddd21",
+                "43dww........d21",
+                "43dw.........d21",
+                "43d.........4d21",
+                "43d..........d21",
+                "43d.........4d21",
+                "43d..........d21",
+                "43d.........4d21",
+                "43d..........d21",
+                "43d..........d21",
+                "43d........5wd21",
+                "33dddddddddddd21",
+                "232333YuuY333211",
                 "1111111111111111"
         }, INDUSTRIAL_PALETTE));
 
         out.put("basic_fluid_tank_top.png", renderGrid(new String[]{
                 "1244444444444321",
-                "2544333333333321",
-                "4433222222223321",
-                "43223ddYYYYdd221",
-                "4323dZLLLLLYud21",
-                "432dZLddddddYud1",
-                "432dZdsbBBbsdYd1",
-                "432dZdsBBBBsdYd1",
-                "432dZdsBBBBsdYd1",
-                "432dZdsbbbbddYd1",
-                "432dLYddddddud21",
-                "4323duYYYYuuud21",
-                "43222ddduuudd221",
-                "3323332222223221",
+                "2543333333333321",
+                "44322dddddd22321",
+                "432dZLLLLLLYud21",
+                "432dLddddddYud21",
+                "43ddLdw....Ydd21",
+                "43ddLd.....Ydd21",
+                "43ddLd.....Ydd21",
+                "43ddLd.....Ydd21",
+                "43ddLd.....Ydd21",
+                "43ddLd....5Ydd21",
+                "432dLddddddYud21",
+                "432duYYYYYYuud21",
+                "33222dddddd22321",
                 "2322222222222211",
                 "1111111111111111"
         }, INDUSTRIAL_PALETTE));
@@ -1063,46 +1058,141 @@ public final class BaseTextureGenerator {
         return renderGrid(rows, INDUSTRIAL_PALETTE);
     }
 
+    private static BufferedImage renderFluidTankFront(FrontState state) {
+        String ledTop = switch (state) {
+            case IDLE -> "i3";
+            case ACTIVE -> "Gg";
+            case LOCKED -> "Rr";
+        };
+        String ledBot = switch (state) {
+            case IDLE -> "32";
+            case ACTIVE -> "gg";
+            case LOCKED -> "rr";
+        };
+        return renderGrid(new String[]{
+                "124444YLLY444321",
+                "254333ZLLZ33d" + ledTop + "1",
+                "43ddddddddddd" + ledBot + "1",
+                "43dww........d21",
+                "43dw.........d21",
+                "43d5........4d21",
+                "43d..........d21",
+                "43d.........4d21",
+                "43d..........d21",
+                "43d.........4d21",
+                "43d..........d21",
+                "43d.........5d21",
+                "43d........5wd21",
+                "33dddddddddddd21",
+                "232333YuuY333211",
+                "111111uYYu111111"
+        }, INDUSTRIAL_PALETTE);
+    }
+
+    private static BufferedImage buildVoxelSurfaceTexture() {
+        BufferedImage img = new BufferedImage(TEXTURE_SIZE, TEXTURE_SIZE, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < TEXTURE_SIZE; y++) {
+            for (int x = 0; x < TEXTURE_SIZE; x++) {
+                // Ultra-calm 2% matte micro-grain around neutral white so vertex-colored 3D BER geometry stays crisp & clean
+                int v = ((x * 3 + y * 5) & 3) == 0 ? 0xFFF4F7FB : 0xFFFBFCFF;
+                img.setRGB(x, y, v);
+            }
+        }
+        return img;
+    }
+
+    /**
+     * Generates the 64x32 3D humanoid equipment texture for {@code assets/syscore/equipment/ar_goggles.json}.
+     * Sits directly over the player's eyes (rows y=10..13 on front face x=8..15) with open forehead/hair,
+     * open central nose-bridge arch (x=11..12, y=12..13), Signal-Blau HUD visors, side temple arms, and rear head strap.
+     */
+    public static BufferedImage buildHumanoidArGogglesTexture() {
+        BufferedImage img = new BufferedImage(64, 32, BufferedImage.TYPE_INT_ARGB);
+        // Right temple & strap (x=0..7, y=10..12; x=7 borders front face x=8)
+        String[] rightSide = {
+                ".....144", // y=10: side AR temple hinge
+                "1222235G", // y=11: elastic slate strap + titanium temple + green link LED
+                "d1111231"  // y=12: lower strap + temple shadow
+        };
+        // Front face over eyes (x=8..15, y=10..13)
+        String[] frontFace = {
+                "25444432", // y=10: sleek 1px titanium brow bar
+                "3qB32qB2", // y=11: Signal-Blau upper lenses (x=9..10, 13..14) + titanium nose bridge (x=11..12)
+                "2Bb..Bb1", // y=12: Signal-Blau lower lenses + OPEN nose arch (x=11..12 transparent)
+                ".12..21."  // y=13: lower rim under lenses, open nose & cheeks
+        };
+        // Left temple & strap (x=16..23, y=10..12; x=16 borders front face x=15)
+        String[] leftSide = {
+                "431.....", // y=10: side AR temple hinge
+                "43222221", // y=11: titanium temple + elastic slate strap
+                "1211111d"  // y=12: lower temple + strap shadow
+        };
+        // Back of head strap clasp (x=24..31, y=11..12)
+        String[] backFace = {
+                "12234221", // y=11: rear strap + center steel clasp
+                "d112211d"  // y=12: rear strap lower edge
+        };
+
+        blitSubGrid(img, 0, 10, rightSide);
+        blitSubGrid(img, 8, 10, frontFace);
+        blitSubGrid(img, 16, 10, leftSide);
+        blitSubGrid(img, 24, 11, backFace);
+        return img;
+    }
+
+    private static void blitSubGrid(BufferedImage target, int ox, int oy, String[] rows) {
+        for (int dy = 0; dy < rows.length; dy++) {
+            String row = rows[dy];
+            for (int dx = 0; dx < row.length(); dx++) {
+                char key = row.charAt(dx);
+                int argb = Objects.requireNonNull(INDUSTRIAL_PALETTE.get(key), "Unknown key: " + key);
+                if ((argb >>> 24) != 0) {
+                    target.setRGB(ox + dx, oy + dy, argb);
+                }
+            }
+        }
+    }
+
     private static void addPowerCableSet(Map<String, BufferedImage> out) {
-        // 3-phase 400V Copper conductors with ceramic insulator rings
-        out.put("cable_400v.png", renderConduit('j', 'C', 'K', 'w', 'i'));
-        out.put("cable_400v_active.png", renderConduit('C', 'K', 'P', 'w', 'G'));
-        out.put("cable_400v_locked.png", renderConduit('c', 'r', 'R', '4', 'r'));
+        // Calm NYY-J 230V AC heavy slate-sheathed cable with copper end collar (zero noisy stripes)
+        out.put("cable_230v.png", renderConduit('d', 's', 'p', 'C', 'i'));
+        out.put("cable_230v_active.png", renderConduit('d', 's', 'e', 'K', 'G'));
+        out.put("cable_230v_locked.png", renderConduit('d', '1', 'r', 'c', 'r'));
     }
 
     private static void addDataCableSet(Map<String, BufferedImage> out) {
-        // Shielded Signal-Blau data core with brass RJ45 collar rings
-        out.put("data_cable.png", renderConduit('b', 'B', 'B', 'L', 'i'));
-        out.put("data_cable_active.png", renderConduit('b', 'B', 'q', 'Z', 'G'));
-        out.put("data_cable_locked.png", renderConduit('d', 'r', 'R', 'Y', 'r'));
+        // Calm Cat shielded Signal-Blau data cable with clean slate collar
+        out.put("data_cable.png", renderConduit('b', 'b', 'B', '3', 'i'));
+        out.put("data_cable_active.png", renderConduit('b', 'B', 'q', '4', 'G'));
+        out.put("data_cable_locked.png", renderConduit('d', '1', 'r', '2', 'r'));
     }
 
     private static void addFluidPipeSet(Map<String, BufferedImage> out) {
-        // Flanged Steel fluid pipe with brass valve seal & sight-glass
-        out.put("fluid_pipe.png", renderConduit('2', '3', '4', 'Y', 'i'));
-        out.put("fluid_pipe_active.png", renderConduit('b', 'B', 'q', 'L', 'G'));
-        out.put("fluid_pipe_locked.png", renderConduit('2', 'r', 'R', 'u', 'r'));
+        // Calm brushed-steel fluid pipe with Muffe collar
+        out.put("fluid_pipe.png", renderConduit('2', '3', '4', '3', 'i'));
+        out.put("fluid_pipe_active.png", renderConduit('2', '3', '5', '4', 'G'));
+        out.put("fluid_pipe_locked.png", renderConduit('1', '2', 'r', '2', 'r'));
     }
 
     private static BufferedImage renderConduit(char cDark, char cMid, char cHi, char collar, char led) {
-        String coreA = "" + cDark + cMid + cHi + cMid + cDark + cDark;
-        String coreB = "" + cMid + cHi + cMid + cDark + cMid + cDark;
-        String ring = "" + collar + collar + collar + collar;
+        // Smooth longitudinal cylindrical shading along the conduit axis (no noisy alternating row stripes)
+        String bodyBand = "" + cDark + cMid + cHi + cHi + cMid + cDark;
+        String ringBand = "" + collar + collar + collar + collar;
         String[] rows = new String[]{
                 "1233211111123321",
-                "2454322222234431",
-                "343321dddd123321",
-                "33321d" + ring + "d12321",
-                "23321ds" + led + led + "sd12321",
-                "12321" + coreA + "12321",
-                "12431" + coreB + "13321",
-                "12431" + coreA + "13321",
-                "12321" + coreB + "12321",
-                "12321" + coreA + "12321",
-                "23321d" + ring + "d12321",
-                "33321dddddd12321",
-                "3433212222123321",
-                "2433221111223321",
+                "244321dddd123431",
+                "34321d" + ringBand + "d12331",
+                "33211ds" + led + led + "sd11231",
+                "23211" + bodyBand + "11221",
+                "12321" + bodyBand + "12321",
+                "12431" + bodyBand + "13321",
+                "12431" + bodyBand + "13321",
+                "12321" + bodyBand + "12321",
+                "12321" + bodyBand + "12321",
+                "23211" + bodyBand + "11221",
+                "33211d" + ringBand + "d11231",
+                "34321dddddd12331",
+                "2433212222123321",
                 "2322111111112211",
                 "1111111111111111"
         };

@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "B": "minecraft:blast_furnace",
-    "C": "syscore:universal_cable_400v",
+    "C": "syscore:power_cable_230v",
     "E": "syscore:graphite",
     "G": "minecraft:copper_ingot",
     "I": "minecraft:iron_ingot"

@@ -31,7 +31,7 @@ public class CreativePowerSourceBlockEntity extends AbstractSysCoreBlockEntity
     private static final PowerSpec CREATIVE_SPEC = new PowerSpec(
             SysCoreConstants.NOMINAL_VOLTAGE_V,
             1000.0,
-            PhaseConfig.THREE_PHASE_N,
+            PhaseConfig.L1,
             SysCoreConstants.NOMINAL_FREQUENCY_HZ,
             0.0001
     );
@@ -74,7 +74,7 @@ public class CreativePowerSourceBlockEntity extends AbstractSysCoreBlockEntity
     public Component buildStatusMessage() {
         return Component.translatable(
                 "diagnostic.syscore.power_ok",
-                "400.0",
+                "230.0",
                 String.format(Locale.ROOT, "%.1f", lastBusAmps),
                 String.format(Locale.ROOT, "%.1f", frequencyHz)
         );

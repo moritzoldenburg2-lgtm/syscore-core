@@ -26,7 +26,7 @@ import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
  */
 public class ProcessMachineMenu extends AbstractContainerMenu {
 
-    public static final int DATA_COUNT = 7 + ProcessMachineBlockEntity.TOTAL_FLUID_TANKS * 2; // 19 ints
+    public static final int DATA_COUNT = 7 + ProcessMachineBlockEntity.TOTAL_FLUID_TANKS * 2 + 2; // 21 ints
     public static final int MACHINE_SLOTS = ProcessMachineBlockEntity.TOTAL_ITEM_SLOTS; // 6
     public static final int PLAYER_INV_X = 26;
     public static final int PLAYER_INV_Y = 104;
@@ -105,8 +105,19 @@ public class ProcessMachineMenu extends AbstractContainerMenu {
         return target <= 0 ? 0.0f : Math.clamp((float) data.get(0) / (float) target, 0.0f, 1.0f);
     }
 
+    public int getStoredEnergyFe() {
+        return Math.max(0, data.get(19));
+    }
+
+    public int getMaxEnergyFe() {
+        int m = data.get(20);
+        return m > 0 ? m : ProcessMachineBlockEntity.MAX_INTERNAL_BUFFER_FE;
+    }
+
     public float getPowerSupplyRatio() {
-        return Math.clamp((float) (getVoltageV() / 400.0), 0.0f, 1.0f);
+        int max = getMaxEnergyFe();
+        if (max <= 0) return 0.0f;
+        return Math.clamp((float) getStoredEnergyFe() / (float) max, 0.0f, 1.0f);
     }
 
     public MachineState getMachineState() {

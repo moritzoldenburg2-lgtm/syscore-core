@@ -33,19 +33,19 @@ class AssetIntegrityTest {
     private static final Path GEN_RES = Path.of("src/generated/resources");
 
     private static final List<String> CONDUIT_BLOCKS = List.of(
-            "universal_cable_400v", "copper_data_cable", "basic_fluid_pipe"
+            "power_cable_230v", "copper_data_cable", "basic_fluid_pipe", "cable_tray"
     );
 
     private static final List<String> DIRECTIONAL_MACHINE_BLOCKS = List.of(
-            "basic_network_switch", "fe_converter", "solid_fuel_generator", "creative_power_source", "basic_fluid_tank",
+            "basic_network_switch", "solid_fuel_generator", "creative_power_source", "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
     );
 
     private static final List<String> SURVIVAL_CORE_BLOCKS = List.of(
-            "universal_cable_400v", "copper_data_cable", "basic_fluid_pipe",
-            "basic_network_switch", "fe_converter", "solid_fuel_generator", "basic_fluid_tank",
+            "power_cable_230v", "copper_data_cable", "basic_fluid_pipe", "cable_tray",
+            "basic_network_switch", "solid_fuel_generator", "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
@@ -110,7 +110,7 @@ class AssetIntegrityTest {
         assertTrue(sounds.has("ar_build_place"));
         assertTrue(sounds.has("ar_scan_ping"));
 
-        // 3D 6-Way Conduits use multipart blockstates (core + 6 directional arms across idle/active/locked)
+        // 3D 6-Way Conduits & Cable Tray use multipart blockstates (core + 6 directional arms across idle/active/locked)
         for (String conduitId : CONDUIT_BLOCKS) {
             Path bsPath = MAIN_RES.resolve("assets/syscore/blockstates/" + conduitId + ".json");
             assertTrue(Files.exists(bsPath), "Missing conduit blockstate: " + bsPath);
@@ -136,14 +136,25 @@ class AssetIntegrityTest {
     @Test
     void bilingualManualJsonChaptersLoadIntoManualRegistry() throws IOException {
         ManualRegistry registry = new ManualRegistry();
+        List<String> chapterFiles = List.of(
+                "01_getting_started.json",
+                "02_workbench_and_autocrafter.json",
+                "03_power_and_cabling.json",
+                "04_machines_and_processing.json",
+                "05_fluids_and_elements.json"
+        );
         for (String lang : List.of("de_de", "en_us")) {
-            for (String chapterFile : List.of("01_getting_started.json", "02_power_and_data.json", "03_materials_and_machines.json")) {
+            for (String chapterFile : chapterFiles) {
                 Path p = MAIN_RES.resolve("data/syscore/syscore_manual/" + lang + "/" + chapterFile);
                 assertTrue(Files.exists(p), "Missing manual chapter: " + p);
                 registry.loadFromJson(lang, Files.readString(p, StandardCharsets.UTF_8));
             }
             List<ManualChapter> chapters = registry.getChapters(lang);
-            assertEquals(3, chapters.size());
+            assertEquals(5, chapters.size());
+            for (ManualChapter ch : chapters) {
+                assertFalse(ch.pages().isEmpty());
+                assertTrue(ch.pages().get(0).iconItemId().isPresent(), "Hero item icon expected on page 1 of " + ch.chapterId());
+            }
         }
     }
 
@@ -165,6 +176,10 @@ class AssetIntegrityTest {
             assertTrue(Files.exists(recipePath), "Missing tool/container recipe: " + recipePath);
             assertTrue(parseJson(recipePath).has("result"));
         }
+
+        // Removed 400V cable and FE converter must not exist anywhere
+        assertFalse(Files.exists(resolveResource("assets/syscore/items/fe_converter.json")));
+        assertFalse(Files.exists(resolveResource("assets/syscore/items/universal_cable_400v.json")));
 
         // Duplicate Vanilla items must never exist in either main or generated resources
         for (String forbidden : List.of("iron_ingot", "raw_iron", "iron_nugget", "iron_block", "raw_iron_block",
@@ -248,18 +263,26 @@ class AssetIntegrityTest {
         Set<Integer> inactiveAllowedSteel = Set.of(0xFF27303E, 0xFF414E61, 0xFF65768F);
         try (var stream = Files.list(texturesRoot.resolve("block"))) {
             List<Path> blockPngs = stream.filter(p -> p.toString().endsWith(".png")).toList();
-            assertTrue(blockPngs.size() >= 89, "Expected >= 89 block PNGs (44 core + 12 ores + 33 storage/raw)");
+            assertTrue(blockPngs.size() >= 88, "Expected >= 88 block PNGs");
             for (Path png : blockPngs) {
                 String fname = png.getFileName().toString();
                 BufferedImage img = ImageIO.read(png.toFile());
                 assertEquals(16, img.getWidth());
                 assertEquals(16, img.getHeight());
                 boolean isInactiveChassis = fname.startsWith("chassis_tier1");
+                boolean isCutoutSightGlass = fname.startsWith("basic_fluid_tank_");
                 for (int y = 0; y < 16; y++) {
                     for (int x = 0; x < 16; x++) {
                         int argb = img.getRGB(x, y);
-                        assertEquals(255, (argb >>> 24) & 0xFF, "Block PNG must be 100% opaque: " + png);
-                        assertNotEquals(0x000000, argb & 0x00FFFFFF, "Pure #000000 forbidden in " + png);
+                        int a = (argb >>> 24) & 0xFF;
+                        if (isCutoutSightGlass) {
+                            assertTrue(a == 0 || a == 255, "No semi-transparent AA allowed in sight-glass block PNG: " + png);
+                        } else {
+                            assertEquals(255, a, "Non-cutout block PNG must be 100% opaque: " + png);
+                        }
+                        if (a > 0) {
+                            assertNotEquals(0x000000, argb & 0x00FFFFFF, "Pure #000000 forbidden in " + png);
+                        }
                         if (isInactiveChassis) {
                             assertTrue(inactiveAllowedSteel.contains(argb));
                         }
@@ -267,6 +290,15 @@ class AssetIntegrityTest {
                 }
             }
         }
+
+        // Verify cutout sight-glass transparency on BasicFluidTank & symmetric 4x4px square pads on ExtendedWorkbench
+        BufferedImage tankFront = ImageIO.read(texturesRoot.resolve("block/basic_fluid_tank_front.png").toFile());
+        assertEquals(0, (tankFront.getRGB(8, 8) >>> 24) & 0xFF, "BasicFluidTank sight-glass center must be cutout transparent");
+        BufferedImage wbTop = ImageIO.read(texturesRoot.resolve("block/extended_workbench_top.png").toFile());
+        assertEquals(0xFF3B281B, wbTop.getRGB(5, 3), "Extended Workbench vertical groove x=5 must separate 4x4 square pads");
+        assertEquals(0xFF3B281B, wbTop.getRGB(10, 3), "Extended Workbench vertical groove x=10 must separate 4x4 square pads");
+        assertEquals(0xFF3B281B, wbTop.getRGB(3, 5), "Extended Workbench horizontal groove y=5 must separate 4x4 square pads");
+        assertEquals(0xFF3B281B, wbTop.getRGB(3, 10), "Extended Workbench horizontal groove y=10 must separate 4x4 square pads");
 
         try (var stream = Files.list(texturesRoot.resolve("item"))) {
             List<Path> itemPngs = stream.filter(p -> p.toString().endsWith(".png")).toList();
@@ -288,11 +320,30 @@ class AssetIntegrityTest {
             }
         }
 
-        // Overhauled AR Goggles verification: symmetric left & right temple arms + open central nose-bridge arch
+        // Overhauled AR Goggles verification: 16x16 item sprite + 64x32 3D humanoid equipment model & texture
         BufferedImage goggles = ImageIO.read(texturesRoot.resolve("item/ar_goggles.png").toFile());
-        assertEquals(0, (goggles.getRGB(8, 10) >>> 24) & 0xFF, "AR Goggles must have open nose-bridge arch cutout");
-        assertEquals(255, (goggles.getRGB(3, 2) >>> 24) & 0xFF, "AR Goggles must have left angled temple arm");
-        assertEquals(255, (goggles.getRGB(12, 2) >>> 24) & 0xFF, "AR Goggles must have symmetric right angled temple arm");
+        assertEquals(0, (goggles.getRGB(8, 10) >>> 24) & 0xFF, "AR Goggles item must have open nose-bridge arch cutout");
+        assertEquals(255, (goggles.getRGB(3, 2) >>> 24) & 0xFF, "AR Goggles item must have left angled temple arm");
+        assertEquals(255, (goggles.getRGB(12, 2) >>> 24) & 0xFF, "AR Goggles item must have symmetric right angled temple arm");
+
+        assertTrue(Files.exists(MAIN_RES.resolve("assets/syscore/equipment/ar_goggles.json")),
+                "Missing 3D EquipmentAsset definition for AR Goggles");
+        BufferedImage humanoidGoggles = ImageIO.read(texturesRoot.resolve("entity/equipment/humanoid/ar_goggles.png").toFile());
+        assertEquals(64, humanoidGoggles.getWidth());
+        assertEquals(32, humanoidGoggles.getHeight());
+        assertEquals(0, (humanoidGoggles.getRGB(11, 12) >>> 24) & 0xFF, "Humanoid AR Goggles must leave nose bridge uncovered");
+        assertEquals(255, (humanoidGoggles.getRGB(9, 11) >>> 24) & 0xFF, "Humanoid AR Goggles must cover left eye with HUD lens");
+        assertEquals(255, (humanoidGoggles.getRGB(14, 11) >>> 24) & 0xFF, "Humanoid AR Goggles must cover right eye with HUD lens");
+        for (int y = 0; y < 32; y++) {
+            for (int x = 0; x < 64; x++) {
+                int argb = humanoidGoggles.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                assertTrue(a == 0 || a == 255);
+                if (a > 0) {
+                    assertNotEquals(0x000000, argb & 0x00FFFFFF);
+                }
+            }
+        }
 
         // Industrial Slate GUI theme & screen linting
         assertEquals(0xFF191F28, SysCoreUiTheme.BORDER_DEEP);

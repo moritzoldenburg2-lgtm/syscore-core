@@ -192,13 +192,25 @@ public class CableConduitBlock extends AbstractSysCoreBlock {
             }
             return true;
         }
+        if (neighborState.getBlock() instanceof CableTrayBlock) {
+            if (this.mediumType != MediumType.POWER && this.mediumType != MediumType.DATA) {
+                return false;
+            }
+            if (levelReader.getBlockEntity(neighborPos) instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity trayBe
+                    && trayBe.isSideDisconnected(dir.getOpposite())) {
+                return false;
+            }
+            return true;
+        }
         if (levelReader instanceof Level level) {
             Direction opp = dir.getOpposite();
             return switch (this.mediumType) {
                 case POWER -> level.getCapability(SysCoreCapabilities.POWER_NODE, neighborPos, opp) != null
-                        || level.getCapability(SysCoreCapabilities.POWER_NODE, neighborPos, null) != null;
+                        || (!(neighborState.getBlock() instanceof CableTrayBlock)
+                        && level.getCapability(SysCoreCapabilities.POWER_NODE, neighborPos, null) != null);
                 case DATA -> level.getCapability(SysCoreCapabilities.DATA_NODE, neighborPos, opp) != null
-                        || level.getCapability(SysCoreCapabilities.DATA_NODE, neighborPos, null) != null;
+                        || (!(neighborState.getBlock() instanceof CableTrayBlock)
+                        && level.getCapability(SysCoreCapabilities.DATA_NODE, neighborPos, null) != null);
                 case FLUID -> level.getCapability(SysCoreCapabilities.FLUID_NODE, neighborPos, opp) != null
                         || level.getCapability(Capabilities.Fluid.BLOCK, neighborPos, opp) != null
                         || level.getCapability(Capabilities.Fluid.BLOCK, neighborPos, null) != null;

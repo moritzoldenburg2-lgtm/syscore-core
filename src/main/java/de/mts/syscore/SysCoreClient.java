@@ -93,6 +93,9 @@ public class SysCoreClient {
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.EXTENDED_WORKBENCH.get(), ExtendedWorkbenchBer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CABLE_CONDUIT.get(), de.mts.syscore.platform.client.render.ConduitBer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CABLE_TRAY.get(), de.mts.syscore.platform.client.render.CableTrayBer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BASIC_FLUID_TANK.get(), de.mts.syscore.platform.client.render.BasicFluidTankBer::new);
     }
 
     private void onRegisterItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {

@@ -1,0 +1,31 @@
+{
+  "chapterId": "03_power_and_cabling",
+  "namespace": "syscore",
+  "sortOrder": 3,
+  "title": "3. 230V & Kabel",
+  "category": "engineering",
+  "pages": [
+    {
+      "title": "230V AC / 50Hz Netz & Energiespeicher",
+      "iconItemId": "syscore:power_cable_230v",
+      "cards": [
+        { "item": "syscore:solid_fuel_generator", "label": "Generator 230V", "sub": "230V / 50Hz Quelle" },
+        { "item": "syscore:power_cable_230v", "label": "230V Stromkabel", "sub": "Bis 32 A Dauerstrom" },
+        { "item": "syscore:creative_power_source", "label": "Kreativ-Quelle", "sub": "Test-Einspeisung" },
+        { "item": "syscore:network_tester", "label": "Netztester", "sub": "V / A / Hz prüfen" }
+      ],
+      "body": "• Alle Maschinen in SysCore Core arbeiten direkt mit 230V Wechselstrom (50 Hz, bis 32 A pro Einzelkabel) ohne separaten Umrichter oder Trafo.\n• Jede Maschine besitzt einen internen Kondensator-Energiespeicher (8.000–32.000 FE): Trennst du ein Kabel, bleibt die gespeicherte Energie im Balken erhalten!"
+    },
+    {
+      "title": "Kabelkanal: Strom & Daten sauber bündeln",
+      "iconItemId": "syscore:cable_tray",
+      "cards": [
+        { "item": "syscore:cable_tray", "label": "Kabelkanal", "sub": "Bis 8 Leitungen" },
+        { "item": "syscore:power_cable_230v", "label": "+230V Leitung", "sub": "Addiert 32 A je Strang" },
+        { "item": "syscore:copper_data_cable", "label": "+Cat-Datenkabel", "sub": "IT im selben Kanal" },
+        { "item": "syscore:basic_network_switch", "label": "Netzwerkswitch", "sub": "4.000 Mbit/s Sternnetz" }
+      ],
+      "body": "• Rechtsklicke mit 230V-Stromkabeln oder Kupfer-Datenkabeln auf einen Kabelkanal, um bis zu 8 Leitungen geordnet in einer U-Rinne zu verlegen (Sneak + Rechtsklick mit leerer Hand entnimmt den letzten Strang).\n• Mehrere 230V-Stränge im selben Kanal addieren ihre Stromtragfähigkeit (z. B. 2x = 64 A).\n• Fluidrohre werden aus Sicherheitsgründen immer separat verlegt."
+    }
+  ]
+}

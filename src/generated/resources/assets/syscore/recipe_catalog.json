@@ -3507,6 +3507,150 @@
       "workstation": "syscore:assembler"
     },
     {
+      "energy_fe": 2000,
+      "id": "syscore:machine/coiler/copper_coil",
+      "item_inputs": [
+        {
+          "amount": 8,
+          "id": "syscore:copper_wire"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:copper_coil"
+        }
+      ],
+      "kind": "MACHINE",
+      "sub_process": "coiler",
+      "ticks": 100,
+      "workstation": "syscore:assembler"
+    },
+    {
+      "energy_fe": 2000,
+      "id": "syscore:machine/coiler/gold_coil",
+      "item_inputs": [
+        {
+          "amount": 8,
+          "id": "syscore:gold_wire"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:gold_coil"
+        }
+      ],
+      "kind": "MACHINE",
+      "sub_process": "coiler",
+      "ticks": 100,
+      "workstation": "syscore:assembler"
+    },
+    {
+      "energy_fe": 2000,
+      "id": "syscore:machine/coiler/nickel_coil",
+      "item_inputs": [
+        {
+          "amount": 8,
+          "id": "syscore:nickel_wire"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:nickel_coil"
+        }
+      ],
+      "kind": "MACHINE",
+      "sub_process": "coiler",
+      "ticks": 100,
+      "workstation": "syscore:assembler"
+    },
+    {
+      "energy_fe": 2000,
+      "id": "syscore:machine/coiler/niobium_coil",
+      "item_inputs": [
+        {
+          "amount": 8,
+          "id": "syscore:niobium_wire"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:niobium_coil"
+        }
+      ],
+      "kind": "MACHINE",
+      "sub_process": "coiler",
+      "ticks": 100,
+      "workstation": "syscore:assembler"
+    },
+    {
+      "energy_fe": 2000,
+      "id": "syscore:machine/coiler/silver_coil",
+      "item_inputs": [
+        {
+          "amount": 8,
+          "id": "syscore:silver_wire"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_coil"
+        }
+      ],
+      "kind": "MACHINE",
+      "sub_process": "coiler",
+      "ticks": 100,
+      "workstation": "syscore:assembler"
+    },
+    {
+      "energy_fe": 2000,
+      "id": "syscore:machine/coiler/tungsten_coil",
+      "item_inputs": [
+        {
+          "amount": 8,
+          "id": "syscore:tungsten_wire"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_coil"
+        }
+      ],
+      "kind": "MACHINE",
+      "sub_process": "coiler",
+      "ticks": 100,
+      "workstation": "syscore:assembler"
+    },
+    {
       "energy_fe": 800,
       "fluid_inputs": [
         {
@@ -7361,7 +7505,7 @@
         },
         {
           "amount": 1,
-          "id": "syscore:universal_cable_400v"
+          "id": "syscore:power_cable_230v"
         }
       ],
       "item_outputs": [
@@ -7470,6 +7614,28 @@
       ],
       "kind": "CRAFTING",
       "sub_process": "crafting_shapeless",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:cable_tray",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "minecraft:iron_nugget"
+        },
+        {
+          "amount": 3,
+          "id": "minecraft:iron_ingot"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 6,
+          "id": "syscore:cable_tray"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
       "workstation": "syscore:extended_workbench"
     },
     {
@@ -8469,7 +8635,7 @@
         },
         {
           "amount": 1,
-          "id": "syscore:universal_cable_400v"
+          "id": "syscore:power_cable_230v"
         }
       ],
       "item_outputs": [
@@ -8768,6 +8934,28 @@
       ],
       "kind": "CRAFTING",
       "sub_process": "crafting_shapeless",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:power_cable_230v",
+      "item_inputs": [
+        {
+          "amount": 6,
+          "id": "minecraft:iron_nugget"
+        },
+        {
+          "amount": 3,
+          "id": "minecraft:copper_ingot"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 6,
+          "id": "syscore:power_cable_230v"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
       "workstation": "syscore:extended_workbench"
     },
     {
@@ -12600,150 +12788,6 @@
       "sub_process": "weaving_press",
       "ticks": 80,
       "workstation": "syscore:plate_bender"
-    },
-    {
-      "energy_fe": 2000,
-      "id": "syscore:machine/coiler/copper_coil",
-      "item_inputs": [
-        {
-          "amount": 8,
-          "id": "syscore:copper_wire"
-        },
-        {
-          "amount": 1,
-          "id": "syscore:iron_rod"
-        }
-      ],
-      "item_outputs": [
-        {
-          "amount": 1,
-          "id": "syscore:copper_coil"
-        }
-      ],
-      "kind": "MACHINE",
-      "sub_process": "coiler",
-      "ticks": 100,
-      "workstation": "syscore:wiremill"
-    },
-    {
-      "energy_fe": 2000,
-      "id": "syscore:machine/coiler/gold_coil",
-      "item_inputs": [
-        {
-          "amount": 8,
-          "id": "syscore:gold_wire"
-        },
-        {
-          "amount": 1,
-          "id": "syscore:iron_rod"
-        }
-      ],
-      "item_outputs": [
-        {
-          "amount": 1,
-          "id": "syscore:gold_coil"
-        }
-      ],
-      "kind": "MACHINE",
-      "sub_process": "coiler",
-      "ticks": 100,
-      "workstation": "syscore:wiremill"
-    },
-    {
-      "energy_fe": 2000,
-      "id": "syscore:machine/coiler/nickel_coil",
-      "item_inputs": [
-        {
-          "amount": 8,
-          "id": "syscore:nickel_wire"
-        },
-        {
-          "amount": 1,
-          "id": "syscore:iron_rod"
-        }
-      ],
-      "item_outputs": [
-        {
-          "amount": 1,
-          "id": "syscore:nickel_coil"
-        }
-      ],
-      "kind": "MACHINE",
-      "sub_process": "coiler",
-      "ticks": 100,
-      "workstation": "syscore:wiremill"
-    },
-    {
-      "energy_fe": 2000,
-      "id": "syscore:machine/coiler/niobium_coil",
-      "item_inputs": [
-        {
-          "amount": 8,
-          "id": "syscore:niobium_wire"
-        },
-        {
-          "amount": 1,
-          "id": "syscore:iron_rod"
-        }
-      ],
-      "item_outputs": [
-        {
-          "amount": 1,
-          "id": "syscore:niobium_coil"
-        }
-      ],
-      "kind": "MACHINE",
-      "sub_process": "coiler",
-      "ticks": 100,
-      "workstation": "syscore:wiremill"
-    },
-    {
-      "energy_fe": 2000,
-      "id": "syscore:machine/coiler/silver_coil",
-      "item_inputs": [
-        {
-          "amount": 8,
-          "id": "syscore:silver_wire"
-        },
-        {
-          "amount": 1,
-          "id": "syscore:iron_rod"
-        }
-      ],
-      "item_outputs": [
-        {
-          "amount": 1,
-          "id": "syscore:silver_coil"
-        }
-      ],
-      "kind": "MACHINE",
-      "sub_process": "coiler",
-      "ticks": 100,
-      "workstation": "syscore:wiremill"
-    },
-    {
-      "energy_fe": 2000,
-      "id": "syscore:machine/coiler/tungsten_coil",
-      "item_inputs": [
-        {
-          "amount": 8,
-          "id": "syscore:tungsten_wire"
-        },
-        {
-          "amount": 1,
-          "id": "syscore:iron_rod"
-        }
-      ],
-      "item_outputs": [
-        {
-          "amount": 1,
-          "id": "syscore:tungsten_coil"
-        }
-      ],
-      "kind": "MACHINE",
-      "sub_process": "coiler",
-      "ticks": 100,
-      "workstation": "syscore:wiremill"
     },
     {
       "energy_fe": 1600,

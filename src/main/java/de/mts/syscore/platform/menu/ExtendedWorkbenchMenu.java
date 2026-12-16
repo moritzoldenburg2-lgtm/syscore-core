@@ -40,8 +40,9 @@ import java.util.Optional;
 /**
  * Tinkers'-Construct-inspired ContainerMenu for the Extended Workbench:
  * - Center: Persistent 3x3 crafting grid (0..8), live crafting output slot (9), player inventory (10..45)
- * - Left docked panel: 6x5 scrollable live slot window (46..75) into connected North/East/South/West inventories
- * - Right docked panel: 8 Recipe Presets (Load, Save inputs+output, Delete) + Clear Grid action.
+ * - Left docked panel: Dynamic 9x6 (up to 54 slots on one page without scrolling!) live slot window (46..99)
+ *   into connected North/East/South/West inventories (including Double Chests, Furnaces, Hoppers & Ender Chests!)
+ * - Right docked panel: All 8 Recipe Presets stacked vertically (Load, Save inputs+output, Delete) + Clear Grid.
  */
 public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
 
@@ -51,9 +52,9 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     public static final int PLAYER_INV_START = 10;
     public static final int PLAYER_INV_END = 46; // exclusive (36 slots: 10..45)
 
-    public static final int ADJ_COLS = 6;
-    public static final int ADJ_ROWS = 5;
-    public static final int ADJ_VISIBLE_SLOTS = ADJ_COLS * ADJ_ROWS; // 30 slots (46..75)
+    public static final int ADJ_MAX_COLS = 9;
+    public static final int ADJ_MAX_ROWS = 6;
+    public static final int ADJ_VISIBLE_SLOTS = ADJ_MAX_COLS * ADJ_MAX_ROWS; // 54 slots = full Double Chest without scrolling!
     public static final int ADJ_SLOT_START = PLAYER_INV_END;
 
     // Menu button IDs
@@ -65,17 +66,50 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     public static final int BTN_ADJ_SCROLL_DOWN = 29;
     public static final int BTN_CLEAR_GRID = 30;
 
-    // Layout coordinates relative to main 176x172 center panel
+    // Layout coordinates relative to main 176x188 center panel
+    public static final int MAIN_WIDTH = 176;
+    public static final int MAIN_HEIGHT = 188;
     public static final int GRID_X = 26;
-    public static final int GRID_Y = 23;
+    public static final int GRID_Y = 29;
     public static final int RESULT_X = 130;
-    public static final int RESULT_Y = 41;
-    public static final int PLAYER_INV_Y = 90;
-    public static final int HOTBAR_Y = 148;
-    public static final int LEFT_PANEL_X = -124;
-    public static final int ADJ_SLOTS_X = LEFT_PANEL_X + 8; // -116 (strict 8px outer padding)
-    public static final int ADJ_SLOTS_Y = 27; // 18px header + 1px divider + 8px padding
+    public static final int RESULT_Y = 47;
+    public static final int PLAYER_INV_Y = 106;
+    public static final int HOTBAR_Y = 164;
 
+    // Rightmost adjacent column (gridCol=8) sits at x=-25 (outer slot frame [-26..-8], leaving exact 8px margin to leftPos!)
+    public static final int ADJ_RIGHTMOST_SLOT_X = -25;
+    public static final int ADJ_SLOTS_Y = 28; // 18px header + 1px divider + 8px padding + 1px slot border
+
+    public record AdjacentGridShape(int cols, int rows, int startCol, int panelWidth, int panelHeight, boolean scrollable) {
+    }
+
+    public static AdjacentGridShape computeAdjacentGridShape(int totalSlots) {
+        if (totalSlots <= 0) {
+            return new AdjacentGridShape(0, 0, 9, 116, 118, false);
+        }
+        int cols;
+        int rows;
+        if (totalSlots <= 3) {
+            cols = totalSlots;
+            rows = 1;
+        } else if (totalSlots == 5) {
+            cols = 5;
+            rows = 1;
+        } else if (totalSlots == 9) {
+            cols = 3;
+            rows = 3;
+        } else {
+            cols = Math.min(ADJ_MAX_COLS, totalSlots);
+            rows = Math.min(ADJ_MAX_ROWS, (totalSlots + cols - 1) / cols);
+        }
+        int startCol = ADJ_MAX_COLS - cols;
+        boolean scrollable = totalSlots > ADJ_VISIBLE_SLOTS;
+        int panelWidth = 16 + cols * 18; // exact 8px left + 8px right outer padding
+        int panelHeight = 35 + rows * 18 + (scrollable ? 20 : 0); // 19px header + 8px top + rows*18 + 8px bottom
+        return new AdjacentGridShape(cols, rows, startCol, panelWidth, panelHeight, scrollable);
+    }
+
+    private final Player openingPlayer;
     private final ContainerData data;
     private final ItemStacksResourceHandler craftingGrid;
     private final ResultContainer resultContainer = new ResultContainer();
@@ -111,10 +145,58 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             int containerId,
             Inventory playerInventory,
             ItemStacksResourceHandler craftingGrid,
+            ExtendedWorkbenchBlockEntity blockEntity
+    ) {
+        this(
+                menuType,
+                containerId,
+                playerInventory,
+                craftingGrid,
+                createServerContainerData(blockEntity, playerInventory.player),
+                blockEntity
+        );
+    }
+
+    private static ContainerData createServerContainerData(ExtendedWorkbenchBlockEntity be, Player player) {
+        return new ContainerData() {
+            @Override
+            public int get(int index) {
+                return switch (index) {
+                    case 0 -> be.countAdjacentInventories();
+                    case 1 -> be.getConnectedSideMask();
+                    case 2 -> be.getEffectiveSelectedSideIndex();
+                    case 3 -> be.getSelectedAdjacentSlotCount(player);
+                    case 4 -> be.getAdjScrollRow(player);
+                    default -> 0;
+                };
+            }
+
+            @Override
+            public void set(int index, int value) {
+                if (index == 2) {
+                    be.setSelectedSideIndex(value);
+                } else if (index == 4) {
+                    be.setAdjScrollRow(value, player);
+                }
+            }
+
+            @Override
+            public int getCount() {
+                return DATA_COUNT;
+            }
+        };
+    }
+
+    public ExtendedWorkbenchMenu(
+            MenuType<?> menuType,
+            int containerId,
+            Inventory playerInventory,
+            ItemStacksResourceHandler craftingGrid,
             ContainerData data,
             @Nullable ExtendedWorkbenchBlockEntity blockEntity
     ) {
         super(menuType, containerId);
+        this.openingPlayer = playerInventory.player;
         this.data = data;
         this.craftingGrid = craftingGrid;
         this.blockEntity = blockEntity;
@@ -162,11 +244,13 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
         }
 
-        // 46..75: 6x5 live window into the selected N/E/S/W adjacent inventory on the left side panel
-        for (int row = 0; row < ADJ_ROWS; row++) {
-            for (int col = 0; col < ADJ_COLS; col++) {
-                int visualIdx = row * ADJ_COLS + col;
-                addSlot(new AdjacentInventorySlot(visualIdx, ADJ_SLOTS_X + col * 18, ADJ_SLOTS_Y + row * 18));
+        // 46..99: 9x6 dynamic window (up to 54 slots without scrolling!) right-aligned flush against leftPos
+        for (int row = 0; row < ADJ_MAX_ROWS; row++) {
+            for (int col = 0; col < ADJ_MAX_COLS; col++) {
+                int visualIdx = row * ADJ_MAX_COLS + col;
+                int sx = ADJ_RIGHTMOST_SLOT_X - (ADJ_MAX_COLS - 1 - col) * 18;
+                int sy = ADJ_SLOTS_Y + row * 18;
+                addSlot(new AdjacentInventorySlot(visualIdx, row, col, sx, sy));
             }
         }
 
@@ -201,19 +285,33 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         return Math.max(0, data.get(3));
     }
 
+    public AdjacentGridShape getCurrentAdjacentGridShape() {
+        int total = (!level.isClientSide() && blockEntity != null)
+                ? blockEntity.getSelectedAdjacentSlotCount(openingPlayer)
+                : getSelectedAdjacentSlotCount();
+        return computeAdjacentGridShape(total);
+    }
+
     public int getAdjScrollRow() {
         return Math.max(0, data.get(4));
     }
 
     public int getMaxAdjScrollRow() {
         int totalSlots = getSelectedAdjacentSlotCount();
-        int totalRows = (totalSlots + ADJ_COLS - 1) / ADJ_COLS;
-        return Math.max(0, totalRows - ADJ_ROWS);
+        if (totalSlots <= ADJ_VISIBLE_SLOTS) {
+            return 0;
+        }
+        int totalRows = (totalSlots + ADJ_MAX_COLS - 1) / ADJ_MAX_COLS;
+        return Math.max(0, totalRows - ADJ_MAX_ROWS);
     }
 
-    public boolean isAdjacentVisualSlotActive(int visualIdx) {
-        int targetIdx = getAdjScrollRow() * ADJ_COLS + visualIdx;
-        return targetIdx >= 0 && targetIdx < getSelectedAdjacentSlotCount();
+    public boolean hasAnyGridItems() {
+        for (int i = 0; i < GRID_SLOTS; i++) {
+            if (this.slots.get(i).hasItem()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean hasCraftingResult() {
@@ -275,8 +373,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             int amt = craftingGrid.getAmountAsInt(i);
             if (!res.isEmpty() && amt > 0) {
                 ItemStack remainder = remainders.get(i);
-                if (amt == 1 && remainder.isEmpty() && blockEntity != null && blockEntity.pullFromAdjacent(res, 1) == 1) {
-                    // Refilled directly from N/E/S/W adjacent chest — crafting pattern stays intact on the workbench!
+                if (amt == 1 && remainder.isEmpty() && blockEntity != null && blockEntity.pullFromAdjacent(res, 1, player) == 1) {
                     continue;
                 }
                 int next = amt - 1;
@@ -337,16 +434,16 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             }
             return false;
         }
-        // 28: Scroll adjacent inventory up
+        // 28: Scroll adjacent inventory up (only used for >54-slot modded crates)
         if (id == BTN_ADJ_SCROLL_UP) {
-            blockEntity.setAdjScrollRow(blockEntity.getAdjScrollRow() - 1);
+            blockEntity.setAdjScrollRow(blockEntity.getAdjScrollRow(player) - 1, player);
             clearAdjacentSlotCaches();
             broadcastChanges();
             return true;
         }
-        // 29: Scroll adjacent inventory down
+        // 29: Scroll adjacent inventory down (only used for >54-slot modded crates)
         if (id == BTN_ADJ_SCROLL_DOWN) {
-            blockEntity.setAdjScrollRow(blockEntity.getAdjScrollRow() + 1);
+            blockEntity.setAdjScrollRow(blockEntity.getAdjScrollRow(player) + 1, player);
             clearAdjacentSlotCaches();
             broadcastChanges();
             return true;
@@ -370,13 +467,12 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     }
 
     private void returnGridItemsToStorage(Player player) {
-        ResourceHandler<ItemResource> selectedChest = blockEntity != null ? blockEntity.getSelectedAdjacentHandler() : null;
+        ResourceHandler<ItemResource> selectedChest = blockEntity != null ? blockEntity.getSelectedAdjacentHandler(player) : null;
         for (int i = 0; i < GRID_SLOTS; i++) {
             ItemResource existing = craftingGrid.getResource(i);
             int amt = craftingGrid.getAmountAsInt(i);
             if (!existing.isEmpty() && amt > 0) {
                 int remaining = amt;
-                // Prefer player inventory first so player doesn't lose track of items, fallback to connected chest, then drop
                 ItemStack toPlayer = existing.toStack(remaining);
                 player.getInventory().add(toPlayer);
                 remaining = toPlayer.getCount();
@@ -404,7 +500,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         String[] pattern = blockEntity.getPreset(presetIndex);
         returnGridItemsToStorage(player);
 
-        // Pull 1 item per pattern slot from N/E/S/W adjacent chests first, then player inventory
+        // Pull 1 item per pattern slot from N/E/S/W adjacent chests (including Ender Chest!) first, then player inventory
         for (int i = 0; i < GRID_SLOTS; i++) {
             String itemId = pattern[i];
             if (itemId == null || itemId.isEmpty()) {
@@ -419,7 +515,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
                 continue;
             }
             ItemResource wanted = ItemResource.of(item);
-            boolean acquired = blockEntity.pullFromAdjacent(wanted, 1) == 1;
+            boolean acquired = blockEntity.pullFromAdjacent(wanted, 1, player) == 1;
             if (!acquired) {
                 for (int pSlot = 0; pSlot < player.getInventory().getContainerSize(); pSlot++) {
                     ItemStack pStack = player.getInventory().getItem(pSlot);
@@ -457,12 +553,10 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else if (index >= ADJ_SLOT_START && index < adjEnd) {
-                // Shift-click from Left Adjacent Chest -> Player Inventory
                 if (!moveItemStackTo(stackInSlot, PLAYER_INV_START, PLAYER_INV_END, false)) {
                     return ItemStack.EMPTY;
                 }
             } else {
-                // Shift-click from Player Inventory -> Crafting Grid first, then Connected Adjacent Chest if open
                 if (!moveItemStackTo(stackInSlot, 0, GRID_SLOTS, false)) {
                     if (getSelectedAdjacentSlotCount() == 0
                             || !moveItemStackTo(stackInSlot, ADJ_SLOT_START, adjEnd, false)) {
@@ -497,16 +591,28 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Dynamic slot projecting into the currently selected N/E/S/W adjacent inventory's ResourceHandler on the server
-     * while caching server-synced ItemStacks cleanly on the client.
+     * Dynamic right-aligned slot mapping into the active {@link AdjacentGridShape} (e.g. 3x1 Furnace, 5x1 Hopper,
+     * 3x3 Dispenser, 9x3 Single/Ender Chest, or 9x6 54-slot Double Chest without scrolling).
      */
-    private final class AdjacentInventorySlot extends StackCopySlot {
+    public final class AdjacentInventorySlot extends StackCopySlot {
 
         private final int visualIndex;
+        private final int gridRow;
+        private final int gridCol;
 
-        AdjacentInventorySlot(int visualIndex, int x, int y) {
+        AdjacentInventorySlot(int visualIndex, int gridRow, int gridCol, int x, int y) {
             super(visualIndex, x, y);
             this.visualIndex = visualIndex;
+            this.gridRow = gridRow;
+            this.gridCol = gridCol;
+        }
+
+        public int getGridRow() {
+            return gridRow;
+        }
+
+        public int getGridCol() {
+            return gridCol;
         }
 
         void resetCache() {
@@ -514,20 +620,31 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         }
 
         private int targetHandlerIndex() {
-            int rowOffset = ( !level.isClientSide() && blockEntity != null )
-                    ? blockEntity.getAdjScrollRow()
-                    : getAdjScrollRow();
-            return rowOffset * ADJ_COLS + visualIndex;
+            AdjacentGridShape shape = getCurrentAdjacentGridShape();
+            if (shape.cols() <= 0 || shape.rows() <= 0) {
+                return -1;
+            }
+            if (gridRow >= shape.rows() || gridCol < shape.startCol()) {
+                return -1;
+            }
+            int localCol = gridCol - shape.startCol();
+            int rowOffset = shape.scrollable()
+                    ? ((!level.isClientSide() && blockEntity != null) ? blockEntity.getAdjScrollRow(openingPlayer) : getAdjScrollRow())
+                    : 0;
+            return (rowOffset + gridRow) * shape.cols() + localCol;
         }
 
         @Override
         public boolean isActive() {
             int idx = targetHandlerIndex();
-            if (!level.isClientSide() && blockEntity != null) {
-                ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler();
-                return handler != null && idx >= 0 && idx < handler.size();
+            if (idx < 0) {
+                return false;
             }
-            return idx >= 0 && idx < getSelectedAdjacentSlotCount();
+            if (!level.isClientSide() && blockEntity != null) {
+                ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler(openingPlayer);
+                return handler != null && idx < handler.size();
+            }
+            return idx < getSelectedAdjacentSlotCount();
         }
 
         @Override
@@ -535,7 +652,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             if (level.isClientSide() || blockEntity == null) {
                 return clientAdjacentCache.getItem(visualIndex);
             }
-            ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler();
+            ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler(openingPlayer);
             int idx = targetHandlerIndex();
             if (handler == null || idx < 0 || idx >= handler.size()) {
                 return ItemStack.EMPTY;
@@ -551,7 +668,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
                 clientAdjacentCache.setItem(visualIndex, stack.copy());
                 return;
             }
-            ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler();
+            ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler(openingPlayer);
             int idx = targetHandlerIndex();
             if (handler == null || idx < 0 || idx >= handler.size()) {
                 return;
@@ -577,7 +694,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             if (level.isClientSide() || blockEntity == null) {
                 return true;
             }
-            ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler();
+            ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler(openingPlayer);
             int idx = targetHandlerIndex();
             return handler != null && idx >= 0 && idx < handler.size() && handler.isValid(idx, ItemResource.of(stack));
         }
@@ -590,7 +707,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             if (level.isClientSide() || blockEntity == null) {
                 return !clientAdjacentCache.getItem(visualIndex).isEmpty();
             }
-            ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler();
+            ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler(openingPlayer);
             int idx = targetHandlerIndex();
             if (handler == null || idx < 0 || idx >= handler.size()) {
                 return false;
@@ -607,7 +724,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         @Override
         public int getMaxStackSize() {
             if (!level.isClientSide() && blockEntity != null) {
-                ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler();
+                ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler(openingPlayer);
                 int idx = targetHandlerIndex();
                 if (handler != null && idx >= 0 && idx < handler.size()) {
                     return Math.max(1, handler.getCapacityAsInt(idx, ItemResource.EMPTY));
@@ -619,7 +736,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         @Override
         public int getMaxStackSize(ItemStack stack) {
             if (!level.isClientSide() && blockEntity != null && !stack.isEmpty()) {
-                ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler();
+                ResourceHandler<ItemResource> handler = blockEntity.getSelectedAdjacentHandler(openingPlayer);
                 int idx = targetHandlerIndex();
                 if (handler != null && idx >= 0 && idx < handler.size()) {
                     return Math.max(1, handler.getCapacityAsInt(idx, ItemResource.of(stack)));

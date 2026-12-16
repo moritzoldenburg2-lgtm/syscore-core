@@ -1,0 +1,38 @@
+{
+  "chapterId": "02_workbench_and_autocrafter",
+  "namespace": "syscore",
+  "sortOrder": 2,
+  "title": "2. Werkbank & Auto",
+  "category": "crafting",
+  "pages": [
+    {
+      "title": "Erweiterte Werkbank: Nachbar-Inventare",
+      "iconItemId": "syscore:extended_workbench",
+      "cards": [
+        { "item": "syscore:extended_workbench", "label": "Erw. Werkbank", "sub": "3D-Crafting-Grid" },
+        { "item": "minecraft:chest", "label": "Truhe / Doppeltruhe", "sub": "Bis 54 Slots links" },
+        { "item": "minecraft:ender_chest", "label": "Endertruhe", "sub": "N / O / S / W" },
+        { "item": "minecraft:barrel", "label": "Fass & Trichter", "sub": "Dynamische Größe" }
+      ],
+      "body": "• Alle Items im 3x3-Feld bleiben dauerhaft gespeichert und liegen sichtbar in 3D mittig auf den 9 Arbeitsfeldern.\n• Stelle Truhen, Doppeltruhen, Fässer oder Endertruhen an Nord-, Ost-, Süd- oder Westseite: Links erscheint sofort das passende Nachbar-Inventar (bis zu 54 Slots ohne Scrollbalken), umschaltbar über die N/E/S/W-Tabs."
+    },
+    {
+      "title": "Erweiterte Werkbank: 8 Rezept-Presets",
+      "iconItemId": "syscore:extended_workbench",
+      "cards": [
+        { "item": "syscore:extended_workbench", "label": "Linksklick Preset", "sub": "Rezept laden / speichern" },
+        { "item": "syscore:iron_gear", "label": "Shift + Linksklick", "sub": "Vorlage überschreiben" }
+      ],
+      "body": "Rechts neben dem Crafting-Fenster stehen alle 8 Rezept-Presets untereinander:\n• Speichern: Lege ein Rezept ins 3x3-Gitter und klicke auf einen freien '[+ Speichern]'-Slot (oder Shift + Linksklick zum Überschreiben).\n• Laden: Linksklick zieht die Zutaten direkt aus Spielerinventar und angeschlossener Nachbar-Truhe ins 3x3-Feld. Rechtsklick löscht das Preset."
+    },
+    {
+      "title": "Autocrafter (230V): Schritt-für-Schritt",
+      "iconItemId": "syscore:autocrafter",
+      "cards": [
+        { "item": "syscore:autocrafter", "label": "230V Autocrafter", "sub": "Vollautomatisch" },
+        { "item": "syscore:power_cable_230v", "label": "230V Anschluss", "sub": "8.000 FE Puffer" }
+      ],
+      "body": "Der Autocrafter ist in 3 klar beschriftete Zonen aufgeteilt:\n1. Vorlage (links): Lege hier einmalig das gewünschte 1x1-, 2x2- oder 3x3-Rezeptmuster aus. Daneben zeigt die Vorschau-Box sofort das Ergebnis-Item ('x' leert die Vorlage).\n2. Lager (Mitte): Hier kommen die Rohstoffe hinein (per Shift-Klick oder Trichter/Rohr) — die Vorlage links wird NICHT verbraucht!\n3. Out (rechts): Fertige Produkte + AUTO-Schalter zum Pausieren."
+    }
+  ]
+}

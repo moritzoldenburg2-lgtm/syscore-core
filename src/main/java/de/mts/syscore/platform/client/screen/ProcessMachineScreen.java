@@ -195,15 +195,18 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Power bar tooltip
+        // Power & internal capacitor buffer tooltip
         if (mouseX >= x + 8 && mouseX < x + 18 && mouseY >= y + GAUGE_Y && mouseY < y + GAUGE_Y + 52) {
             List<Component> lines = List.of(
-                    Component.translatable("ui.syscore.voltage").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY)),
+                    Component.translatable("ui.syscore.energy_buffer").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY)),
+                    Component.literal(menu.getStoredEnergyFe() + " / " + menu.getMaxEnergyFe())
+                            .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
+                            .append(Component.literal(" FE").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY))),
                     Component.literal(String.format(Locale.ROOT, "%.0f", menu.getVoltageV()))
                             .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
-                            .append(Component.literal(" V / 400 V").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY))),
-                    Component.literal(String.format(Locale.ROOT, "%.1f", menu.getCurrentA()))
-                            .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
+                            .append(Component.literal(" V / 230 V | ").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)))
+                            .append(Component.literal(String.format(Locale.ROOT, "%.1f", menu.getCurrentA()))
+                                    .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW)))
                             .append(Component.literal(" A | ").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)))
                             .append(Component.literal(String.format(Locale.ROOT, "%.1f", menu.getFrequencyHz()))
                                     .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW)))

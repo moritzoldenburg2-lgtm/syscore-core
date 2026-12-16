@@ -4,6 +4,7 @@ import de.mts.syscore.core.api.MachineState;
 import de.mts.syscore.core.crafting.ExtendedWorkbenchLogic;
 import de.mts.syscore.core.crafting.ExtendedWorkbenchLogic.RecipePreset;
 import de.mts.syscore.platform.block.ExtendedWorkbenchBlock;
+import de.mts.syscore.platform.menu.ContainerResourceHandlerAdapter;
 import de.mts.syscore.platform.menu.ExtendedWorkbenchMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +21,6 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +30,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -51,9 +52,9 @@ import java.util.function.Supplier;
 
 /**
  * BlockEntity for the Extended Workbench:
- * - Persists the 3x3 crafting grid and syncs changes live to clients so items visually render on top of the workbench
+ * - Persists the 3x3 crafting grid and syncs changes live to clients so items visually render dead-center on top
  * - Drops stored crafting grid items when the block is broken
- * - Connects strictly to adjacent inventories on North, East, South, and West sides (NeoForge 26.1.2 ResourceHandler)
+ * - Connects strictly to adjacent inventories on North, East, South, and West sides — including Vanilla Ender Chests!
  * - Persists and syncs 8 structured RecipePresets (both 3x3 inputs AND crafting output item & count).
  */
 public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity implements MenuProvider {
@@ -62,6 +63,7 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
 
     public static final int GRID_SIZE = ExtendedWorkbenchLogic.GRID_SIZE;
     public static final int PRESET_COUNT = ExtendedWorkbenchLogic.MAX_PRESETS;
+    public static final int ENDER_CHEST_SLOTS = 27;
 
     /**
      * Strictly horizontal cardinal directions (North, East, South, West) eligible for chest connections.
@@ -87,34 +89,6 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
     private final @Nullable Supplier<? extends MenuType<ExtendedWorkbenchMenu>> menuTypeSupplier;
     private int selectedSideIndex = 0;
     private int adjScrollRow = 0;
-
-    private final ContainerData containerData = new ContainerData() {
-        @Override
-        public int get(int index) {
-            return switch (index) {
-                case 0 -> countAdjacentInventories();
-                case 1 -> getConnectedSideMask();
-                case 2 -> getEffectiveSelectedSideIndex();
-                case 3 -> getSelectedAdjacentSlotCount();
-                case 4 -> adjScrollRow;
-                default -> 0;
-            };
-        }
-
-        @Override
-        public void set(int index, int value) {
-            if (index == 2) {
-                setSelectedSideIndex(value);
-            } else if (index == 4) {
-                setAdjScrollRow(value);
-            }
-        }
-
-        @Override
-        public int getCount() {
-            return ExtendedWorkbenchMenu.DATA_COUNT;
-        }
-    };
 
     public ExtendedWorkbenchBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         this(
@@ -202,11 +176,22 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         updateBlockStateFlags(active, false);
     }
 
-    /**
-     * Queries an adjacent inventory strictly on horizontal cardinal directions (NORTH, EAST, SOUTH, WEST).
-     * Vertical directions (UP, DOWN) are ignored by design.
-     */
+    public boolean isEnderChestSide(@Nullable Direction side) {
+        if (level == null || side == null || !side.getAxis().isHorizontal()) {
+            return false;
+        }
+        return level.getBlockState(worldPosition.relative(side)).is(Blocks.ENDER_CHEST);
+    }
+
     public @Nullable ResourceHandler<ItemResource> getAdjacentItemHandler(Direction side) {
+        return getAdjacentItemHandler(side, null);
+    }
+
+    /**
+     * Queries an adjacent inventory strictly on horizontal cardinal directions (NORTH, EAST, SOUTH, WEST),
+     * including per-player Vanilla {@link Blocks#ENDER_CHEST} inventories when {@code player} is supplied.
+     */
+    public @Nullable ResourceHandler<ItemResource> getAdjacentItemHandler(Direction side, @Nullable Player player) {
         if (level == null || side == null || !side.getAxis().isHorizontal()) {
             return null;
         }
@@ -218,13 +203,27 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         if (cap == null) {
             cap = level.getCapability(Capabilities.Item.BLOCK, neighborPos, null);
         }
-        return (cap != null && cap.size() > 0) ? cap : null;
+        if (cap != null && cap.size() > 0) {
+            return cap;
+        }
+        if (player != null && level.getBlockState(neighborPos).is(Blocks.ENDER_CHEST)) {
+            return new ContainerResourceHandlerAdapter(player.getEnderChestInventory());
+        }
+        return null;
+    }
+
+    public boolean isHorizontalSideConnected(Direction side) {
+        return getAdjacentItemHandler(side, null) != null || isEnderChestSide(side);
     }
 
     public List<ResourceHandler<ItemResource>> findAdjacentItemHandlers() {
+        return findAdjacentItemHandlers(null);
+    }
+
+    public List<ResourceHandler<ItemResource>> findAdjacentItemHandlers(@Nullable Player player) {
         List<ResourceHandler<ItemResource>> handlers = new ArrayList<>(4);
         for (Direction side : HORIZONTAL_CHEST_SIDES) {
-            ResourceHandler<ItemResource> cap = getAdjacentItemHandler(side);
+            ResourceHandler<ItemResource> cap = getAdjacentItemHandler(side, player);
             if (cap != null) {
                 handlers.add(cap);
             }
@@ -233,7 +232,7 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
     }
 
     public int countAdjacentInventories() {
-        return findAdjacentItemHandlers().size();
+        return Integer.bitCount(getConnectedSideMask());
     }
 
     /**
@@ -242,7 +241,7 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
     public int getConnectedSideMask() {
         int mask = 0;
         for (int i = 0; i < HORIZONTAL_CHEST_SIDES.size(); i++) {
-            if (getAdjacentItemHandler(HORIZONTAL_CHEST_SIDES.get(i)) != null) {
+            if (isHorizontalSideConnected(HORIZONTAL_CHEST_SIDES.get(i))) {
                 mask |= (1 << i);
             }
         }
@@ -276,31 +275,38 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         return HORIZONTAL_CHEST_SIDES.get(getEffectiveSelectedSideIndex());
     }
 
-    public @Nullable ResourceHandler<ItemResource> getSelectedAdjacentHandler() {
-        return getAdjacentItemHandler(getSelectedSide());
+    public @Nullable ResourceHandler<ItemResource> getSelectedAdjacentHandler(@Nullable Player player) {
+        return getAdjacentItemHandler(getSelectedSide(), player);
     }
 
-    public int getSelectedAdjacentSlotCount() {
-        ResourceHandler<ItemResource> handler = getSelectedAdjacentHandler();
-        return handler != null ? handler.size() : 0;
+    public int getSelectedAdjacentSlotCount(@Nullable Player player) {
+        Direction side = getSelectedSide();
+        ResourceHandler<ItemResource> handler = getAdjacentItemHandler(side, player);
+        if (handler != null) {
+            return handler.size();
+        }
+        return isEnderChestSide(side) ? ENDER_CHEST_SLOTS : 0;
     }
 
-    public int getMaxAdjScrollRow() {
-        int totalSlots = getSelectedAdjacentSlotCount();
-        int totalRows = (totalSlots + ExtendedWorkbenchMenu.ADJ_COLS - 1) / ExtendedWorkbenchMenu.ADJ_COLS;
-        return Math.max(0, totalRows - ExtendedWorkbenchMenu.ADJ_ROWS);
+    public int getMaxAdjScrollRow(@Nullable Player player) {
+        int totalSlots = getSelectedAdjacentSlotCount(player);
+        if (totalSlots <= ExtendedWorkbenchMenu.ADJ_VISIBLE_SLOTS) {
+            return 0;
+        }
+        int totalRows = (totalSlots + ExtendedWorkbenchMenu.ADJ_MAX_COLS - 1) / ExtendedWorkbenchMenu.ADJ_MAX_COLS;
+        return Math.max(0, totalRows - ExtendedWorkbenchMenu.ADJ_MAX_ROWS);
     }
 
-    public int getAdjScrollRow() {
-        int max = getMaxAdjScrollRow();
+    public int getAdjScrollRow(@Nullable Player player) {
+        int max = getMaxAdjScrollRow(player);
         if (adjScrollRow > max) {
             adjScrollRow = max;
         }
         return adjScrollRow;
     }
 
-    public void setAdjScrollRow(int row) {
-        this.adjScrollRow = Math.clamp(row, 0, Math.max(0, getMaxAdjScrollRow()));
+    public void setAdjScrollRow(int row, @Nullable Player player) {
+        this.adjScrollRow = Math.clamp(row, 0, Math.max(0, getMaxAdjScrollRow(player)));
     }
 
     public ItemStack getAdjacentBlockIcon(Direction side) {
@@ -320,16 +326,21 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         return neighborState.getBlock().getName();
     }
 
-    /**
-     * Pulls up to {@code amount} of {@code resource} from connected N/E/S/W inventories inside a NeoForge Transaction.
-     */
     public int pullFromAdjacent(ItemResource resource, int amount) {
+        return pullFromAdjacent(resource, amount, null);
+    }
+
+    /**
+     * Pulls up to {@code amount} of {@code resource} from connected N/E/S/W inventories (including Ender Chests)
+     * inside a NeoForge Transaction.
+     */
+    public int pullFromAdjacent(ItemResource resource, int amount, @Nullable Player player) {
         if (level == null || level.isClientSide() || resource == null || resource.isEmpty() || amount <= 0) {
             return 0;
         }
         int remaining = amount;
         try (Transaction tx = Transaction.openRoot()) {
-            for (ResourceHandler<ItemResource> handler : findAdjacentItemHandlers()) {
+            for (ResourceHandler<ItemResource> handler : findAdjacentItemHandlers(player)) {
                 if (remaining <= 0) {
                     break;
                 }
@@ -352,16 +363,23 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
             return;
         }
         String[] slots = new String[GRID_SIZE];
+        boolean any = false;
         for (int i = 0; i < GRID_SIZE; i++) {
             ItemResource res = craftingGrid.getResource(i);
             int amt = craftingGrid.getAmountAsInt(i);
             if (!res.isEmpty() && amt > 0) {
                 slots[i] = BuiltInRegistries.ITEM.getKey(res.getItem()).toString();
+                any = true;
             } else {
                 slots[i] = "";
             }
         }
-        ItemStack result = (explicitResult != null && !explicitResult.isEmpty()) ? explicitResult : computeOutputForPattern(slots);
+        if (!any) {
+            return;
+        }
+        ItemStack result = (explicitResult != null && !explicitResult.isEmpty())
+                ? explicitResult
+                : computeOutputForPattern(slots);
         String outId = result.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(result.getItem()).toString();
         int outCount = result.isEmpty() ? 0 : result.getCount();
         logic.savePreset(presetIndex, slots, outId, outCount);
@@ -458,7 +476,7 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         if (!any) {
             return ItemStack.EMPTY;
         }
-        CraftingInput input = CraftingInput.of(3, 3, stacks);
+        CraftingInput input = CraftingInput.ofPositioned(3, 3, stacks).input();
         Optional<RecipeHolder<CraftingRecipe>> match = serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, serverLevel);
         return match.map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY);
     }
@@ -501,7 +519,7 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         if (menuTypeSupplier == null) {
             return null;
         }
-        return new ExtendedWorkbenchMenu(menuTypeSupplier.get(), containerId, playerInventory, craftingGrid, containerData, this);
+        return new ExtendedWorkbenchMenu(menuTypeSupplier.get(), containerId, playerInventory, craftingGrid, this);
     }
 
     @Override

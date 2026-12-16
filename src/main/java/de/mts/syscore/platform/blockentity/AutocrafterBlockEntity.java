@@ -9,7 +9,6 @@ import de.mts.syscore.core.crafting.AutocrafterLogic;
 import de.mts.syscore.core.data.DataDeviceNode;
 import de.mts.syscore.core.data.TrafficClass;
 import de.mts.syscore.core.power.FrequencyProfile;
-import de.mts.syscore.core.power.PhaseConfig;
 import de.mts.syscore.core.power.PowerNode;
 import de.mts.syscore.core.power.PowerSolveResult;
 import de.mts.syscore.core.power.PowerSpec;
@@ -18,6 +17,7 @@ import de.mts.syscore.platform.capability.SysCoreCapabilities;
 import de.mts.syscore.platform.menu.AutocrafterMenu;
 import de.mts.syscore.platform.network.WorldNetworkBridge;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
@@ -50,9 +50,9 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * BlockEntity for the 400V Autocrafter holding a 9-slot locked pattern, 9-slot input buffer,
- * 4-slot output buffer, combined automation ResourceHandler (insert->input, extract->output),
- * active 3x3 server crafting ticker, and safe inventory drops on removal.
+ * BlockEntity for the 230V AC Autocrafter holding a 9-slot recipe pattern, 9-slot input storage buffer,
+ * 4-slot output buffer, persistent 8,000 FE internal smoothing capacitor, live positioned 1x1/2x2/3x3
+ * recipe preview sync, and combined automation ResourceHandler (insert -> inputBuffer, extract -> outputBuffer).
  */
 public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         implements MenuProvider, PowerNode, SysCoreCapabilities.PowerNetworkListener {
@@ -63,14 +63,14 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
     public static final double BASE_POWER_WATTS = 800.0;
     public static final int CRAFT_TICKS = 20;
     public static final int CRAFT_ENERGY_FE = 400;
+    public static final int MAX_INTERNAL_BUFFER_FE = 8_000;
+    private static final int MAX_CHARGE_RATE_FE_PER_TICK = 200;
 
-    private static final PowerSpec AUTOCRAFTER_SPEC = new PowerSpec(
-            SysCoreConstants.NOMINAL_VOLTAGE_V,
-            SysCoreConstants.CORE_CABLE_MAX_AMPS,
-            PhaseConfig.THREE_PHASE_N,
-            SysCoreConstants.NOMINAL_FREQUENCY_HZ,
-            0.01
-    );
+    public static final int PATTERN_EMPTY = 0;
+    public static final int PATTERN_VALID = 1;
+    public static final int PATTERN_INVALID = 2;
+
+    private static final PowerSpec AUTOCRAFTER_SPEC = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
 
     private final ItemStacksResourceHandler patternSlots = new ItemStacksResourceHandler(PATTERN_SLOTS);
     private final ItemStacksResourceHandler inputBuffer = new ItemStacksResourceHandler(INPUT_SLOTS);
@@ -84,6 +84,10 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
     private double speedMultiplier = 1.0;
     private double efficiencyFactor = 1.0;
     private double progressTicks = 0.0;
+    private int storedEnergyFe = 0;
+    private int previewItemRegistryId = 0;
+    private int previewItemCount = 0;
+    private int patternState = PATTERN_EMPTY;
     private int vlanId = 1;
 
     private final ResourceHandler<ItemResource> automationHandler = new ResourceHandler<>() {
@@ -141,6 +145,15 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
             return switch (index) {
                 case 0 -> enabled ? 1 : 0;
                 case 1 -> machineState.ordinal();
+                case 2 -> lockoutReason.ordinal();
+                case 3 -> (int) Math.round(progressTicks);
+                case 4 -> CRAFT_TICKS;
+                case 5 -> storedEnergyFe;
+                case 6 -> (int) Math.round(lastVoltageV);
+                case 7 -> (int) Math.round(lastCurrentA * 10.0);
+                case 8 -> (int) Math.round(lastFrequencyHz * 10.0);
+                case 9 -> previewItemRegistryId;
+                case 10 -> ((patternState & 0x3) << 8) | (previewItemCount & 0xFF);
                 default -> 0;
             };
         }
@@ -209,6 +222,34 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         return lastFrequencyHz;
     }
 
+    public int getStoredEnergyFe() {
+        return storedEnergyFe;
+    }
+
+    /**
+     * Clears the 3x3 recipe pattern back into the player's inventory (or drops remaining items at the player).
+     */
+    public void clearPatternToPlayer(Player player) {
+        boolean changed = false;
+        for (int i = 0; i < PATTERN_SLOTS; i++) {
+            ItemResource res = patternSlots.getResource(i);
+            int amt = patternSlots.getAmountAsInt(i);
+            if (!res.isEmpty() && amt > 0) {
+                ItemStack stack = res.toStack(amt);
+                patternSlots.set(i, ItemResource.EMPTY, 0);
+                player.getInventory().placeItemBackInInventory(stack);
+                changed = true;
+            }
+        }
+        if (changed) {
+            progressTicks = 0.0;
+            previewItemRegistryId = 0;
+            previewItemCount = 0;
+            patternState = PATTERN_EMPTY;
+            setChanged();
+        }
+    }
+
     @Override
     public void applyPowerSolveResult(PowerSolveResult result) {
         this.lastVoltageV = result.busVoltageV();
@@ -221,7 +262,7 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
             this.lockoutReason = result.lockoutReason();
             this.machineState = result.lockoutReason() == LockoutReason.OVERCURRENT ? MachineState.TRIPPED : MachineState.LOCKOUT;
         } else if (this.lockoutReason == LockoutReason.NONE) {
-            if (!enabled || lastVoltageV < 360.0) {
+            if (!enabled || (lastVoltageV < SysCoreConstants.CORE_MIN_OPERATING_VOLTAGE_V && storedEnergyFe <= 0)) {
                 this.machineState = MachineState.IDLE;
             }
         }
@@ -233,15 +274,8 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        if (!enabled || lockoutReason != LockoutReason.NONE || lastVoltageV < 360.0 || speedMultiplier <= 0.0) {
-            if (machineState == MachineState.RUNNING) {
-                machineState = MachineState.IDLE;
-                updateBlockStateFlags(false, lockoutReason != LockoutReason.NONE);
-            }
-            return;
-        }
 
-        // Check whether pattern is non-empty and inputBuffer satisfies pattern requirements
+        // 1. Always evaluate current 3x3 pattern so GUI live result preview updates immediately
         Map<Item, Integer> needed = new LinkedHashMap<>();
         List<ItemStack> gridStacks = new ArrayList<>(PATTERN_SLOTS);
         boolean anyPattern = false;
@@ -256,7 +290,55 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
                 gridStacks.add(ItemStack.EMPTY);
             }
         }
-        if (!anyPattern || !hasRequiredInputs(needed)) {
+
+        CraftingInput craftingInput = CraftingInput.EMPTY;
+        Optional<RecipeHolder<CraftingRecipe>> match = Optional.empty();
+        ItemStack result = ItemStack.EMPTY;
+        if (anyPattern) {
+            craftingInput = CraftingInput.ofPositioned(3, 3, gridStacks).input();
+            if (!craftingInput.isEmpty()) {
+                match = serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, craftingInput, serverLevel);
+                if (match.isPresent()) {
+                    result = match.get().value().assemble(craftingInput);
+                }
+            }
+            if (!result.isEmpty()) {
+                patternState = PATTERN_VALID;
+                previewItemRegistryId = BuiltInRegistries.ITEM.getId(result.getItem());
+                previewItemCount = Math.clamp(result.getCount(), 1, 255);
+            } else {
+                patternState = PATTERN_INVALID;
+                previewItemRegistryId = 0;
+                previewItemCount = 0;
+            }
+        } else {
+            patternState = PATTERN_EMPTY;
+            previewItemRegistryId = 0;
+            previewItemCount = 0;
+        }
+
+        // 2. Charge persistent internal 8,000 FE capacitor whenever 230V AC line is healthy
+        boolean lineHealthy = lastVoltageV >= SysCoreConstants.CORE_MIN_OPERATING_VOLTAGE_V;
+        if (lockoutReason == LockoutReason.NONE && lineHealthy && storedEnergyFe < MAX_INTERNAL_BUFFER_FE) {
+            int req = Math.min(MAX_INTERNAL_BUFFER_FE - storedEnergyFe, MAX_CHARGE_RATE_FE_PER_TICK);
+            int gained = WorldNetworkBridge.drainNetworkEnergyUpToFe(serverLevel, worldPosition, req);
+            if (gained > 0) {
+                storedEnergyFe += gained;
+                setChanged();
+            }
+        }
+
+        // 3. Execute automated crafting when enabled, recipe valid, inputs available, and output fits
+        if (!enabled || lockoutReason != LockoutReason.NONE) {
+            if (machineState == MachineState.RUNNING) {
+                machineState = MachineState.IDLE;
+                updateBlockStateFlags(false, lockoutReason != LockoutReason.NONE);
+            }
+            return;
+        }
+
+        double effSpeed = lineHealthy ? Math.max(0.2, speedMultiplier) : (storedEnergyFe > 0 ? 1.0 : 0.0);
+        if (effSpeed <= 0.0 || !anyPattern || result.isEmpty() || !hasRequiredInputs(needed) || !canFitOutput(result)) {
             progressTicks = 0.0;
             if (machineState == MachineState.RUNNING) {
                 machineState = MachineState.IDLE;
@@ -265,43 +347,32 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
             return;
         }
 
-        CraftingInput craftingInput = CraftingInput.of(3, 3, gridStacks);
-        Optional<RecipeHolder<CraftingRecipe>> match = serverLevel.recipeAccess()
-                .getRecipeFor(RecipeType.CRAFTING, craftingInput, serverLevel);
-        if (match.isEmpty()) {
-            progressTicks = 0.0;
-            return;
+        double eff = lineHealthy ? Math.max(0.1, efficiencyFactor) : 1.0;
+        int fePerTick = Math.max(1, (int) Math.round((CRAFT_ENERGY_FE / (double) CRAFT_TICKS) * effSpeed / eff));
+        if (storedEnergyFe < fePerTick && lineHealthy) {
+            int deficit = Math.min(MAX_INTERNAL_BUFFER_FE - storedEnergyFe, Math.max(fePerTick - storedEnergyFe, MAX_CHARGE_RATE_FE_PER_TICK));
+            storedEnergyFe += WorldNetworkBridge.drainNetworkEnergyUpToFe(serverLevel, worldPosition, deficit);
         }
-        ItemStack result = match.get().value().assemble(craftingInput);
-        if (result.isEmpty() || !canFitOutput(result)) {
-            progressTicks = 0.0;
+        if (storedEnergyFe < fePerTick) {
             if (machineState == MachineState.RUNNING) {
                 machineState = MachineState.IDLE;
                 updateBlockStateFlags(false, false);
             }
             return;
         }
-
-        int fePerTick = Math.max(1, (int) Math.round((CRAFT_ENERGY_FE / (double) CRAFT_TICKS) * speedMultiplier / Math.max(0.1, efficiencyFactor)));
-        if (!WorldNetworkBridge.consumeNetworkEnergyFe(serverLevel, worldPosition, fePerTick)) {
-            if (machineState == MachineState.RUNNING) {
-                machineState = MachineState.IDLE;
-                updateBlockStateFlags(false, false);
-            }
-            return;
-        }
+        storedEnergyFe -= fePerTick;
 
         if (machineState != MachineState.RUNNING) {
             machineState = MachineState.RUNNING;
             updateBlockStateFlags(true, false);
         }
-        progressTicks += speedMultiplier;
+        progressTicks += effSpeed;
         if (progressTicks >= CRAFT_TICKS) {
             progressTicks = 0.0;
             consumeInputs(needed, match.get().value().getRemainingItems(craftingInput));
             insertOutput(result);
-            setChanged();
         }
+        setChanged();
     }
 
     private boolean hasRequiredInputs(Map<Item, Integer> needed) {
@@ -416,8 +487,6 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         return lastFrequencyHz;
     }
 
-    // Because both PowerNode and DataDeviceNode declare getRole() with different return types,
-    // expose DataDeviceNode via a dedicated view method for capability registration!
     private final DataDeviceNode dataEndpointView = new DataDeviceNode() {
         @Override
         public String getNodeId() {
@@ -474,7 +543,7 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         if (menuTypeSupplier == null) {
             return null;
         }
-        return new AutocrafterMenu(menuTypeSupplier.get(), containerId, playerInventory, patternSlots, inputBuffer, outputBuffer, containerData);
+        return new AutocrafterMenu(menuTypeSupplier.get(), containerId, playerInventory, patternSlots, inputBuffer, outputBuffer, containerData, this);
     }
 
     @Override
@@ -485,6 +554,7 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         outputBuffer.serialize(output.child("OutputBuffer"));
         output.putDouble("ProgressTicks", progressTicks);
         output.putDouble("LastVoltageV", lastVoltageV);
+        output.putInt("StoredEnergyFe", storedEnergyFe);
     }
 
     @Override
@@ -495,5 +565,6 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         input.child("OutputBuffer").ifPresent(outputBuffer::deserialize);
         this.progressTicks = input.getDoubleOr("ProgressTicks", 0.0);
         this.lastVoltageV = input.getDoubleOr("LastVoltageV", 0.0);
+        this.storedEnergyFe = Math.clamp(input.getIntOr("StoredEnergyFe", 0), 0, MAX_INTERNAL_BUFFER_FE);
     }
 }

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "syscore:ar_goggles"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "syscore:ar_goggles"
+      }
+    ]
+  }
+}

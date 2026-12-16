@@ -202,17 +202,24 @@ public class PowerNetworkSolver {
 
             double effectiveWatts = consumer.getActivePowerWatts() / Math.max(effFactor, 1e-6);
             PhaseConfig phase = cSpec.phaseConfig();
+            double singlePhaseV = (hasThreePhaseNetwork && busVoltageV > 300.0)
+                    ? (busVoltageV / SQRT_3)
+                    : (busVoltageV > 0.0 ? busVoltageV : SINGLE_PHASE_VOLTAGE_V);
             if (phase == PhaseConfig.THREE_PHASE_N) {
-                double phaseCurrent = (busVoltageV > 0.0) ? effectiveWatts / (SQRT_3 * busVoltageV) : 0.0;
-                ampsL1 += phaseCurrent;
-                ampsL2 += phaseCurrent;
-                ampsL3 += phaseCurrent;
+                if (hasThreePhaseNetwork) {
+                    double phaseCurrent = (busVoltageV > 0.0) ? effectiveWatts / (SQRT_3 * busVoltageV) : 0.0;
+                    ampsL1 += phaseCurrent;
+                    ampsL2 += phaseCurrent;
+                    ampsL3 += phaseCurrent;
+                } else {
+                    ampsL1 += (busVoltageV > 0.0) ? (effectiveWatts / busVoltageV) : 0.0;
+                }
             } else if (phase == PhaseConfig.L1) {
-                ampsL1 += effectiveWatts / SINGLE_PHASE_VOLTAGE_V;
+                ampsL1 += effectiveWatts / singlePhaseV;
             } else if (phase == PhaseConfig.L2) {
-                ampsL2 += effectiveWatts / SINGLE_PHASE_VOLTAGE_V;
+                ampsL2 += effectiveWatts / singlePhaseV;
             } else if (phase == PhaseConfig.L3) {
-                ampsL3 += effectiveWatts / SINGLE_PHASE_VOLTAGE_V;
+                ampsL3 += effectiveWatts / singlePhaseV;
             } else if (phase == PhaseConfig.DC) {
                 ampsL1 += (busVoltageV > 0.0) ? (effectiveWatts / busVoltageV) : 0.0;
             }

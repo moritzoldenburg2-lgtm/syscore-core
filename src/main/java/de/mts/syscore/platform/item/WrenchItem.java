@@ -72,11 +72,22 @@ public class WrenchItem extends Item {
             }
         }
 
-        // 3. Right-Click on a 6-way conduit: toggle clicked arm/side
+        // 3. Right-Click on a 6-way conduit or cable tray: toggle clicked arm/side
         if (be instanceof CableConduitBlockEntity conduitBe) {
             Vec3 localHit = context.getClickLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
             Direction targetSide = CableConduitBlock.resolveHitArmOrFace(localHit, context.getClickedFace());
             boolean connected = conduitBe.toggleSideConnection(targetSide);
+            level.playSound(null, pos, ModSounds.RELAY_CLICK.get(), SoundSource.BLOCKS, 0.7f, connected ? 1.25f : 0.85f);
+            player.sendOverlayMessage(Component.translatable(
+                    connected ? "diagnostic.syscore.wrench_side_connected" : "diagnostic.syscore.wrench_side_disconnected",
+                    targetSide.getName().toUpperCase(Locale.ROOT)
+            ));
+            return InteractionResult.SUCCESS;
+        }
+        if (be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity trayBe) {
+            Vec3 localHit = context.getClickLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
+            Direction targetSide = CableConduitBlock.resolveHitArmOrFace(localHit, context.getClickedFace());
+            boolean connected = trayBe.toggleSideConnection(targetSide);
             level.playSound(null, pos, ModSounds.RELAY_CLICK.get(), SoundSource.BLOCKS, 0.7f, connected ? 1.25f : 0.85f);
             player.sendOverlayMessage(Component.translatable(
                     connected ? "diagnostic.syscore.wrench_side_connected" : "diagnostic.syscore.wrench_side_disconnected",

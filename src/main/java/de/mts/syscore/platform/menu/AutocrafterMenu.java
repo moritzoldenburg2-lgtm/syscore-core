@@ -1,6 +1,9 @@
 package de.mts.syscore.platform.menu;
 
+import de.mts.syscore.core.api.LockoutReason;
 import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.platform.blockentity.AutocrafterBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -8,25 +11,41 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * ContainerMenu for the Autocrafter exposing 3x3 pattern slots, 3x3 input buffer slots,
- * 2x2 output buffer slots, AUTO toggle action, and player inventory.
+ * ContainerMenu for the extended 212x196px Autocrafter UI exposing:
+ * - Zone 1: 3x3 recipe pattern slots (x=22, y=32) + Clear Pattern button action (buttonId=1)
+ * - Live recipe preview item & validity sync
+ * - Zone 2: 3x3 input material storage slots (x=102, y=32)
+ * - Zone 3: 2x2 output slots (x=168, y=32) + AUTO toggle button action (buttonId=0)
+ * - Persistent 8,000 FE 230V AC energy buffer & telemetry sync
+ * - Centered 9x3 player inventory + hotbar (x=25).
  */
 public class AutocrafterMenu extends AbstractContainerMenu {
 
-    public static final int DATA_COUNT = 2;
+    public static final int DATA_COUNT = 11;
     public static final int PATTERN_COUNT = 9;
     public static final int INPUT_COUNT = 9;
     public static final int OUTPUT_COUNT = 4;
     public static final int TOTAL_MACHINE_SLOTS = PATTERN_COUNT + INPUT_COUNT + OUTPUT_COUNT;
-    public static final int PLAYER_INV_Y = 92;
-    public static final int HOTBAR_Y = 150;
+
+    public static final int PATTERN_X = 22;
+    public static final int INPUT_X = 102;
+    public static final int OUTPUT_X = 168;
+    public static final int GRID_Y = 32;
+
+    public static final int PLAYER_INV_X = 25;
+    public static final int PLAYER_INV_Y = 114;
+    public static final int HOTBAR_Y = 172;
 
     private final ContainerData data;
+    private final @Nullable AutocrafterBlockEntity serverBlockEntity;
 
     public AutocrafterMenu(MenuType<?> menuType, int containerId, Inventory playerInventory) {
         this(
@@ -36,7 +55,8 @@ public class AutocrafterMenu extends AbstractContainerMenu {
                 new ItemStacksResourceHandler(PATTERN_COUNT),
                 new ItemStacksResourceHandler(INPUT_COUNT),
                 new ItemStacksResourceHandler(OUTPUT_COUNT),
-                new SimpleContainerData(DATA_COUNT)
+                new SimpleContainerData(DATA_COUNT),
+                null
         );
     }
 
@@ -49,27 +69,41 @@ public class AutocrafterMenu extends AbstractContainerMenu {
             ItemStacksResourceHandler outputBuffer,
             ContainerData data
     ) {
+        this(menuType, containerId, playerInventory, patternSlots, inputBuffer, outputBuffer, data, null);
+    }
+
+    public AutocrafterMenu(
+            MenuType<?> menuType,
+            int containerId,
+            Inventory playerInventory,
+            ItemStacksResourceHandler patternSlots,
+            ItemStacksResourceHandler inputBuffer,
+            ItemStacksResourceHandler outputBuffer,
+            ContainerData data,
+            @Nullable AutocrafterBlockEntity serverBlockEntity
+    ) {
         super(menuType, containerId);
         this.data = data;
+        this.serverBlockEntity = serverBlockEntity;
         checkContainerDataCount(data, DATA_COUNT);
         addDataSlots(data);
 
-        // 3x3 pattern slots (left)
+        // Zone 1: 3x3 recipe pattern slots
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                addSlot(new ResourceHandlerSlot(patternSlots, patternSlots::set, row * 3 + col, 8 + col * 18, 22 + row * 18));
+                addSlot(new ResourceHandlerSlot(patternSlots, patternSlots::set, row * 3 + col, PATTERN_X + col * 18, GRID_Y + row * 18));
             }
         }
-        // 3x3 input buffer (center)
+        // Zone 2: 3x3 input material storage buffer
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                addSlot(new ResourceHandlerSlot(inputBuffer, inputBuffer::set, row * 3 + col, 68 + col * 18, 22 + row * 18));
+                addSlot(new ResourceHandlerSlot(inputBuffer, inputBuffer::set, row * 3 + col, INPUT_X + col * 18, GRID_Y + row * 18));
             }
         }
-        // 2x2 output buffer (right — extraction only)
+        // Zone 3: 2x2 crafted output buffer (extraction only)
         for (int row = 0; row < 2; row++) {
             for (int col = 0; col < 2; col++) {
-                addSlot(new ResourceHandlerSlot(outputBuffer, outputBuffer::set, row * 2 + col, 132 + col * 18, 22 + row * 18) {
+                addSlot(new ResourceHandlerSlot(outputBuffer, outputBuffer::set, row * 2 + col, OUTPUT_X + col * 18, GRID_Y + row * 18) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
@@ -78,14 +112,14 @@ public class AutocrafterMenu extends AbstractContainerMenu {
             }
         }
 
-        // Player inventory (3 rows + hotbar)
+        // Centered player inventory (3 rows + hotbar)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, PLAYER_INV_Y + row * 18));
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, PLAYER_INV_X + col * 18, PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, 8 + col * 18, HOTBAR_Y));
+            addSlot(new Slot(playerInventory, col, PLAYER_INV_X + col * 18, HOTBAR_Y));
         }
     }
 
@@ -98,10 +132,69 @@ public class AutocrafterMenu extends AbstractContainerMenu {
         return MachineState.values()[idx];
     }
 
+    public LockoutReason getLockoutReason() {
+        int idx = Math.clamp(data.get(2), 0, LockoutReason.values().length - 1);
+        return LockoutReason.values()[idx];
+    }
+
+    public float getProgressRatio() {
+        int target = data.get(4);
+        if (target <= 0) {
+            return 0.0f;
+        }
+        return Math.clamp((float) data.get(3) / (float) target, 0.0f, 1.0f);
+    }
+
+    public int getStoredEnergyFe() {
+        return Math.max(0, data.get(5));
+    }
+
+    public int getMaxEnergyFe() {
+        return AutocrafterBlockEntity.MAX_INTERNAL_BUFFER_FE;
+    }
+
+    public float getEnergyRatio() {
+        return Math.clamp((float) getStoredEnergyFe() / (float) getMaxEnergyFe(), 0.0f, 1.0f);
+    }
+
+    public double getVoltageV() {
+        return data.get(6);
+    }
+
+    public double getCurrentA() {
+        return data.get(7) / 10.0;
+    }
+
+    public double getFrequencyHz() {
+        return data.get(8) / 10.0;
+    }
+
+    public int getPatternState() {
+        return (data.get(10) >> 8) & 0x3;
+    }
+
+    public ItemStack getPreviewResultStack() {
+        int rawId = data.get(9);
+        int count = data.get(10) & 0xFF;
+        if (rawId <= 0 || count <= 0) {
+            return ItemStack.EMPTY;
+        }
+        Item item = BuiltInRegistries.ITEM.byId(rawId);
+        if (item == Items.AIR) {
+            return ItemStack.EMPTY;
+        }
+        return new ItemStack(item, count);
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (id == 0) {
             data.set(0, isEnabledFlag() ? 0 : 1);
+            broadcastChanges();
+            return true;
+        }
+        if (id == 1 && serverBlockEntity != null) {
+            serverBlockEntity.clearPatternToPlayer(player);
             broadcastChanges();
             return true;
         }

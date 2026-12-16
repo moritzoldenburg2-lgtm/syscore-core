@@ -1,0 +1,31 @@
+{
+  "chapterId": "03_power_and_cabling",
+  "namespace": "syscore",
+  "sortOrder": 3,
+  "title": "3. 230V & Cabling",
+  "category": "engineering",
+  "pages": [
+    {
+      "title": "230V AC / 50Hz Grid & Energy Buffers",
+      "iconItemId": "syscore:power_cable_230v",
+      "cards": [
+        { "item": "syscore:solid_fuel_generator", "label": "230V Generator", "sub": "230V / 50Hz Source" },
+        { "item": "syscore:power_cable_230v", "label": "230V Power Cable", "sub": "32 A Rated Current" },
+        { "item": "syscore:creative_power_source", "label": "Creative Source", "sub": "Test Supply" },
+        { "item": "syscore:network_tester", "label": "Network Tester", "sub": "Inspect V / A / Hz" }
+      ],
+      "body": "• All SysCore Core machines operate directly on 230V AC (50 Hz, 32 A per single cable) without requiring separate converters or transformers.\n• Every machine includes a persistent internal smoothing capacitor (8,000–32,000 FE): disconnecting a cable keeps the stored energy intact in the vertical bar!"
+    },
+    {
+      "title": "Cable Tray: Clean Electrical & IT Bundling",
+      "iconItemId": "syscore:cable_tray",
+      "cards": [
+        { "item": "syscore:cable_tray", "label": "Cable Tray", "sub": "Up to 8 Strands" },
+        { "item": "syscore:power_cable_230v", "label": "+230V Strand", "sub": "+32 A per Strand" },
+        { "item": "syscore:copper_data_cable", "label": "+Cat Data Strand", "sub": "IT in Same Tray" },
+        { "item": "syscore:basic_network_switch", "label": "Network Switch", "sub": "4,000 Mbps Star" }
+      ],
+      "body": "• Right-click a Cable Tray with 230V Power Cables or Copper Data Cables to route up to 8 neat parallel strands inside one steel U-channel (Sneak + Right-click empty-handed removes the last strand).\n• Parallel 230V strands sum their ampacity (e.g. 2x = 64 A).\n• Fluid pipes always run separately from electrical/IT cable trays."
+    }
+  ]
+}

@@ -5,6 +5,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -16,13 +19,22 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Data-driven JSON manual registry supporting bilingual (de_de / en_us) chapters from core and add-ons.
+ * Data-driven JSON manual registry supporting bilingual ({@code de_de} / {@code en_us}) illustrated
+ * tutorial chapters from SysCore Core and add-ons, including automatic classpath bootstrap on clients.
  */
 public class ManualRegistry {
 
     private static final ManualRegistry INSTANCE = new ManualRegistry();
     private static final Gson GSON = new Gson();
     private static final String FALLBACK_LANG = "en_us";
+
+    private static final List<String> BUILTIN_CHAPTER_FILES = List.of(
+            "01_getting_started.json",
+            "02_workbench_and_autocrafter.json",
+            "03_power_and_cabling.json",
+            "04_machines_and_processing.json",
+            "05_fluids_and_elements.json"
+    );
 
     private final Map<String, Map<String, ManualChapter>> chaptersByLang = new LinkedHashMap<>();
 
@@ -63,7 +75,22 @@ public class ManualRegistry {
                 String pBody = requireString(p, "body");
                 Optional<String> icon = optionalString(p, "iconItemId");
                 Optional<String> recipe = optionalString(p, "recipeId");
-                pages.add(new ManualPage(pTitle, pBody, icon, recipe));
+                List<ManualPage.ShowcaseCard> cards = new ArrayList<>();
+                if (p.has("cards") && p.get("cards").isJsonArray()) {
+                    for (JsonElement cEl : p.getAsJsonArray("cards")) {
+                        if (!cEl.isJsonObject()) {
+                            continue;
+                        }
+                        JsonObject cObj = cEl.getAsJsonObject();
+                        Optional<String> item = optionalString(cObj, "item");
+                        Optional<String> label = optionalString(cObj, "label");
+                        String sub = optionalString(cObj, "sub").orElse("");
+                        if (item.isPresent() && label.isPresent()) {
+                            cards.add(new ManualPage.ShowcaseCard(item.get(), label.get(), sub));
+                        }
+                    }
+                }
+                pages.add(new ManualPage(pTitle, pBody, icon, recipe, cards));
             }
         }
         registerChapter(langCode, new ManualChapter(chapterId, namespace, sortOrder, title, category, pages));
@@ -71,7 +98,13 @@ public class ManualRegistry {
 
     public List<ManualChapter> getChapters(String langCode) {
         String normLang = (langCode == null || langCode.isBlank()) ? FALLBACK_LANG : langCode.toLowerCase(Locale.ROOT);
+        if (chaptersByLang.isEmpty()) {
+            ensureBuiltinChaptersLoaded();
+        }
         Map<String, ManualChapter> map = chaptersByLang.get(normLang);
+        if ((map == null || map.isEmpty()) && normLang.startsWith("de_")) {
+            map = chaptersByLang.get("de_de");
+        }
         if (map == null || map.isEmpty()) {
             map = chaptersByLang.get(FALLBACK_LANG);
         }
@@ -83,6 +116,20 @@ public class ManualRegistry {
                 .thenComparing(ManualChapter::namespace)
                 .thenComparing(ManualChapter::chapterId));
         return Collections.unmodifiableList(sorted);
+    }
+
+    public void ensureBuiltinChaptersLoaded() {
+        for (String lang : List.of("de_de", "en_us")) {
+            for (String file : BUILTIN_CHAPTER_FILES) {
+                String path = "/data/syscore/syscore_manual/" + lang + "/" + file;
+                try (InputStream in = ManualRegistry.class.getResourceAsStream(path)) {
+                    if (in != null) {
+                        loadFromJson(lang, new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                    }
+                } catch (IOException | RuntimeException ignored) {
+                }
+            }
+        }
     }
 
     public void clear() {

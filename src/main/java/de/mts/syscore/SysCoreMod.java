@@ -88,8 +88,8 @@ public class SysCoreMod {
                 List.of(
                         new PatternRequirement(
                                 new NodePos(0, 0, 0),
-                                Set.of("syscore:fe_converter"),
-                                "syscore:fe_converter",
+                                Set.of("syscore:solid_fuel_generator"),
+                                "syscore:solid_fuel_generator",
                                 true,
                                 false,
                                 Map.of()

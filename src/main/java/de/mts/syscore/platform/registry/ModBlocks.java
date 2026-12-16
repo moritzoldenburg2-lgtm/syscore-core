@@ -8,9 +8,9 @@ import de.mts.syscore.platform.block.AutocrafterBlock;
 import de.mts.syscore.platform.block.BasicFluidTankBlock;
 import de.mts.syscore.platform.block.BasicNetworkSwitchBlock;
 import de.mts.syscore.platform.block.CableConduitBlock;
+import de.mts.syscore.platform.block.CableTrayBlock;
 import de.mts.syscore.platform.block.CreativePowerSourceBlock;
 import de.mts.syscore.platform.block.ExtendedWorkbenchBlock;
-import de.mts.syscore.platform.block.FeConverterBlock;
 import de.mts.syscore.platform.block.ProcessMachineBlock;
 import de.mts.syscore.platform.block.SolidFuelGeneratorBlock;
 import de.mts.syscore.platform.block.Tier1MachineBlock;
@@ -28,9 +28,9 @@ public final class ModBlocks {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SysCoreConstants.MOD_ID);
 
-    // 3D 6-Way Conduits (Power, Data, Fluid/Gas)
-    public static final DeferredBlock<CableConduitBlock> UNIVERSAL_CABLE_400V = BLOCKS.registerBlock(
-            "universal_cable_400v",
+    // 3D 6-Way Conduits & Pure Electrical/IT Cable Tray (230V AC Power, 1 Gbps Data, Fluid/Gas Pipe, Kabelkanal)
+    public static final DeferredBlock<CableConduitBlock> POWER_CABLE_230V = BLOCKS.registerBlock(
+            "power_cable_230v",
             props -> new CableConduitBlock(props, MediumType.POWER, ModBlockEntities.CABLE_CONDUIT),
             ModBlocks::conduitProperties
     );
@@ -47,16 +47,16 @@ public final class ModBlocks {
             ModBlocks::conduitProperties
     );
 
-    // Network, Power & Fluid Storage Infrastructure
+    public static final DeferredBlock<CableTrayBlock> CABLE_TRAY = BLOCKS.registerBlock(
+            "cable_tray",
+            props -> new CableTrayBlock(props, ModBlockEntities.CABLE_TRAY),
+            ModBlocks::conduitProperties
+    );
+
+    // Network, 230V AC Power & Transparent Sight-Glass Fluid/Gas Storage Infrastructure
     public static final DeferredBlock<BasicNetworkSwitchBlock> BASIC_NETWORK_SWITCH = BLOCKS.registerBlock(
             "basic_network_switch",
             props -> new BasicNetworkSwitchBlock(props, ModBlockEntities.BASIC_NETWORK_SWITCH),
-            ModBlocks::machineProperties
-    );
-
-    public static final DeferredBlock<FeConverterBlock> FE_CONVERTER = BLOCKS.registerBlock(
-            "fe_converter",
-            props -> new FeConverterBlock(props, ModBlockEntities.FE_CONVERTER),
             ModBlocks::machineProperties
     );
 
@@ -75,17 +75,17 @@ public final class ModBlocks {
     public static final DeferredBlock<BasicFluidTankBlock> BASIC_FLUID_TANK = BLOCKS.registerBlock(
             "basic_fluid_tank",
             props -> new BasicFluidTankBlock(props, ModBlockEntities.BASIC_FLUID_TANK),
-            ModBlocks::machineProperties
+            props -> machineProperties(props).noOcclusion()
     );
 
-    // 5 Mechanical Tier-1 Single-Block Machines (400V / 50Hz)
+    // 5 Mechanical Tier-1 Single-Block Machines (230V / 50Hz AC)
     public static final DeferredBlock<Tier1MachineBlock> CRUSHER = registerTier1Machine("crusher", Tier1MachineType.CRUSHER);
     public static final DeferredBlock<Tier1MachineBlock> PLATE_BENDER = registerTier1Machine("plate_bender", Tier1MachineType.PLATE_BENDER);
     public static final DeferredBlock<Tier1MachineBlock> WIREMILL = registerTier1Machine("wiremill", Tier1MachineType.WIREMILL);
     public static final DeferredBlock<Tier1MachineBlock> ELECTRIC_FURNACE = registerTier1Machine("electric_furnace", Tier1MachineType.ELECTRIC_FURNACE);
     public static final DeferredBlock<Tier1MachineBlock> ASSEMBLER = registerTier1Machine("assembler", Tier1MachineType.ASSEMBLER);
 
-    // 6 Chemical, Thermal, Cryogenic & Nuclear Tier-1 Process Machines (400V / 50Hz)
+    // 6 Chemical, Thermal, Cryogenic & Nuclear Tier-1 Process Machines (230V / 50Hz AC)
     public static final DeferredBlock<ProcessMachineBlock> ARC_SMELTER = registerProcessMachine("arc_smelter", ProcessMachineType.ARC_SMELTER);
     public static final DeferredBlock<ProcessMachineBlock> FLUID_CASTER = registerProcessMachine("fluid_caster", ProcessMachineType.FLUID_CASTER);
     public static final DeferredBlock<ProcessMachineBlock> ELECTROLYZER = registerProcessMachine("electrolyzer", ProcessMachineType.ELECTROLYZER);

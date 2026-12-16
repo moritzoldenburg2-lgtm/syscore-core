@@ -9,14 +9,18 @@ import de.mts.syscore.platform.client.ui.SysCoreTabButton.DockEdge;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme.GhostIcon;
 import de.mts.syscore.platform.menu.ExtendedWorkbenchMenu;
+import de.mts.syscore.platform.menu.ExtendedWorkbenchMenu.AdjacentGridShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -24,32 +28,32 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Tinkers'-Construct-inspired 3-panel Industrial Slate screen for the Extended Workbench
- * enforcing 100% strict Section 4 pixel geometry:
- * - 8px outer padding, >= 4px spacing between functional groups
- * - Standard 22x22px docked side tabs (with 1px micro-chamfered outer corners merging seamlessly into PANEL_BASE)
- * - Standard 16x16px icon buttons
- * - Left Panel (124px): Adjacent N/E/S/W inventories with 6x5 scrollable live slot view
- * - Center Panel (176px): Persistent 3x3 crafting grid, 16x16 Clear button, 22x15 crafting arrow, 26x26 focus output
- * - Right Panel (124px): Recipe Presets displaying BOTH the 3x3 input items AND the resulting output item & count.
+ * Tinkers'-Construct-inspired 3-panel Industrial Slate screen for the Extended Workbench:
+ * - Left Panel (Dynamic size, flush against center): Up to 9x6 (54 slots = full Double Chest on 1 page without scrolling!),
+ *   dynamically shrinking to 9x3 (Single/Ender Chest), 5x1 (Hopper), 3x1 (Furnace), or 3x3 (Dispenser).
+ * - Center Panel (176x188): Persistent 3x3 crafting grid, Clear button, 22x15 arrow, 26x26 focus output.
+ * - Right Panel (132x188): All 8 Recipe Presets (#1..#8) stacked vertically on one page with clear Input -> Output icons,
+ *   instant 1-click Save/Overwrite, and full JEI exclusion bounds via {@link #getExtraGuiAreas()}.
  */
 public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWorkbenchMenu> {
 
-    private static final int SIDE_PANEL_WIDTH = 124;
-    private static final int MAIN_WIDTH = 176;
-    private static final int MAIN_HEIGHT = 172;
+    public static final int RIGHT_PANEL_WIDTH = 132;
+    private static final int MAIN_WIDTH = ExtendedWorkbenchMenu.MAIN_WIDTH;
+    private static final int MAIN_HEIGHT = ExtendedWorkbenchMenu.MAIN_HEIGHT;
     private static final int TAB_SIZE = 22;
-    private static final int PRESETS_PER_PAGE = 4;
+    private static final int PRESET_COUNT = ExtendedWorkbenchBlockEntity.PRESET_COUNT; // All 8 stacked vertically!
+    private static final int PRESET_START_Y = 37;
+    private static final int PRESET_ROW_STEP = 18;
+    private static final int PRESET_CARD_H = 16;
     private static final String[] SIDE_BADGES = {"N", "E", "S", "W"};
 
     private boolean saveMode = false;
-    private int presetPage = 0; // 0 -> presets 1..4, 1 -> presets 5..8
     private boolean sideDockedTabs = true;
 
     private final SysCoreTabButton[] sideTabs = new SysCoreTabButton[4];
     private SysCoreButton scrollUpButton;
     private SysCoreButton scrollDownButton;
-    private final SysCoreButton[] deletePresetButtons = new SysCoreButton[PRESETS_PER_PAGE];
+    private final SysCoreButton[] deletePresetButtons = new SysCoreButton[PRESET_COUNT];
 
     public ExtendedWorkbenchScreen(ExtendedWorkbenchMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, MAIN_WIDTH, MAIN_HEIGHT);
@@ -60,24 +64,18 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
         super.init();
         int x = this.leftPos;
         int y = this.topPos;
-        int leftX = x - SIDE_PANEL_WIDTH;
         int rightX = x + MAIN_WIDTH;
 
-        // Dock 22x22px N/E/S/W tabs flush to the left outer edge of the Left Panel (or top edge on narrow windows)
-        this.sideDockedTabs = (leftX - TAB_SIZE) >= 2;
+        // N/E/S/W 22x22px side tabs dynamically repositioned in refreshWidgetPositions() to hug the dynamic Left Panel!
         for (int i = 0; i < 4; i++) {
             final int sideIdx = i;
             Direction dir = ExtendedWorkbenchBlockEntity.HORIZONTAL_CHEST_SIDES.get(sideIdx);
-            int tabX = sideDockedTabs ? (leftX - TAB_SIZE + 1) : (leftX + 8 + i * (TAB_SIZE + 4));
-            int tabY = sideDockedTabs ? (y + 26 + i * (TAB_SIZE + 4)) : (y - TAB_SIZE + 1);
-            DockEdge edge = sideDockedTabs ? DockEdge.LEFT : DockEdge.TOP;
-
             SysCoreTabButton tab = new SysCoreTabButton(
-                    tabX,
-                    tabY,
+                    x - 116 - TAB_SIZE + 1,
+                    y + 22 + i * (TAB_SIZE + 2),
                     TAB_SIZE,
                     TAB_SIZE,
-                    edge,
+                    DockEdge.LEFT,
                     Component.literal(SIDE_BADGES[i]),
                     b -> sendMenuButton(ExtendedWorkbenchMenu.BTN_SELECT_SIDE_BASE + sideIdx)
             ).withSelected(() -> menu.isSideConnected(sideIdx) && menu.getSelectedSideIndex() == sideIdx)
@@ -88,49 +86,36 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
             sideTabs[i] = addRenderableWidget(tab);
         }
 
-        // Standard 16x16px scroll icon-buttons in Left Panel footer (8px right padding, 4px button spacing)
+        // Scroll buttons (ONLY visible when a >54-slot modded crate is connected!)
         scrollUpButton = addRenderableWidget(new SysCoreButton(
-                leftX + 80, y + 122, 16, 16, Component.literal("▲"),
+                x - 44, y + 146, 16, 16, Component.literal("▲"),
                 b -> sendMenuButton(ExtendedWorkbenchMenu.BTN_ADJ_SCROLL_UP)
         ));
         scrollDownButton = addRenderableWidget(new SysCoreButton(
-                leftX + 100, y + 122, 16, 16, Component.literal("▼"),
+                x - 24, y + 146, 16, 16, Component.literal("▼"),
                 b -> sendMenuButton(ExtendedWorkbenchMenu.BTN_ADJ_SCROLL_DOWN)
         ));
 
-        // Center Panel: Standard 16x16px Clear Grid icon-button ('C'), >= 4px spacing from grid and arrow
+        // Center Panel: 16x16px Clear Grid icon-button ('C')
         addRenderableWidget(new SysCoreButton(
-                x + 98, y + 22, 16, 16, Component.literal("C"),
+                x + 98, y + 28, 16, 16, Component.literal("C"),
                 b -> sendMenuButton(ExtendedWorkbenchMenu.BTN_CLEAR_GRID)
         ));
 
-        // Right Panel: 8px outer padding, 16px button height, exact 4px gaps (48 + 4 + 26 + 4 + 26 = 108px = 124 - 16)
+        // Right Panel: Save toggle button in toolbar above the 8 stacked preset rows
         addRenderableWidget(new SysCoreButton(
-                rightX + 8, y + 22, 48, 16, Component.translatable("ui.syscore.workbench.save"),
+                rightX + 8, y + 21, 56, 14, Component.translatable("ui.syscore.workbench.save"),
                 b -> saveMode = !saveMode
         ).withActiveToggle(() -> saveMode));
 
-        addRenderableWidget(new SysCoreButton(
-                rightX + 60, y + 22, 26, 16, Component.literal("1-4"),
-                b -> presetPage = 0
-        ).withActiveToggle(() -> presetPage == 0));
-
-        addRenderableWidget(new SysCoreButton(
-                rightX + 90, y + 22, 26, 16, Component.literal("5-8"),
-                b -> presetPage = 1
-        ).withActiveToggle(() -> presetPage == 1));
-
-        // Standard 16x16px Delete ('x') icon-button on each populated preset card
-        for (int row = 0; row < PRESETS_PER_PAGE; row++) {
-            final int localRow = row;
+        // Compact 12x12px Delete ('×') button on each of the 8 vertical preset rows
+        for (int row = 0; row < PRESET_COUNT; row++) {
+            final int presetIdx = row;
             int cardX = rightX + 8;
-            int cardY = y + 42 + row * 31;
+            int cardY = y + PRESET_START_Y + row * PRESET_ROW_STEP;
             deletePresetButtons[row] = addRenderableWidget(new SysCoreButton(
-                    cardX + 88, cardY + 6, 16, 16, Component.literal("×"),
-                    b -> {
-                        int presetIdx = presetPage * PRESETS_PER_PAGE + localRow;
-                        sendMenuButton(ExtendedWorkbenchMenu.BTN_DELETE_PRESET_BASE + presetIdx);
-                    }
+                    cardX + 102, cardY + 2, 12, 12, Component.literal("×"),
+                    b -> sendMenuButton(ExtendedWorkbenchMenu.BTN_DELETE_PRESET_BASE + presetIdx)
             ).withCriticalSemantic(true));
         }
 
@@ -138,26 +123,62 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
     }
 
     private void refreshWidgetStates() {
+        AdjacentGridShape shape = menu.getCurrentAdjacentGridShape();
+        int leftPanelW = shape.panelWidth();
+        int leftX = this.leftPos - leftPanelW;
+        int y = this.topPos;
+
+        // Dock N/E/S/W tabs on TOP of Left Panel when Left Panel is narrow/short or near left screen edge, else LEFT edge
+        this.sideDockedTabs = shape.panelHeight() >= 114 && (leftX - TAB_SIZE) >= 2;
         for (int i = 0; i < 4; i++) {
             if (sideTabs[i] != null) {
                 sideTabs[i].active = menu.isSideConnected(i);
+                int tx = sideDockedTabs ? (leftX - TAB_SIZE + 1) : (leftX + 4 + i * (TAB_SIZE + 2));
+                int ty = sideDockedTabs ? (y + 20 + i * (TAB_SIZE + 2)) : (y - TAB_SIZE + 1);
+                sideTabs[i].setPosition(tx, ty);
             }
         }
+
+        boolean showScroll = shape.scrollable();
         if (scrollUpButton != null) {
-            scrollUpButton.active = menu.getAdjScrollRow() > 0;
+            scrollUpButton.visible = showScroll;
+            scrollUpButton.active = showScroll && menu.getAdjScrollRow() > 0;
+            scrollUpButton.setPosition(this.leftPos - 44, y + shape.panelHeight() - 20);
         }
         if (scrollDownButton != null) {
-            scrollDownButton.active = menu.getAdjScrollRow() < menu.getMaxAdjScrollRow();
+            scrollDownButton.visible = showScroll;
+            scrollDownButton.active = showScroll && menu.getAdjScrollRow() < menu.getMaxAdjScrollRow();
+            scrollDownButton.setPosition(this.leftPos - 24, y + shape.panelHeight() - 20);
         }
+
         ExtendedWorkbenchBlockEntity be = menu.getBlockEntity();
-        for (int row = 0; row < PRESETS_PER_PAGE; row++) {
+        for (int row = 0; row < PRESET_COUNT; row++) {
             if (deletePresetButtons[row] != null) {
-                int presetIdx = presetPage * PRESETS_PER_PAGE + row;
-                boolean populated = be != null && be.hasPreset(presetIdx);
+                boolean populated = be != null && be.hasPreset(row);
                 deletePresetButtons[row].visible = populated;
                 deletePresetButtons[row].active = populated;
             }
         }
+    }
+
+    /**
+     * Exposes the dynamic Left Adjacent Inventory Panel (+ N/E/S/W tabs) and Right Recipe Presets Panel
+     * so JEI shifts its item list overlay cleanly out of the way!
+     */
+    public List<Rect2i> getExtraGuiAreas() {
+        AdjacentGridShape shape = menu.getCurrentAdjacentGridShape();
+        int leftX = this.leftPos - shape.panelWidth();
+        int tabPadLeft = sideDockedTabs ? TAB_SIZE : 0;
+        int tabPadTop = sideDockedTabs ? 0 : TAB_SIZE;
+        List<Rect2i> areas = new ArrayList<>(2);
+        areas.add(new Rect2i(
+                leftX - tabPadLeft,
+                this.topPos - tabPadTop,
+                shape.panelWidth() + tabPadLeft,
+                Math.max(shape.panelHeight(), sideDockedTabs ? 114 : shape.panelHeight()) + tabPadTop
+        ));
+        areas.add(new Rect2i(this.leftPos + MAIN_WIDTH, this.topPos, RIGHT_PANEL_WIDTH, MAIN_HEIGHT));
+        return areas;
     }
 
     private void sendMenuButton(int buttonId) {
@@ -180,27 +201,33 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
         int x = this.leftPos;
         int y = this.topPos;
 
-        drawLeftAdjacentPanel(gui, x - SIDE_PANEL_WIDTH, y);
+        drawLeftAdjacentPanel(gui, x, y);
         drawCenterWorkbenchPanel(gui, x, y);
         drawRightPresetsPanel(gui, x + MAIN_WIDTH, y, mouseX, mouseY);
     }
 
-    private void drawLeftAdjacentPanel(GuiGraphicsExtractor gui, int lx, int ly) {
-        SysCoreUiTheme.drawIndustrialFrame(gui, lx, ly, SIDE_PANEL_WIDTH, MAIN_HEIGHT);
+    private void drawLeftAdjacentPanel(GuiGraphicsExtractor gui, int centerLeftX, int ly) {
+        AdjacentGridShape shape = menu.getCurrentAdjacentGridShape();
+        int panelW = shape.panelWidth();
+        int panelH = shape.panelHeight();
+        int lx = centerLeftX - panelW;
+
+        SysCoreUiTheme.drawIndustrialFrame(gui, lx, ly, panelW, panelH);
 
         int connectedCount = menu.getAdjacentInventoryCount();
         MachineState connState = connectedCount > 0 ? MachineState.RUNNING : MachineState.IDLE;
-        SysCoreUiTheme.drawHeaderStatusLed(gui, lx, ly, SIDE_PANEL_WIDTH, connState);
+        SysCoreUiTheme.drawHeaderStatusLed(gui, lx, ly, panelW, connState);
 
         ExtendedWorkbenchBlockEntity be = menu.getBlockEntity();
         Component leftHeader;
+        int maxTitleW = Math.max(24, panelW - 24);
         if (connectedCount > 0 && be != null) {
             Direction dir = menu.getSelectedDirection();
             String badge = SIDE_BADGES[menu.getSelectedSideIndex()];
             String blockTitle = be.getAdjacentBlockName(dir).getString();
             String combined = badge + ": " + blockTitle;
-            if (this.font.width(combined) > 96) {
-                while (combined.length() > 4 && this.font.width(combined + "…") > 96) {
+            if (this.font.width(combined) > maxTitleW) {
+                while (combined.length() > 3 && this.font.width(combined + "…") > maxTitleW) {
                     combined = combined.substring(0, combined.length() - 1);
                 }
                 combined = combined + "…";
@@ -212,33 +239,24 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
         SysCoreUiTheme.drawHeaderTitle(gui, this.font, leftHeader, lx, ly);
 
         int totalAdjSlots = menu.getSelectedAdjacentSlotCount();
-        if (totalAdjSlots > 0) {
-            for (int r = 0; r < ExtendedWorkbenchMenu.ADJ_ROWS; r++) {
-                for (int c = 0; c < ExtendedWorkbenchMenu.ADJ_COLS; c++) {
-                    int visIdx = r * ExtendedWorkbenchMenu.ADJ_COLS + c;
-                    int sx = this.leftPos + ExtendedWorkbenchMenu.ADJ_SLOTS_X + c * 18;
-                    int sy = this.topPos + ExtendedWorkbenchMenu.ADJ_SLOTS_Y + r * 18;
-                    if (menu.isAdjacentVisualSlotActive(visIdx)) {
-                        SysCoreUiTheme.drawSlotFrame(gui, sx, sy);
-                    } else {
-                        gui.fill(sx - 1, sy - 1, sx + 17, sy + 17, SysCoreUiTheme.BTN_DISABLED_BG);
-                        gui.outline(sx - 1, sy - 1, 18, 18, SysCoreUiTheme.BORDER_DEEP);
-                    }
+        if (totalAdjSlots > 0 && shape.cols() > 0) {
+            // Draw ONLY the active container slots (e.g. 3 for Furnace, 5 for Hopper, 27 for Chest/EnderChest, 54 for Double Chest!)
+            for (int i = ExtendedWorkbenchMenu.ADJ_SLOT_START;
+                 i < ExtendedWorkbenchMenu.ADJ_SLOT_START + ExtendedWorkbenchMenu.ADJ_VISIBLE_SLOTS && i < menu.slots.size();
+                 i++) {
+                Slot slot = menu.slots.get(i);
+                if (slot.isActive()) {
+                    SysCoreUiTheme.drawSlotFrame(gui, this.leftPos + slot.x, this.topPos + slot.y);
                 }
             }
-            int firstSlot = menu.getAdjScrollRow() * ExtendedWorkbenchMenu.ADJ_COLS + 1;
-            int lastSlot = Math.min(totalAdjSlots, firstSlot + ExtendedWorkbenchMenu.ADJ_VISIBLE_SLOTS - 1);
-            String footer = firstSlot + "-" + lastSlot + " / " + totalAdjSlots;
-            gui.text(this.font, footer, lx + 8, ly + 126, SysCoreUiTheme.TEXT_SECONDARY, false);
-
-            SysCoreUiTheme.drawInventoryDivider(gui, lx, ly + 143, SIDE_PANEL_WIDTH);
-            String countVal = String.valueOf(connectedCount);
-            gui.text(this.font, countVal, lx + 8, ly + 152, SysCoreUiTheme.ACCENT_GLOW, false);
-            gui.text(this.font, " N/E/S/W", lx + 8 + this.font.width(countVal), ly + 152, SysCoreUiTheme.TEXT_SECONDARY, false);
+            if (shape.scrollable()) {
+                int firstSlot = menu.getAdjScrollRow() * shape.cols() + 1;
+                int lastSlot = Math.min(totalAdjSlots, firstSlot + ExtendedWorkbenchMenu.ADJ_VISIBLE_SLOTS - 1);
+                gui.text(this.font, firstSlot + "-" + lastSlot + "/" + totalAdjSlots, lx + 8, ly + panelH - 16, SysCoreUiTheme.TEXT_SECONDARY, false);
+            }
         } else {
-            // Industrial Slate N/E/S/W compass port diagram when no horizontal chest is connected
-            int cx = lx + SIDE_PANEL_WIDTH / 2;
-            int cy = ly + 72;
+            int cx = lx + panelW / 2;
+            int cy = ly + 62;
             gui.fill(cx - 10, cy - 10, cx + 10, cy + 10, SysCoreUiTheme.SURFACE_ELEVATED);
             gui.outline(cx - 10, cy - 10, 20, 20, SysCoreUiTheme.BORDER_DEEP);
             SysCoreUiTheme.drawGhostIcon(gui, cx - 8, cy - 8, GhostIcon.CRAFT_GRID);
@@ -249,7 +267,7 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
             drawPortBox(gui, cx + 14, cy - 5, "E");
 
             Component noChest = Component.translatable("ui.syscore.workbench.no_chest");
-            gui.centeredText(this.font, noChest, cx, ly + 106, SysCoreUiTheme.TEXT_SECONDARY);
+            gui.centeredText(this.font, noChest, cx, ly + 96, SysCoreUiTheme.TEXT_SECONDARY);
         }
     }
 
@@ -267,7 +285,6 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
                 : MachineState.IDLE;
         SysCoreUiTheme.drawHeaderStatusLed(gui, x, y, MAIN_WIDTH, wbState);
 
-        // 3x3 persistent crafting grid input slots + Ghost-Icons when empty
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
                 int slotIdx = r * 3 + c;
@@ -280,10 +297,8 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
             }
         }
 
-        // Angular 22x15 crafting progress/ready arrow (4px below 16x16 Clear button)
-        SysCoreUiTheme.drawProgressArrow(gui, x + 95, y + 42, menu.hasCraftingResult() ? 1.0f : 0.0f);
+        SysCoreUiTheme.drawProgressArrow(gui, x + 95, y + 48, menu.hasCraftingResult() ? 1.0f : 0.0f);
 
-        // 26x26 elevated focus Output-Slot with #E0A82E semantic output marker
         int outX = x + ExtendedWorkbenchMenu.RESULT_X;
         int outY = y + ExtendedWorkbenchMenu.RESULT_Y;
         SysCoreUiTheme.drawOutputSlotFrame(gui, outX, outY, true);
@@ -291,98 +306,115 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
             SysCoreUiTheme.drawGhostIcon(gui, outX, outY, GhostIcon.OUTPUT_SPARK);
         }
 
-        // Player inventory double divider + 3x9 + 1x9 slots
         SysCoreUiTheme.drawPlayerInventorySlots(gui, x, y, ExtendedWorkbenchMenu.PLAYER_INV_Y);
     }
 
     private void drawRightPresetsPanel(GuiGraphicsExtractor gui, int rx, int ry, int mouseX, int mouseY) {
-        SysCoreUiTheme.drawIndustrialFrame(gui, rx, ry, SIDE_PANEL_WIDTH, MAIN_HEIGHT);
+        SysCoreUiTheme.drawIndustrialFrame(gui, rx, ry, RIGHT_PANEL_WIDTH, MAIN_HEIGHT);
         SysCoreUiTheme.drawHeaderTitle(gui, this.font, Component.translatable("ui.syscore.workbench.presets_title"), rx, ry);
 
         ExtendedWorkbenchBlockEntity be = menu.getBlockEntity();
         int savedTotal = be != null ? Integer.bitCount(be.getPresetMask()) : 0;
-        String countLabel = savedTotal + "/" + ExtendedWorkbenchBlockEntity.PRESET_COUNT;
-        gui.text(this.font, countLabel, rx + SIDE_PANEL_WIDTH - 8 - this.font.width(countLabel), ry + 5, SysCoreUiTheme.ACCENT_GLOW, false);
+        String countLabel = savedTotal + "/" + PRESET_COUNT;
+        gui.text(this.font, countLabel, rx + RIGHT_PANEL_WIDTH - 8 - this.font.width(countLabel), ry + 5, SysCoreUiTheme.ACCENT_GLOW, false);
 
-        for (int row = 0; row < PRESETS_PER_PAGE; row++) {
-            int presetIdx = presetPage * PRESETS_PER_PAGE + row;
+        // Toolbar status hint next to Save button
+        boolean gridReady = menu.hasAnyGridItems();
+        Component hint = Component.translatable(saveMode
+                ? "ui.syscore.workbench.click_save"
+                : (gridReady ? "ui.syscore.workbench.ready_hint" : "ui.syscore.workbench.load_hint"));
+        gui.text(this.font, hint, rx + 68, ry + 24, saveMode ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.TEXT_SECONDARY, false);
+
+        // All 8 Presets (#1..#8) stacked vertically!
+        int cardW = RIGHT_PANEL_WIDTH - 16; // 116px
+        for (int row = 0; row < PRESET_COUNT; row++) {
             int cardX = rx + 8;
-            int cardY = ry + 42 + row * 31;
-            int cardW = SIDE_PANEL_WIDTH - 16; // 108px (strict 8px outer padding left & right)
-            int cardH = 27; // 31 - 27 = 4px vertical spacing between cards
+            int cardY = ry + PRESET_START_Y + row * PRESET_ROW_STEP;
 
-            boolean populated = be != null && be.hasPreset(presetIdx);
+            boolean populated = be != null && be.hasPreset(row);
             boolean overDelete = deletePresetButtons[row] != null
                     && deletePresetButtons[row].visible
                     && deletePresetButtons[row].isMouseOver(mouseX, mouseY);
             boolean cardHovered = !overDelete
                     && mouseX >= cardX && mouseX < cardX + cardW
-                    && mouseY >= cardY && mouseY < cardY + cardH;
+                    && mouseY >= cardY && mouseY < cardY + PRESET_CARD_H;
 
             int cardBg = cardHovered ? SysCoreUiTheme.BTN_HOVER_BG : SysCoreUiTheme.SURFACE_ELEVATED;
-            gui.fill(cardX, cardY, cardX + cardW, cardY + cardH, cardBg);
+            gui.fill(cardX, cardY, cardX + cardW, cardY + PRESET_CARD_H, cardBg);
             if (cardHovered || saveMode) {
                 int border = saveMode ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.ACCENT_CORE;
-                gui.outline(cardX, cardY, cardW, cardH, border);
+                gui.outline(cardX, cardY, cardW, PRESET_CARD_H, border);
             } else {
                 gui.fill(cardX, cardY, cardX + cardW, cardY + 1, SysCoreUiTheme.BEVEL_HIGHLIGHT);
-                gui.fill(cardX, cardY, cardX + 1, cardY + cardH, SysCoreUiTheme.BEVEL_HIGHLIGHT);
-                gui.fill(cardX, cardY + cardH - 1, cardX + cardW, cardY + cardH, SysCoreUiTheme.BORDER_DEEP);
-                gui.fill(cardX + cardW - 1, cardY + 1, cardX + cardW, cardY + cardH, SysCoreUiTheme.BORDER_DEEP);
+                gui.fill(cardX, cardY, cardX + 1, cardY + PRESET_CARD_H, SysCoreUiTheme.BEVEL_HIGHLIGHT);
+                gui.fill(cardX, cardY + PRESET_CARD_H - 1, cardX + cardW, cardY + PRESET_CARD_H, SysCoreUiTheme.BORDER_DEEP);
+                gui.fill(cardX + cardW - 1, cardY + 1, cardX + cardW, cardY + PRESET_CARD_H, SysCoreUiTheme.BORDER_DEEP);
             }
 
-            // Preset number badge (#1..#8)
-            String num = "#" + (presetIdx + 1);
-            gui.text(this.font, num, cardX + 2, cardY + 10, populated ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.TEXT_SECONDARY, false);
-
-            // 3x3 Mini Input Grid (24x24px recessed box showing ALL 9 input items in their exact positions)
-            int miniX = cardX + 16;
-            int miniY = cardY + 1;
-            gui.fill(miniX - 1, miniY, miniX + 25, miniY + 25, SysCoreUiTheme.SLOT_RECESSED);
-            gui.outline(miniX - 1, miniY, 26, 25, SysCoreUiTheme.BORDER_DEEP);
-            gui.fill(miniX - 1, miniY + 24, miniX + 25, miniY + 25, SysCoreUiTheme.ACCENT_CORE);
+            String num = "#" + (row + 1);
+            gui.text(this.font, num, cardX + 2, cardY + 4, populated ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.TEXT_SECONDARY, false);
 
             if (populated) {
-                for (int gr = 0; gr < 3; gr++) {
-                    for (int gc = 0; gc < 3; gc++) {
-                        int cellX = miniX + gc * 8;
-                        int cellY = miniY + gr * 8;
-                        ItemStack inStack = be.getPresetInputStack(presetIdx, gr * 3 + gc);
-                        if (!inStack.isEmpty()) {
-                            gui.pose().pushMatrix();
-                            gui.pose().translate(cellX, cellY);
-                            gui.pose().scale(0.5f, 0.5f);
-                            gui.fakeItem(inStack, 0, 0);
-                            gui.pose().popMatrix();
-                        } else {
-                            gui.fill(cellX + 3, cellY + 3, cellX + 4, cellY + 4, SysCoreUiTheme.PANEL_BASE);
-                        }
+                // Summarized input icons (up to 3 distinct input items at 12x12px inside a recessed input strip!)
+                int inBoxX = cardX + 16;
+                int inBoxY = cardY + 1;
+                gui.fill(inBoxX, inBoxY, inBoxX + 44, inBoxY + 14, SysCoreUiTheme.SLOT_RECESSED);
+                gui.fill(inBoxX, inBoxY + 13, inBoxX + 44, inBoxY + 14, SysCoreUiTheme.ACCENT_CORE);
+
+                int drawn = 0;
+                for (Map.Entry<String, Integer> entry : be.getPresetRecord(row).summarizeInputs().entrySet()) {
+                    if (drawn >= 3) break;
+                    ItemStack inSt = ExtendedWorkbenchBlockEntity.resolveItemStack(entry.getKey(), entry.getValue());
+                    if (!inSt.isEmpty()) {
+                        int ix = inBoxX + 1 + drawn * 14;
+                        int iy = inBoxY + 1;
+                        drawScaledItem(gui, inSt, ix, iy, 0.75f);
+                        drawn++;
                     }
                 }
 
-                // Compact Signal-Blau I/O arrow between 3x3 inputs and 16x16 output
-                int arrowX = cardX + 45;
-                int arrowY = cardY + 13;
-                gui.fill(arrowX, arrowY, arrowX + 11, arrowY + 2, SysCoreUiTheme.ACCENT_CORE);
-                gui.fill(arrowX + 8, arrowY - 2, arrowX + 10, arrowY + 4, SysCoreUiTheme.ACCENT_CORE);
-                gui.fill(arrowX + 10, arrowY - 1, arrowX + 12, arrowY + 3, SysCoreUiTheme.ACCENT_GLOW);
+                // Signal-Blau I/O arrow ->
+                int arrowX = cardX + 63;
+                int arrowY = cardY + 7;
+                gui.fill(arrowX, arrowY, arrowX + 9, arrowY + 2, SysCoreUiTheme.ACCENT_CORE);
+                gui.fill(arrowX + 6, arrowY - 2, arrowX + 8, arrowY + 4, SysCoreUiTheme.ACCENT_CORE);
+                gui.fill(arrowX + 8, arrowY - 1, arrowX + 10, arrowY + 3, SysCoreUiTheme.ACCENT_GLOW);
 
-                // Output item slot (18x18 recessed with #E0A82E semantic output marker + item icon & stack count)
-                int outSlotX = cardX + 63;
-                int outSlotY = cardY + 6;
-                SysCoreUiTheme.drawOutputSlotFrame(gui, outSlotX, outSlotY, false);
-                ItemStack outStack = be.getPresetOutputStack(presetIdx);
+                // Output item box (16x14 recessed with #E0A82E semantic output bar + icon & count)
+                int outBoxX = cardX + 76;
+                int outBoxY = cardY + 1;
+                gui.fill(outBoxX, outBoxY, outBoxX + 23, outBoxY + 14, SysCoreUiTheme.SLOT_RECESSED);
+                gui.fill(outBoxX, outBoxY + 13, outBoxX + 23, outBoxY + 14, SysCoreUiTheme.STATUS_WARN);
+                ItemStack outStack = be.getPresetOutputStack(row);
                 if (!outStack.isEmpty()) {
-                    gui.fakeItem(outStack, outSlotX, outSlotY);
-                    gui.itemDecorations(this.font, outStack, outSlotX, outSlotY);
+                    drawScaledItem(gui, outStack, outBoxX + 1, outBoxY + 1, 0.75f);
+                    if (outStack.getCount() > 1) {
+                        gui.pose().pushMatrix();
+                        gui.pose().translate(outBoxX + 13, outBoxY + 6);
+                        gui.pose().scale(0.75f, 0.75f);
+                        gui.text(this.font, String.valueOf(outStack.getCount()), 0, 0, SysCoreUiTheme.STATUS_WARN_HI, false);
+                        gui.pose().popMatrix();
+                    }
                 } else {
-                    gui.text(this.font, "?", outSlotX + 5, outSlotY + 4, SysCoreUiTheme.STATUS_WARN, false);
+                    gui.text(this.font, "?", outBoxX + 8, outBoxY + 3, SysCoreUiTheme.STATUS_WARN, false);
                 }
             } else {
-                Component emptyHint = Component.translatable(saveMode ? "ui.syscore.workbench.click_save" : "ui.syscore.workbench.preset_empty");
-                gui.text(this.font, emptyHint, cardX + 46, cardY + 10, saveMode ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.TEXT_SECONDARY, false);
+                boolean canDirectSave = saveMode || gridReady;
+                Component emptyHint = Component.translatable(canDirectSave
+                        ? "ui.syscore.workbench.click_save"
+                        : "ui.syscore.workbench.preset_empty");
+                gui.text(this.font, emptyHint, cardX + 22, cardY + 4,
+                        canDirectSave ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.TEXT_SECONDARY, false);
             }
         }
+    }
+
+    private void drawScaledItem(GuiGraphicsExtractor gui, ItemStack stack, int x, int y, float scale) {
+        gui.pose().pushMatrix();
+        gui.pose().translate(x, y);
+        gui.pose().scale(scale, scale);
+        gui.fakeItem(stack, 0, 0);
+        gui.pose().popMatrix();
     }
 
     @Override
@@ -397,12 +429,10 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
         }
         int rx = this.leftPos + MAIN_WIDTH;
         int ry = this.topPos;
-        for (int row = 0; row < PRESETS_PER_PAGE; row++) {
-            int presetIdx = presetPage * PRESETS_PER_PAGE + row;
+        int cardW = RIGHT_PANEL_WIDTH - 16;
+        for (int row = 0; row < PRESET_COUNT; row++) {
             int cardX = rx + 8;
-            int cardY = ry + 42 + row * 31;
-            int cardW = SIDE_PANEL_WIDTH - 16;
-            int cardH = 27;
+            int cardY = ry + PRESET_START_Y + row * PRESET_ROW_STEP;
 
             boolean overDelete = deletePresetButtons[row] != null
                     && deletePresetButtons[row].visible
@@ -411,8 +441,8 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
                 gui.setTooltipForNextFrame(this.font, Component.translatable("ui.syscore.workbench.preset_delete"), mouseX, mouseY);
                 return;
             }
-            if (mouseX >= cardX && mouseX < cardX + cardW && mouseY >= cardY && mouseY < cardY + cardH) {
-                List<Component> lines = buildPresetTooltip(be, presetIdx);
+            if (mouseX >= cardX && mouseX < cardX + cardW && mouseY >= cardY && mouseY < cardY + PRESET_CARD_H) {
+                List<Component> lines = buildPresetTooltip(be, row);
                 if (!lines.isEmpty()) {
                     gui.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
                 }
@@ -465,61 +495,69 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (super.mouseClicked(event, doubleClick)) {
-            return true;
-        }
+        // IMPORTANT: Handle preset card clicks BEFORE super.mouseClicked, because AbstractContainerScreen.mouseClicked
+        // unconditionally returns true for clicks inside !hasClickedOutside!
         if (event.button() == 0) {
             int rx = this.leftPos + MAIN_WIDTH;
             int ry = this.topPos;
+            int cardW = RIGHT_PANEL_WIDTH - 16;
             ExtendedWorkbenchBlockEntity be = menu.getBlockEntity();
-            for (int row = 0; row < PRESETS_PER_PAGE; row++) {
-                int presetIdx = presetPage * PRESETS_PER_PAGE + row;
+            for (int row = 0; row < PRESET_COUNT; row++) {
+                // Let the '×' delete button handle clicks on its own bounds
+                if (deletePresetButtons[row] != null
+                        && deletePresetButtons[row].visible
+                        && deletePresetButtons[row].isMouseOver(event.x(), event.y())) {
+                    return super.mouseClicked(event, doubleClick);
+                }
                 int cardX = rx + 8;
-                int cardY = ry + 42 + row * 31;
-                int cardW = SIDE_PANEL_WIDTH - 16;
-                int cardH = 27;
-                if (event.x() >= cardX && event.x() < cardX + cardW && event.y() >= cardY && event.y() < cardY + cardH) {
-                    boolean populated = be != null && be.hasPreset(presetIdx);
-                    boolean gridHasItems = be != null && be.hasAnyGridItems();
+                int cardY = ry + PRESET_START_Y + row * PRESET_ROW_STEP;
+                if (event.x() >= cardX && event.x() < cardX + cardW && event.y() >= cardY && event.y() < cardY + PRESET_CARD_H) {
+                    boolean populated = be != null && be.hasPreset(row);
+                    boolean gridHasItems = menu.hasAnyGridItems();
                     if (saveMode || (!populated && gridHasItems)) {
-                        sendMenuButton(ExtendedWorkbenchMenu.BTN_SAVE_PRESET_BASE + presetIdx);
-                        saveMode = false;
-                        return true;
+                        if (gridHasItems) {
+                            AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
+                            sendMenuButton(ExtendedWorkbenchMenu.BTN_SAVE_PRESET_BASE + row);
+                            saveMode = false;
+                            return true;
+                        }
                     } else if (populated) {
-                        sendMenuButton(ExtendedWorkbenchMenu.BTN_LOAD_PRESET_BASE + presetIdx);
+                        AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
+                        sendMenuButton(ExtendedWorkbenchMenu.BTN_LOAD_PRESET_BASE + row);
                         return true;
                     }
                 }
             }
         }
-        return false;
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int lx = this.leftPos - SIDE_PANEL_WIDTH;
-        int rx = this.leftPos + MAIN_WIDTH;
+        AdjacentGridShape shape = menu.getCurrentAdjacentGridShape();
+        int lx = this.leftPos - shape.panelWidth();
         int y = this.topPos;
-        if (mouseY >= y && mouseY < y + MAIN_HEIGHT && scrollY != 0) {
-            if (mouseX >= lx && mouseX < this.leftPos) {
-                sendMenuButton(scrollY > 0
-                        ? ExtendedWorkbenchMenu.BTN_ADJ_SCROLL_UP
-                        : ExtendedWorkbenchMenu.BTN_ADJ_SCROLL_DOWN);
-                return true;
-            }
-            if (mouseX >= rx && mouseX < rx + SIDE_PANEL_WIDTH) {
-                presetPage = scrollY > 0 ? 0 : 1;
-                return true;
-            }
+        if (shape.scrollable() && mouseX >= lx && mouseX < this.leftPos && mouseY >= y && mouseY < y + shape.panelHeight() && scrollY != 0) {
+            sendMenuButton(scrollY > 0
+                    ? ExtendedWorkbenchMenu.BTN_ADJ_SCROLL_UP
+                    : ExtendedWorkbenchMenu.BTN_ADJ_SCROLL_DOWN);
+            return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
-        int totalLeft = guiLeft - SIDE_PANEL_WIDTH - (sideDockedTabs ? TAB_SIZE : 0);
-        int totalTop = guiTop - (sideDockedTabs ? 0 : TAB_SIZE);
-        int totalRight = guiLeft + MAIN_WIDTH + SIDE_PANEL_WIDTH;
-        return mouseX < totalLeft || mouseY < totalTop || mouseX >= totalRight || mouseY >= guiTop + MAIN_HEIGHT;
+        AdjacentGridShape shape = menu.getCurrentAdjacentGridShape();
+        int leftX = guiLeft - shape.panelWidth() - (sideDockedTabs ? TAB_SIZE : 0);
+        int topY = guiTop - (sideDockedTabs ? 0 : TAB_SIZE);
+        int rightX = guiLeft + MAIN_WIDTH + RIGHT_PANEL_WIDTH;
+        if (mouseX >= leftX && mouseX < guiLeft && mouseY >= topY && mouseY < guiTop + Math.max(shape.panelHeight(), 114)) {
+            return false;
+        }
+        if (mouseX >= guiLeft && mouseX < rightX && mouseY >= guiTop && mouseY < guiTop + MAIN_HEIGHT) {
+            return false;
+        }
+        return true;
     }
 }

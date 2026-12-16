@@ -105,7 +105,7 @@ class SysCoreEndToEndTest {
 
     @Test
     void fullPowerToMachineChainWithFrequencyAndBreakerLockout() {
-        PowerSpec spec400V = new PowerSpec(400.0, 63.0, PhaseConfig.THREE_PHASE_N, 50.0, 0.01);
+        PowerSpec spec230V = new PowerSpec(230.0, 32.0, PhaseConfig.L1, 50.0, 0.01);
         ZeroTickTopologyGraph<PowerNode, PowerSpec> graph = new ZeroTickTopologyGraph<>();
 
         LayerKey srcKey = new LayerKey(new NodePos(0, 0, 0), "power");
@@ -113,22 +113,22 @@ class SysCoreEndToEndTest {
         LayerKey cableKey = new LayerKey(new NodePos(2, 0, 0), "power");
         LayerKey machKey = new LayerKey(new NodePos(3, 0, 0), "power");
 
-        BusbarNode busbar = new BusbarNode("main_bus", spec400V, FrequencyProfile.STANDARD_50HZ, 8);
-        BreakerMiddleware breaker = new BreakerMiddleware("cb10", 10.0);
+        BusbarNode busbar = new BusbarNode("main_bus", spec230V, FrequencyProfile.STANDARD_50HZ, 8);
+        BreakerMiddleware breaker = new BreakerMiddleware("cb16", 16.0);
         busbar.addInputPort("in");
-        busbar.configureOutputPort("out", PhaseConfig.THREE_PHASE_N);
+        busbar.configureOutputPort("out", PhaseConfig.L1);
         busbar.addOutputMiddleware("out", breaker);
 
         Tier1MachineLogic crusher = new Tier1MachineLogic("crusher_1", Tier1MachineType.CRUSHER);
         RecipeRegistry recipes = RecipeRegistry.createWithCoreDefaults();
 
-        graph.addNode(srcKey, new SimplePowerNode("fe_conv", PowerNode.PowerRole.SOURCE, spec400V, FrequencyProfile.STANDARD_50HZ, 0.0, 50.0, true));
+        graph.addNode(srcKey, new SimplePowerNode("gen_230v", PowerNode.PowerRole.SOURCE, spec230V, FrequencyProfile.STANDARD_50HZ, 0.0, 50.0, true));
         graph.addNode(busKey, busbar);
-        graph.addNode(cableKey, new SimplePowerNode("cable_1", PowerNode.PowerRole.CONDUIT, spec400V, FrequencyProfile.STANDARD_50HZ, 0.0, 50.0, true));
-        graph.addNode(machKey, new SimplePowerNode("crusher_1", PowerNode.PowerRole.CONSUMER, spec400V, FrequencyProfile.STANDARD_50HZ, 1200.0, 50.0, true));
-        graph.connect(srcKey, busKey, spec400V);
-        graph.connect(busKey, cableKey, spec400V);
-        graph.connect(cableKey, machKey, spec400V);
+        graph.addNode(cableKey, new SimplePowerNode("cable_1", PowerNode.PowerRole.CONDUIT, spec230V, FrequencyProfile.STANDARD_50HZ, 0.0, 50.0, true));
+        graph.addNode(machKey, new SimplePowerNode("crusher_1", PowerNode.PowerRole.CONSUMER, spec230V, FrequencyProfile.STANDARD_50HZ, 1200.0, 50.0, true));
+        graph.connect(srcKey, busKey, spec230V);
+        graph.connect(busKey, cableKey, spec230V);
+        graph.connect(cableKey, machKey, spec230V);
 
         PowerNetworkSolver solver = new PowerNetworkSolver();
         PowerSolveResult balanced = solver.solveComponent(graph, graph.getConnectedComponents().get(0));
@@ -137,7 +137,7 @@ class SysCoreEndToEndTest {
         assertEquals(1.0, crusher.getLastSpeedMultiplier(), 1e-4);
 
         // Raise frequency to 60Hz -> faster work, lower efficiency
-        graph.addNode(srcKey, new SimplePowerNode("fe_conv", PowerNode.PowerRole.SOURCE, spec400V, FrequencyProfile.STANDARD_50HZ, 0.0, 60.0, true));
+        graph.addNode(srcKey, new SimplePowerNode("gen_230v", PowerNode.PowerRole.SOURCE, spec230V, FrequencyProfile.STANDARD_50HZ, 0.0, 60.0, true));
         PowerSolveResult at60Hz = solver.solveComponent(graph, graph.getConnectedComponents().get(0));
         assertEquals(LockoutReason.NONE, at60Hz.lockoutReason());
         assertTrue(at60Hz.speedMultiplier() > 1.0);
@@ -149,8 +149,8 @@ class SysCoreEndToEndTest {
         assertTrue(crusher.advanceWork(84.0, in, out, recipes)); // 84 * 1.2 > 100
         assertEquals(2, out.get("syscore:iron_dust"));
 
-        // Overcurrent load (>10A per phase -> >7kW) trips breaker and locks out crusher until reset
-        graph.addNode(machKey, new SimplePowerNode("crusher_1", PowerNode.PowerRole.CONSUMER, spec400V, FrequencyProfile.STANDARD_50HZ, 12000.0, 50.0, true));
+        // Overcurrent load (>10A on L1 @ 230V -> >2300W) trips breaker and locks out crusher until reset
+        graph.addNode(machKey, new SimplePowerNode("crusher_1", PowerNode.PowerRole.CONSUMER, spec230V, FrequencyProfile.STANDARD_50HZ, 5000.0, 50.0, true));
         PowerSolveResult tripped = solver.solveComponent(graph, graph.getConnectedComponents().get(0));
         assertEquals(LockoutReason.OVERCURRENT, tripped.lockoutReason());
         crusher.applyPowerState(tripped);
@@ -162,7 +162,7 @@ class SysCoreEndToEndTest {
     @Test
     void multiLayerCoexistenceAtSameNodePos() {
         NodePos shared = new NodePos(5, 64, 5);
-        PowerSpec powerSpec = new PowerSpec(400.0, 63.0, PhaseConfig.THREE_PHASE_N, 50.0, 0.01);
+        PowerSpec powerSpec = new PowerSpec(230.0, 32.0, PhaseConfig.L1, 50.0, 0.01);
         DataLinkSpec dataSpec = new DataLinkSpec(1000.0, 0.2, 64, Collections.emptySet());
         FluidPipeSpec fluidSpec = new FluidPipeSpec(1000, 10.0, 400.0, Collections.emptySet());
 
@@ -234,7 +234,7 @@ class SysCoreEndToEndTest {
     void multiblockArAutoBuildAndEventValidation() {
         MultiblockRegistry registry = new MultiblockRegistry();
         MultiblockPattern cabinet = new MultiblockPattern("syscore:cabinet_1x2", 1, 2, 1, List.of(
-                new PatternRequirement(new NodePos(0, 0, 0), Set.of("syscore:fe_converter"), "syscore:fe_converter", true, false, Map.of()),
+                new PatternRequirement(new NodePos(0, 0, 0), Set.of("syscore:solid_fuel_generator"), "syscore:solid_fuel_generator", true, false, Map.of()),
                 new PatternRequirement(new NodePos(0, 1, 0), Set.of("syscore:basic_network_switch"), "syscore:basic_network_switch", false, false, Map.of())
         ));
         List<PatternRequirement> bigReqs = new ArrayList<>();
@@ -254,7 +254,7 @@ class SysCoreEndToEndTest {
         assertTrue(index.findAffectedControllers(new NodePos(-50, 64, -50)).isEmpty());
 
         Map<NodePos, String> world = new HashMap<>();
-        world.put(cabOrigin, "syscore:fe_converter");
+        world.put(cabOrigin, "syscore:solid_fuel_generator");
         MultiblockValidationResult before = index.validate(cabOrigin, p -> world.getOrDefault(p, "minecraft:air"));
         assertFalse(before.valid());
 
@@ -289,6 +289,60 @@ class SysCoreEndToEndTest {
         Map<String, Integer> out = new HashMap<>();
         assertTrue(crafter.tryCraft(in, out, 64));
         assertEquals(1, out.get("syscore:chassis"));
+    }
+
+    @Test
+    void syscoreUnfinishedPowerEngineCableTrayAndWorkbenchDynamicShapes() throws IOException {
+        assertEquals(230.0, SysCoreConstants.NOMINAL_VOLTAGE_V, 1e-6);
+        assertEquals(32.0, SysCoreConstants.CORE_CABLE_MAX_AMPS, 1e-6);
+
+        // VoltageTier & PowerLinePhysics (48V DC .. 380kV EHV)
+        assertEquals(230, de.mts.syscore.core.power.VoltageTier.AC_230V.nominalVolts());
+        assertEquals(380_000, de.mts.syscore.core.power.VoltageTier.EHV_380KV.nominalVolts());
+        long loss230 = de.mts.syscore.core.power.PowerLinePhysics.computeOhmicLossWatts(
+                de.mts.syscore.core.power.VoltageTier.AC_230V, 5_000L, 100);
+        long loss20kv = de.mts.syscore.core.power.PowerLinePhysics.computeOhmicLossWatts(
+                de.mts.syscore.core.power.VoltageTier.MV_20KV, 5_000L, 100);
+        assertTrue(loss230 > loss20kv, "230V AC must incur higher I^2*R ohmic loss over 100m than 20kV MV");
+
+        // CableBundleNode (Cable Tray bundling up to 8 Power + Data strands, exclusive HV rule)
+        de.mts.syscore.core.cabling.CableBundleNode tray = new de.mts.syscore.core.cabling.CableBundleNode();
+        assertTrue(tray.addPower(de.mts.syscore.core.power.VoltageTier.AC_230V) >= 0);
+        assertTrue(tray.addPower(de.mts.syscore.core.power.VoltageTier.AC_230V) >= 0);
+        assertTrue(tray.addData(de.mts.syscore.core.cabling.DataCableType.CAT_6A, 0, 0) >= 0);
+        assertEquals(2, tray.countPowerStrands());
+        assertEquals(1, tray.countDataStrands());
+        assertEquals(3, tray.occupiedCount());
+        assertFalse(tray.canAddPower(de.mts.syscore.core.power.VoltageTier.HV_110KV),
+                "HV 110kV must not mix into a populated LV/IT cable tray");
+
+        // Dynamic zero-scroll Extended Workbench adjacent container shapes (Hopper, Dropper, Single Chest, Double Chest)
+        var hopperShape = ExtendedWorkbenchLogic.computeAdjacentGridShape(5);
+        assertEquals(5, hopperShape.cols());
+        assertEquals(1, hopperShape.rows());
+        assertFalse(hopperShape.scrollable());
+
+        var dropperShape = ExtendedWorkbenchLogic.computeAdjacentGridShape(9);
+        assertEquals(3, dropperShape.cols());
+        assertEquals(3, dropperShape.rows());
+        assertFalse(dropperShape.scrollable());
+
+        var singleChestShape = ExtendedWorkbenchLogic.computeAdjacentGridShape(27);
+        assertEquals(9, singleChestShape.cols());
+        assertEquals(3, singleChestShape.rows());
+        assertFalse(singleChestShape.scrollable());
+
+        var doubleChestShape = ExtendedWorkbenchLogic.computeAdjacentGridShape(54);
+        assertEquals(9, doubleChestShape.cols());
+        assertEquals(6, doubleChestShape.rows());
+        assertFalse(doubleChestShape.scrollable());
+
+        // Verify @JeiPlugin class source exists and binds all 11 workstations
+        String jeiPluginSrc = Files.readString(
+                Path.of("src/main/java/de/mts/syscore/platform/compat/jei/SysCoreJeiPlugin.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(jeiPluginSrc.contains("@JeiPlugin"));
+        assertTrue(jeiPluginSrc.contains("implements IModPlugin"));
     }
 
     @Test

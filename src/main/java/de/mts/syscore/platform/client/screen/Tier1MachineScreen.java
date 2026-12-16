@@ -18,15 +18,16 @@ import java.util.Locale;
 /**
  * Industrial Slate screen for all 5 Tier-1 mechanical machines (DESIGN_RULES.md):
  * - 1px micro-chamfered 176x172 frame with 18px SURFACE_ELEVATED header & 4x4px semantic status LED
- * - Vertical 10x52px power bar on left edge with 20% scale ticks
- * - Input slots (#3B8DF8 marker + Ghost-Icons), clickable 22x15 angular progress arrow opening
- *   {@link SysCoreRecipeBrowserScreen}, Output slots (#E0A82E marker + Ghost-Icons), telemetry strip,
+ * - Vertical 10x52px persistent energy buffer bar on left edge with 20% scale ticks
+ * - 1 centered Input slot (#3B8DF8 marker) for Crusher / Plate Bender / Wiremill / Electric Furnace,
+ *   2 Input slots for Assembler, clickable 22x15 angular progress arrow opening
+ *   {@link SysCoreRecipeBrowserScreen}, 2 Output slots (#E0A82E marker), 230V telemetry strip,
  *   lockout banner, and double inventory divider.
  */
 public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu> {
 
-    private static final int ARROW_X = 76;
-    private static final int ARROW_Y = 26;
+    public static final int ARROW_X = 76;
+    public static final int ARROW_Y = 26;
 
     public Tier1MachineScreen(Tier1MachineMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 172);
@@ -47,30 +48,41 @@ public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu
         SysCoreUiTheme.drawIndustrialFrame(gui, x, y, this.imageWidth, this.imageHeight);
         SysCoreUiTheme.drawHeaderStatusLed(gui, x, y, this.imageWidth, menu.getMachineState());
 
-        // Vertical 10x52px power supply gauge on the left edge of the workspace
+        // Vertical 10x52px persistent internal capacitor buffer gauge on the left edge
         SysCoreUiTheme.drawVerticalEnergyBar(gui, x + 8, y + 22, menu.getPowerSupplyRatio());
 
-        // 2 Input slots with ACCENT_CORE (#3B8DF8) marker + Ghost-Icons when empty
-        SysCoreUiTheme.drawInputSlotFrame(gui, x + 26, y + 25);
-        if (!menu.getSlot(0).hasItem()) {
-            SysCoreUiTheme.drawGhostIcon(gui, x + 26, y + 25, GhostIcon.INPUT_INGOT);
-        }
-        SysCoreUiTheme.drawInputSlotFrame(gui, x + 46, y + 25);
-        if (!menu.getSlot(1).hasItem()) {
-            SysCoreUiTheme.drawGhostIcon(gui, x + 46, y + 25, GhostIcon.INPUT_INGOT);
+        // Input slots: 1 centered slot for single-input machines, 2 slots for Assembler
+        int inputCount = menu.getInputSlotCount();
+        if (inputCount == 1) {
+            int sx = x + Tier1MachineMenu.SINGLE_INPUT_X;
+            SysCoreUiTheme.drawInputSlotFrame(gui, sx, y + Tier1MachineMenu.SLOT_Y);
+            if (!menu.getSlot(0).hasItem()) {
+                SysCoreUiTheme.drawGhostIcon(gui, sx, y + Tier1MachineMenu.SLOT_Y, GhostIcon.INPUT_INGOT);
+            }
+        } else {
+            SysCoreUiTheme.drawInputSlotFrame(gui, x + Tier1MachineMenu.DUAL_INPUT_0_X, y + Tier1MachineMenu.SLOT_Y);
+            if (!menu.getSlot(0).hasItem()) {
+                SysCoreUiTheme.drawGhostIcon(gui, x + Tier1MachineMenu.DUAL_INPUT_0_X, y + Tier1MachineMenu.SLOT_Y, GhostIcon.INPUT_INGOT);
+            }
+            SysCoreUiTheme.drawInputSlotFrame(gui, x + Tier1MachineMenu.DUAL_INPUT_1_X, y + Tier1MachineMenu.SLOT_Y);
+            if (!menu.getSlot(1).hasItem()) {
+                SysCoreUiTheme.drawGhostIcon(gui, x + Tier1MachineMenu.DUAL_INPUT_1_X, y + Tier1MachineMenu.SLOT_Y, GhostIcon.INPUT_INGOT);
+            }
         }
 
         // Angular 22x15px process arrow with 1px #79BAFF leading edge (clickable for recipes!)
         SysCoreUiTheme.drawProgressArrow(gui, x + ARROW_X, y + ARROW_Y, menu.getProgressRatio());
 
         // 2 Output slots with STATUS_WARN (#E0A82E) semantic output marker + Ghost-Icons when empty
-        SysCoreUiTheme.drawOutputSlotFrame(gui, x + 114, y + 25, false);
-        if (!menu.getSlot(2).hasItem()) {
-            SysCoreUiTheme.drawGhostIcon(gui, x + 114, y + 25, GhostIcon.OUTPUT_SPARK);
+        int out0Idx = inputCount;
+        int out1Idx = inputCount + 1;
+        SysCoreUiTheme.drawOutputSlotFrame(gui, x + Tier1MachineMenu.OUTPUT_0_X, y + Tier1MachineMenu.SLOT_Y, false);
+        if (!menu.getSlot(out0Idx).hasItem()) {
+            SysCoreUiTheme.drawGhostIcon(gui, x + Tier1MachineMenu.OUTPUT_0_X, y + Tier1MachineMenu.SLOT_Y, GhostIcon.OUTPUT_SPARK);
         }
-        SysCoreUiTheme.drawOutputSlotFrame(gui, x + 134, y + 25, false);
-        if (!menu.getSlot(3).hasItem()) {
-            SysCoreUiTheme.drawGhostIcon(gui, x + 134, y + 25, GhostIcon.OUTPUT_SPARK);
+        SysCoreUiTheme.drawOutputSlotFrame(gui, x + Tier1MachineMenu.OUTPUT_1_X, y + Tier1MachineMenu.SLOT_Y, false);
+        if (!menu.getSlot(out1Idx).hasItem()) {
+            SysCoreUiTheme.drawGhostIcon(gui, x + Tier1MachineMenu.OUTPUT_1_X, y + Tier1MachineMenu.SLOT_Y, GhostIcon.OUTPUT_SPARK);
         }
 
         // Live electrical telemetry strip & optional lockout banner
@@ -91,12 +103,15 @@ public class Tier1MachineScreen extends AbstractContainerScreen<Tier1MachineMenu
         int barY = this.topPos + 22;
         if (mouseX >= barX && mouseX < barX + 10 && mouseY >= barY && mouseY < barY + 52) {
             List<Component> lines = List.of(
-                    Component.translatable("ui.syscore.voltage").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY)),
+                    Component.translatable("ui.syscore.energy_buffer").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY)),
+                    Component.literal(menu.getStoredEnergyFe() + " / " + menu.getMaxEnergyFe())
+                            .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
+                            .append(Component.literal(" FE").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY))),
                     Component.literal(String.format(Locale.ROOT, "%.0f", menu.getVoltageV()))
                             .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
-                            .append(Component.literal(" V / 400 V").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY))),
-                    Component.literal(String.format(Locale.ROOT, "%.1f", menu.getCurrentA()))
-                            .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
+                            .append(Component.literal(" V / 230 V | ").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)))
+                            .append(Component.literal(String.format(Locale.ROOT, "%.1f", menu.getCurrentA()))
+                                    .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW)))
                             .append(Component.literal(" A | ").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)))
                             .append(Component.literal(String.format(Locale.ROOT, "%.1f", menu.getFrequencyHz()))
                                     .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW)))
