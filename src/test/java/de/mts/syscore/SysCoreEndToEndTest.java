@@ -234,8 +234,8 @@ class SysCoreEndToEndTest {
     void multiblockArAutoBuildAndEventValidation() {
         MultiblockRegistry registry = new MultiblockRegistry();
         MultiblockPattern cabinet = new MultiblockPattern("syscore:cabinet_1x2", 1, 2, 1, List.of(
-                new PatternRequirement(new NodePos(0, 0, 0), Set.of("syscore:solid_fuel_generator"), "syscore:solid_fuel_generator", true, false, Map.of()),
-                new PatternRequirement(new NodePos(0, 1, 0), Set.of("syscore:basic_network_switch"), "syscore:basic_network_switch", false, false, Map.of())
+                new PatternRequirement(new NodePos(0, 0, 0), Set.of("syscore:creative_power_source"), "syscore:creative_power_source", true, false, Map.of()),
+                new PatternRequirement(new NodePos(0, 1, 0), Set.of("syscore:autocrafter"), "syscore:autocrafter", false, false, Map.of())
         ));
         List<PatternRequirement> bigReqs = new ArrayList<>();
         bigReqs.add(new PatternRequirement(new NodePos(0, 0, 0), Set.of("syscore:controller"), "syscore:controller", true, false, Map.of()));
@@ -254,7 +254,7 @@ class SysCoreEndToEndTest {
         assertTrue(index.findAffectedControllers(new NodePos(-50, 64, -50)).isEmpty());
 
         Map<NodePos, String> world = new HashMap<>();
-        world.put(cabOrigin, "syscore:solid_fuel_generator");
+        world.put(cabOrigin, "syscore:creative_power_source");
         MultiblockValidationResult before = index.validate(cabOrigin, p -> world.getOrDefault(p, "minecraft:air"));
         assertFalse(before.valid());
 

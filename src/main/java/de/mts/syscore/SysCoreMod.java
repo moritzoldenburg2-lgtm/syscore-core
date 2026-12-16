@@ -59,8 +59,6 @@ public class SysCoreMod {
         NeoForge.EVENT_BUS.addListener(de.mts.syscore.registry.tool.ToolEvents::onLivingIncomingDamage);
         NeoForge.EVENT_BUS.addListener(this::onBlockPlaced);
         NeoForge.EVENT_BUS.addListener(this::onNeighborNotify);
-
-        registerDefaultCoreMultiblocks();
     }
 
     private void onAddReloadListeners(AddServerReloadListenersEvent event) {
@@ -82,31 +80,5 @@ public class SysCoreMod {
                 && event.getState().getBlock() instanceof de.mts.syscore.platform.block.AbstractSysCoreBlock) {
             de.mts.syscore.platform.network.WorldNetworkBridge.recomputeAround(serverLevel, event.getPos());
         }
-    }
-
-    private static void registerDefaultCoreMultiblocks() {
-        MultiblockPattern referenceCabinet = new MultiblockPattern(
-                "syscore:reference_cabinet_1x2",
-                1, 2, 1,
-                List.of(
-                        new PatternRequirement(
-                                new NodePos(0, 0, 0),
-                                Set.of("syscore:solid_fuel_generator"),
-                                "syscore:solid_fuel_generator",
-                                true,
-                                false,
-                                Map.of()
-                        ),
-                        new PatternRequirement(
-                                new NodePos(0, 1, 0),
-                                Set.of("syscore:basic_network_switch"),
-                                "syscore:basic_network_switch",
-                                false,
-                                false,
-                                Map.of()
-                        )
-                )
-        );
-        MultiblockRegistry.getInstance().register(referenceCabinet);
     }
 }

@@ -8,6 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -33,8 +36,12 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
- * Multi-medium 3D 6-way conduit block supporting POWER (400V 3-phase), DATA (1Gbps copper), and FLUID (basic pipe).
- * Uses a compact 6x6x6 core hitbox plus per-direction connection arms, individually toggleable via {@code syscore:wrench}.
+ * Multi-medium 3D conduit block supporting:
+ * <ul>
+ *     <li>{@code POWER} (230V AC): strict end-to-end (`degree <= 2`), expandable to 6-way via {@code power_splice_muffe}.</li>
+ *     <li>{@code DATA} (1 Gbps Copper): strict point-to-point (`degree <= 2`, no Muffen, no loops).</li>
+ *     <li>{@code FLUID} (Basic Fluid Pipe): 6-way manifold fluid/gas pipe.</li>
+ * </ul>
  */
 public class CableConduitBlock extends AbstractSysCoreBlock {
 
@@ -49,6 +56,9 @@ public class CableConduitBlock extends AbstractSysCoreBlock {
     private static final VoxelShape CORE_SHAPE = Block.box(5.0, 5.0, 5.0, 11.0, 11.0, 11.0);
     private static final Map<Direction, VoxelShape> ARM_SHAPES;
     private static final VoxelShape[] SHAPE_CACHE = new VoxelShape[64];
+
+    /** Transient server-side placement face hint so freshly placed cables prioritize the clicked block face. */
+    private static final ThreadLocal<Direction> PLACEMENT_ATTACH_HINT = new ThreadLocal<>();
 
     static {
         EnumMap<Direction, BooleanProperty> props = new EnumMap<>(Direction.class);
@@ -127,18 +137,40 @@ public class CableConduitBlock extends AbstractSysCoreBlock {
         if (base == null) {
             return null;
         }
+        if (mediumType == MediumType.POWER || mediumType == MediumType.DATA) {
+            PLACEMENT_ATTACH_HINT.set(context.getClickedFace().getOpposite());
+            return base;
+        }
         return computeConnections(base, context.getLevel(), context.getClickedPos());
     }
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        if (!level.isClientSide()) {
-            BlockState refreshed = computeConnections(state, level, pos);
-            if (refreshed != state) {
-                level.setBlock(pos, refreshed, Block.UPDATE_ALL);
+        Direction hint = PLACEMENT_ATTACH_HINT.get();
+        PLACEMENT_ATTACH_HINT.remove();
+        if (!level.isClientSide() && !oldState.is(state.getBlock())) {
+            if (mediumType == MediumType.POWER || mediumType == MediumType.DATA) {
+                if (level.getBlockEntity(pos) instanceof CableConduitBlockEntity cableBe) {
+                    cableBe.bindCableConnections(hint);
+                }
+            } else {
+                BlockState refreshed = computeConnections(state, level, pos);
+                if (refreshed != state) {
+                    level.setBlock(pos, refreshed, Block.UPDATE_ALL);
+                }
             }
         }
         super.onPlace(state, level, pos, oldState, movedByPiston);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide() && (mediumType == MediumType.POWER || mediumType == MediumType.DATA)) {
+            if (level.getBlockEntity(pos) instanceof CableConduitBlockEntity cableBe) {
+                cableBe.bindCableConnections(null);
+            }
+        }
     }
 
     @Override
@@ -152,7 +184,19 @@ public class CableConduitBlock extends AbstractSysCoreBlock {
             BlockState neighbourState,
             RandomSource random
     ) {
-        boolean connect = canConnectSide(level, pos, directionToNeighbour);
+        if (mediumType == MediumType.POWER || mediumType == MediumType.DATA) {
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.getServer().execute(() -> {
+                    if (serverLevel.isLoaded(pos) && serverLevel.getBlockEntity(pos) instanceof CableConduitBlockEntity cableBe) {
+                        cableBe.bindCableConnections(directionToNeighbour);
+                        WorldNetworkBridge.recomputeAround(serverLevel, pos);
+                    }
+                });
+            }
+            return computeConnections(state, level, pos);
+        }
+
+        boolean connect = canConnectFluidPipeSide(level, pos, directionToNeighbour);
         BooleanProperty prop = SIDE_PROPERTIES.get(directionToNeighbour);
         if (state.getValue(prop) != connect) {
             BlockState next = state.setValue(prop, connect);
@@ -170,20 +214,29 @@ public class CableConduitBlock extends AbstractSysCoreBlock {
 
     public BlockState computeConnections(BlockState base, LevelReader level, BlockPos pos) {
         BlockState cur = base;
+        if (mediumType == MediumType.POWER || mediumType == MediumType.DATA) {
+            if (level.getBlockEntity(pos) instanceof CableConduitBlockEntity cableBe) {
+                int mask = cableBe.getConnectionMask();
+                for (Direction dir : Direction.values()) {
+                    cur = cur.setValue(SIDE_PROPERTIES.get(dir), (mask & (1 << dir.get3DDataValue())) != 0);
+                }
+            }
+            return cur;
+        }
         for (Direction dir : Direction.values()) {
-            cur = cur.setValue(SIDE_PROPERTIES.get(dir), canConnectSide(level, pos, dir));
+            cur = cur.setValue(SIDE_PROPERTIES.get(dir), canConnectFluidPipeSide(level, pos, dir));
         }
         return cur;
     }
 
-    public boolean canConnectSide(LevelReader levelReader, BlockPos pos, Direction dir) {
+    public boolean canConnectFluidPipeSide(LevelReader levelReader, BlockPos pos, Direction dir) {
         if (levelReader.getBlockEntity(pos) instanceof CableConduitBlockEntity selfBe && selfBe.isSideDisconnected(dir)) {
             return false;
         }
         BlockPos neighborPos = pos.relative(dir);
         BlockState neighborState = levelReader.getBlockState(neighborPos);
         if (neighborState.getBlock() instanceof CableConduitBlock neighborConduit) {
-            if (neighborConduit.mediumType != this.mediumType) {
+            if (neighborConduit.mediumType != MediumType.FLUID) {
                 return false;
             }
             if (levelReader.getBlockEntity(neighborPos) instanceof CableConduitBlockEntity neighborBe
@@ -193,41 +246,25 @@ public class CableConduitBlock extends AbstractSysCoreBlock {
             return true;
         }
         if (neighborState.getBlock() instanceof CableTrayBlock) {
-            if (this.mediumType != MediumType.POWER && this.mediumType != MediumType.DATA) {
-                return false;
-            }
-            if (levelReader.getBlockEntity(neighborPos) instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity trayBe
-                    && trayBe.isSideDisconnected(dir.getOpposite())) {
-                return false;
-            }
-            return true;
+            return false;
         }
         if (levelReader instanceof Level level) {
             Direction opp = dir.getOpposite();
-            return switch (this.mediumType) {
-                case POWER -> level.getCapability(SysCoreCapabilities.POWER_NODE, neighborPos, opp) != null
-                        || (!(neighborState.getBlock() instanceof CableTrayBlock)
-                        && level.getCapability(SysCoreCapabilities.POWER_NODE, neighborPos, null) != null);
-                case DATA -> level.getCapability(SysCoreCapabilities.DATA_NODE, neighborPos, opp) != null
-                        || (!(neighborState.getBlock() instanceof CableTrayBlock)
-                        && level.getCapability(SysCoreCapabilities.DATA_NODE, neighborPos, null) != null);
-                case FLUID -> level.getCapability(SysCoreCapabilities.FLUID_NODE, neighborPos, opp) != null
-                        || level.getCapability(Capabilities.Fluid.BLOCK, neighborPos, opp) != null
-                        || level.getCapability(Capabilities.Fluid.BLOCK, neighborPos, null) != null;
-                case ITEM -> level.getCapability(Capabilities.Item.BLOCK, neighborPos, opp) != null;
-            };
+            if (level.getBlockEntity(neighborPos) instanceof de.mts.syscore.platform.blockentity.ProcessMachineBlockEntity pm) {
+                return pm.getFluidHandler(opp) != null;
+            }
+            return level.getCapability(SysCoreCapabilities.FLUID_NODE, neighborPos, opp) != null
+                    || level.getCapability(Capabilities.Fluid.BLOCK, neighborPos, opp) != null
+                    || level.getCapability(Capabilities.Fluid.BLOCK, neighborPos, null) != null;
         }
         return false;
     }
 
-    /**
-     * Resolves which directional arm (or face) a player clicked on this conduit so the Wrench toggles the intended side.
-     */
-    public static Direction resolveHitArmOrFace(net.minecraft.world.phys.Vec3 localHit, Direction fallbackFace) {
+    public static Direction resolveHitArmOrFace(Vec3 localHit, Direction fallbackFace) {
         double dx = localHit.x - 0.5;
         double dy = localHit.y - 0.5;
         double dz = localHit.z - 0.5;
-        double threshold = 3.0 / 16.0; // outside 6x6x6 core ([5..11]/16 => +/-3/16 from center)
+        double threshold = 3.0 / 16.0;
         double ax = Math.abs(dx);
         double ay = Math.abs(dy);
         double az = Math.abs(dz);
@@ -258,8 +295,8 @@ public class CableConduitBlock extends AbstractSysCoreBlock {
             return null;
         }
         return (lvl, pos, st, be) -> {
-            if (lvl instanceof ServerLevel serverLevel && be instanceof CableConduitBlockEntity conduitBe) {
-                conduitBe.serverFluidTick(serverLevel);
+            if (lvl instanceof ServerLevel serverLevel && be instanceof CableConduitBlockEntity pipeBe) {
+                pipeBe.serverFluidTick(serverLevel);
             }
         };
     }

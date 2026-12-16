@@ -6,11 +6,9 @@ import de.mts.syscore.core.data.DataDeviceNode;
 import de.mts.syscore.core.power.PowerNode;
 import de.mts.syscore.platform.blockentity.AutocrafterBlockEntity;
 import de.mts.syscore.platform.blockentity.BasicFluidTankBlockEntity;
-import de.mts.syscore.platform.blockentity.BasicNetworkSwitchBlockEntity;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
 import de.mts.syscore.platform.blockentity.CableTrayBlockEntity;
 import de.mts.syscore.platform.blockentity.CreativePowerSourceBlockEntity;
-import de.mts.syscore.platform.blockentity.SolidFuelGeneratorBlockEntity;
 import de.mts.syscore.platform.blockentity.Tier1MachineBlockEntity;
 import de.mts.syscore.platform.capability.SysCoreCapabilities;
 import de.mts.syscore.platform.network.WorldNetworkBridge;
@@ -33,8 +31,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 
 /**
- * Handheld diagnostic multimeter & network tester inspecting SysCore 400V electrical lines,
- * 1 Gbps data cables, network switches, fluid/gas pipes, tanks, generators, and Add-on capability blocks.
+ * Handheld diagnostic multimeter & network tester inspecting SysCore 230V electrical lines,
+ * 1 Gbps data cables, cable trays, fluid/gas pipes, tanks, and Add-on capability blocks.
  */
 public class NetworkTesterItem extends Item {
 
@@ -106,26 +104,6 @@ public class NetworkTesterItem extends Item {
                     fmt(cable.getLastLoad()),
                     fmt(cable.getLastFrequencyHz())
             );
-        }
-        if (be instanceof BasicNetworkSwitchBlockEntity sw) {
-            if (sw.getLockoutReason() == LockoutReason.CABLE_SPLIT_ERROR) {
-                return Component.translatable("diagnostic.syscore.cable_split");
-            }
-            double load = sw.getMeasuredBackplaneLoadMbps();
-            double cap = sw.getSwitchNode().getBackplaneCapacityMbps();
-            if (load > cap || sw.getLockoutReason() == LockoutReason.SWITCH_OVERLOAD) {
-                return Component.translatable("diagnostic.syscore.bandwidth_overload", fmt(load), fmt(cap));
-            }
-            return Component.translatable(
-                    "diagnostic.syscore.data_ok",
-                    fmt(load),
-                    fmt(cap),
-                    fmt(sw.getSwitchNode().getHopLatencyMs()),
-                    String.valueOf(sw.getSwitchNode().getVlanId())
-            );
-        }
-        if (be instanceof SolidFuelGeneratorBlockEntity gen) {
-            return gen.buildStatusMessage();
         }
         if (be instanceof CreativePowerSourceBlockEntity creative) {
             return creative.buildStatusMessage();

@@ -3,17 +3,16 @@
   "category": "misc",
   "key": {
     "C": "minecraft:copper_ingot",
-    "F": "minecraft:furnace",
     "I": "minecraft:iron_ingot",
-    "R": "minecraft:redstone"
+    "N": "minecraft:iron_nugget"
   },
   "pattern": [
+    " N ",
     "ICI",
-    "RFR",
-    "ICI"
+    " N "
   ],
   "result": {
-    "count": 1,
-    "id": "syscore:solid_fuel_generator"
+    "count": 2,
+    "id": "syscore:power_splice_muffe"
   }
 }

@@ -37,7 +37,7 @@ class AssetIntegrityTest {
     );
 
     private static final List<String> DIRECTIONAL_MACHINE_BLOCKS = List.of(
-            "basic_network_switch", "solid_fuel_generator", "creative_power_source", "basic_fluid_tank",
+            "creative_power_source", "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
@@ -45,7 +45,7 @@ class AssetIntegrityTest {
 
     private static final List<String> SURVIVAL_CORE_BLOCKS = List.of(
             "power_cable_230v", "copper_data_cable", "basic_fluid_pipe", "cable_tray",
-            "basic_network_switch", "solid_fuel_generator", "basic_fluid_tank",
+            "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
@@ -171,15 +171,23 @@ class AssetIntegrityTest {
                     "Missing Survival crafting recipe for " + blockId);
         }
 
-        for (String toolId : List.of("wrench", "syscore_manual", "ar_goggles", "network_tester", "gas_canister", "empty_ampoule")) {
+        for (String toolId : List.of("wrench", "power_splice_muffe", "syscore_manual", "ar_goggles", "network_tester", "gas_canister", "empty_ampoule")) {
             Path recipePath = resolveResource("data/syscore/recipe/" + toolId + ".json");
             assertTrue(Files.exists(recipePath), "Missing tool/container recipe: " + recipePath);
             assertTrue(parseJson(recipePath).has("result"));
         }
 
-        // Removed 400V cable and FE converter must not exist anywhere
+        // Removed blocks (400V cable, FE converter, Solid Fuel Generator, Basic Network Switch) must not exist anywhere
         assertFalse(Files.exists(resolveResource("assets/syscore/items/fe_converter.json")));
         assertFalse(Files.exists(resolveResource("assets/syscore/items/universal_cable_400v.json")));
+        assertFalse(Files.exists(resolveResource("assets/syscore/items/solid_fuel_generator.json")));
+        assertFalse(Files.exists(resolveResource("assets/syscore/items/basic_network_switch.json")));
+        assertFalse(Files.exists(resolveResource("assets/syscore/blockstates/solid_fuel_generator.json")));
+        assertFalse(Files.exists(resolveResource("assets/syscore/blockstates/basic_network_switch.json")));
+        assertFalse(Files.exists(resolveResource("data/syscore/recipe/solid_fuel_generator.json")));
+        assertFalse(Files.exists(resolveResource("data/syscore/recipe/basic_network_switch.json")));
+        assertFalse(Files.exists(resolveResource("data/syscore/loot_table/blocks/solid_fuel_generator.json")));
+        assertFalse(Files.exists(resolveResource("data/syscore/loot_table/blocks/basic_network_switch.json")));
 
         // Duplicate Vanilla items must never exist in either main or generated resources
         for (String forbidden : List.of("iron_ingot", "raw_iron", "iron_nugget", "iron_block", "raw_iron_block",

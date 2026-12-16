@@ -5,8 +5,6 @@
     "syscore:copper_data_cable",
     "syscore:basic_fluid_pipe",
     "syscore:cable_tray",
-    "syscore:basic_network_switch",
-    "syscore:solid_fuel_generator",
     "syscore:basic_fluid_tank",
     "syscore:crusher",
     "syscore:plate_bender",

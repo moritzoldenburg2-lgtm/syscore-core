@@ -6,13 +6,11 @@ import de.mts.syscore.core.machine.ProcessMachineType;
 import de.mts.syscore.core.machine.Tier1MachineType;
 import de.mts.syscore.platform.block.AutocrafterBlock;
 import de.mts.syscore.platform.block.BasicFluidTankBlock;
-import de.mts.syscore.platform.block.BasicNetworkSwitchBlock;
 import de.mts.syscore.platform.block.CableConduitBlock;
 import de.mts.syscore.platform.block.CableTrayBlock;
 import de.mts.syscore.platform.block.CreativePowerSourceBlock;
 import de.mts.syscore.platform.block.ExtendedWorkbenchBlock;
 import de.mts.syscore.platform.block.ProcessMachineBlock;
-import de.mts.syscore.platform.block.SolidFuelGeneratorBlock;
 import de.mts.syscore.platform.block.Tier1MachineBlock;
 import de.mts.syscore.registry.element.ElementRegistry;
 import net.minecraft.world.level.block.SoundType;
@@ -21,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * DeferredRegister for all 21 SysCore Core machine/conduit/utility blocks plus all data-driven
+ * DeferredRegister for all 19 SysCore Core machine/conduit/utility blocks plus all data-driven
  * Native Elemental Ore blocks, Compound Ore blocks, Storage/Raw blocks, and LiquidBlocks from {@link ElementRegistry}.
  */
 public final class ModBlocks {
@@ -53,19 +51,7 @@ public final class ModBlocks {
             ModBlocks::conduitProperties
     );
 
-    // Network, 230V AC Power & Transparent Sight-Glass Fluid/Gas Storage Infrastructure
-    public static final DeferredBlock<BasicNetworkSwitchBlock> BASIC_NETWORK_SWITCH = BLOCKS.registerBlock(
-            "basic_network_switch",
-            props -> new BasicNetworkSwitchBlock(props, ModBlockEntities.BASIC_NETWORK_SWITCH),
-            ModBlocks::machineProperties
-    );
-
-    public static final DeferredBlock<SolidFuelGeneratorBlock> SOLID_FUEL_GENERATOR = BLOCKS.registerBlock(
-            "solid_fuel_generator",
-            props -> new SolidFuelGeneratorBlock(props, ModBlockEntities.SOLID_FUEL_GENERATOR),
-            ModBlocks::machineProperties
-    );
-
+    // 230V AC Power & Transparent Sight-Glass Fluid/Gas Storage Infrastructure
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(
             "creative_power_source",
             props -> new CreativePowerSourceBlock(props, ModBlockEntities.CREATIVE_POWER_SOURCE),

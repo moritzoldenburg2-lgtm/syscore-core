@@ -96,12 +96,64 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
 
     private static final PowerSpec PROCESS_POWER_SPEC = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
 
+    /**
+     * Per-face fluid/gas port assignment allowing multi-gas separation (e.g. N2 / O2 / Ar on Cryogenic Air Separator)
+     * as well as zero-config out-of-the-box operation ({@link #AUTO}).
+     */
+    public enum FluidSideMode {
+        AUTO("auto", -1),
+        INPUT_ONLY("input", -1),
+        OUT_1("out1", 0),
+        OUT_2("out2", 1),
+        OUT_3("out3", 2),
+        OUT_4("out4", 3),
+        DISABLED("off", -1);
+
+        private final String id;
+        private final int dedicatedOutputTank;
+
+        FluidSideMode(String id, int dedicatedOutputTank) {
+            this.id = id;
+            this.dedicatedOutputTank = dedicatedOutputTank;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        public int dedicatedOutputTank() {
+            return dedicatedOutputTank;
+        }
+
+        public boolean allowsInput() {
+            return this == AUTO || this == INPUT_ONLY;
+        }
+
+        public boolean allowsOutput() {
+            return this == AUTO || dedicatedOutputTank >= 0;
+        }
+
+        public FluidSideMode next() {
+            FluidSideMode[] vals = values();
+            return vals[(ordinal() + 1) % vals.length];
+        }
+
+        public static FluidSideMode byOrdinal(int ord) {
+            FluidSideMode[] vals = values();
+            return (ord >= 0 && ord < vals.length) ? vals[ord] : AUTO;
+        }
+    }
+
     private final ProcessMachineType machineType;
     private final @Nullable Supplier<? extends MenuType<ProcessMachineMenu>> menuTypeSupplier;
 
     private final ItemStacksResourceHandler itemInventory = new ItemStacksResourceHandler(TOTAL_ITEM_SLOTS);
     private final FluidStacksResourceHandler inputFluids = new FluidStacksResourceHandler(INPUT_FLUID_TANKS, TANK_CAPACITY_MB);
     private final FluidStacksResourceHandler outputFluids = new FluidStacksResourceHandler(OUTPUT_FLUID_TANKS, TANK_CAPACITY_MB);
+    private final FluidSideMode[] fluidSideModes = {
+            FluidSideMode.AUTO, FluidSideMode.AUTO, FluidSideMode.AUTO,
+            FluidSideMode.AUTO, FluidSideMode.AUTO, FluidSideMode.AUTO
+    };
 
     private double lastVoltageV = 0.0;
     private double lastCurrentA = 0.0;
@@ -156,58 +208,181 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         }
     };
 
-    private final ResourceHandler<FluidResource> automationFluidHandler = new ResourceHandler<>() {
-        @Override
-        public int size() {
-            return TOTAL_FLUID_TANKS;
+    private ResourceHandler<FluidResource> createSideFluidHandler(@Nullable Direction side) {
+        FluidSideMode mode = getFluidSideMode(side);
+        if (mode == FluidSideMode.DISABLED) {
+            return null;
         }
+        if (mode.dedicatedOutputTank() >= 0) {
+            final int outIdx = mode.dedicatedOutputTank();
+            return new ResourceHandler<>() {
+                @Override
+                public int size() {
+                    return 1;
+                }
 
-        @Override
-        public FluidResource getResource(int index) {
-            return index < INPUT_FLUID_TANKS
-                    ? inputFluids.getResource(index)
-                    : outputFluids.getResource(index - INPUT_FLUID_TANKS);
-        }
+                @Override
+                public FluidResource getResource(int index) {
+                    return index == 0 ? outputFluids.getResource(outIdx) : FluidResource.EMPTY;
+                }
 
-        @Override
-        public long getAmountAsLong(int index) {
-            return index < INPUT_FLUID_TANKS
-                    ? inputFluids.getAmountAsLong(index)
-                    : outputFluids.getAmountAsLong(index - INPUT_FLUID_TANKS);
-        }
+                @Override
+                public long getAmountAsLong(int index) {
+                    return index == 0 ? outputFluids.getAmountAsLong(outIdx) : 0L;
+                }
 
-        @Override
-        public long getCapacityAsLong(int index, FluidResource resource) {
-            return TANK_CAPACITY_MB;
-        }
+                @Override
+                public long getCapacityAsLong(int index, FluidResource resource) {
+                    return TANK_CAPACITY_MB;
+                }
 
-        @Override
-        public boolean isValid(int index, FluidResource resource) {
-            return index < INPUT_FLUID_TANKS;
-        }
+                @Override
+                public boolean isValid(int index, FluidResource resource) {
+                    return false;
+                }
 
-        @Override
-        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
-            if (index >= INPUT_FLUID_TANKS || resource.isEmpty() || amount <= 0) {
-                return 0;
-            }
-            // Prevent mixing two identical fluid stacks across input tank 0 and 1 if the other tank already holds that fluid
-            for (int i = 0; i < INPUT_FLUID_TANKS; i++) {
-                if (i != index && inputFluids.getResource(i).equals(resource) && inputFluids.getAmountAsInt(i) > 0) {
+                @Override
+                public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
                     return 0;
                 }
-            }
-            return inputFluids.insert(index, resource, amount, transaction);
-        }
 
-        @Override
-        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
-            if (index < INPUT_FLUID_TANKS) {
-                return 0;
-            }
-            return outputFluids.extract(index - INPUT_FLUID_TANKS, resource, amount, transaction);
+                @Override
+                public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+                    return index == 0 ? outputFluids.extract(outIdx, resource, amount, transaction) : 0;
+                }
+            };
         }
-    };
+        final boolean canIn = mode.allowsInput();
+        final boolean canOut = mode.allowsOutput();
+        return new ResourceHandler<>() {
+            @Override
+            public int size() {
+                return TOTAL_FLUID_TANKS;
+            }
+
+            @Override
+            public FluidResource getResource(int index) {
+                if (index < INPUT_FLUID_TANKS) {
+                    return canIn ? inputFluids.getResource(index) : FluidResource.EMPTY;
+                }
+                return canOut ? outputFluids.getResource(index - INPUT_FLUID_TANKS) : FluidResource.EMPTY;
+            }
+
+            @Override
+            public long getAmountAsLong(int index) {
+                if (index < INPUT_FLUID_TANKS) {
+                    return canIn ? inputFluids.getAmountAsLong(index) : 0L;
+                }
+                return canOut ? outputFluids.getAmountAsLong(index - INPUT_FLUID_TANKS) : 0L;
+            }
+
+            @Override
+            public long getCapacityAsLong(int index, FluidResource resource) {
+                return TANK_CAPACITY_MB;
+            }
+
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return canIn && index < INPUT_FLUID_TANKS && isFluidAcceptedAsInput(resource);
+            }
+
+            @Override
+            public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+                if (!canIn || index >= INPUT_FLUID_TANKS || resource.isEmpty() || amount <= 0 || !isFluidAcceptedAsInput(resource)) {
+                    return 0;
+                }
+                for (int i = 0; i < INPUT_FLUID_TANKS; i++) {
+                    if (i != index && inputFluids.getResource(i).equals(resource) && inputFluids.getAmountAsInt(i) > 0) {
+                        return 0;
+                    }
+                }
+                return inputFluids.insert(index, resource, amount, transaction);
+            }
+
+            @Override
+            public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+                if (!canOut || index < INPUT_FLUID_TANKS) {
+                    return 0;
+                }
+                return outputFluids.extract(index - INPUT_FLUID_TANKS, resource, amount, transaction);
+            }
+        };
+    }
+
+    private final ResourceHandler<FluidResource> automationFluidHandler = createSideFluidHandler(null);
+
+    /**
+     * Ensures machines only accept fluids/gases into their input tanks that are actually consumed by at least
+     * one recipe of this {@link ProcessMachineType} (preventing an {@code AUTO} port from sucking its own
+     * output gas back out of a connected tank).
+     */
+    public boolean isFluidAcceptedAsInput(FluidResource resource) {
+        if (resource.isEmpty()) {
+            return false;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return true;
+        }
+        String fluidId = BuiltInRegistries.FLUID.getKey(resource.getFluid()).toString();
+        Collection<RecipeHolder<SysCoreMachineRecipe>> all =
+                serverLevel.recipeAccess().recipeMap().byType(ModRecipes.MACHINE_PROCESSING_TYPE.get());
+        for (RecipeHolder<SysCoreMachineRecipe> holder : all) {
+            SysCoreMachineRecipe r = holder.value();
+            if (!machineType.acceptsRecipeMachine(r.machine())) {
+                continue;
+            }
+            if (assignedRecipeId != null && !assignedRecipeId.isBlank()
+                    && !holder.id().identifier().toString().equals(assignedRecipeId)) {
+                continue;
+            }
+            for (SysCoreMachineRecipe.CountedEntry fi : r.fluidInputs()) {
+                if (fluidId.equals(fi.id())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public FluidSideMode getFluidSideMode(@Nullable Direction side) {
+        if (side == null) {
+            return FluidSideMode.AUTO;
+        }
+        return fluidSideModes[side.get3DDataValue()];
+    }
+
+    public void setFluidSideMode(Direction side, FluidSideMode mode) {
+        fluidSideModes[side.get3DDataValue()] = Objects.requireNonNull(mode, "mode");
+        setChanged();
+        syncToClients();
+        if (level != null && !level.isClientSide()) {
+            level.invalidateCapabilities(worldPosition);
+            level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+            BlockPos nbPos = worldPosition.relative(side);
+            BlockState nbState = level.getBlockState(nbPos);
+            if (nbState.getBlock() instanceof de.mts.syscore.platform.block.CableConduitBlock conduit) {
+                level.setBlock(nbPos, conduit.computeConnections(nbState, level, nbPos), net.minecraft.world.level.block.Block.UPDATE_ALL);
+            }
+        }
+    }
+
+    public FluidSideMode cycleFluidSideMode(Direction side) {
+        FluidSideMode next = getFluidSideMode(side).next();
+        setFluidSideMode(side, next);
+        return next;
+    }
+
+    private int packFluidSideModesLow() {
+        return (fluidSideModes[0].ordinal() & 0x7)
+                | ((fluidSideModes[1].ordinal() & 0x7) << 3)
+                | ((fluidSideModes[2].ordinal() & 0x7) << 6);
+    }
+
+    private int packFluidSideModesHigh() {
+        return (fluidSideModes[3].ordinal() & 0x7)
+                | ((fluidSideModes[4].ordinal() & 0x7) << 3)
+                | ((fluidSideModes[5].ordinal() & 0x7) << 6);
+    }
 
     private final DataDeviceNode dataEndpointView = new DataDeviceNode() {
         @Override
@@ -266,6 +441,8 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
                 case 6 -> (int) Math.round(lastFrequencyHz * 10.0);
                 case 19 -> breederGeneratingMode ? nuclearStoredFe : storedEnergyFe;
                 case 20 -> breederGeneratingMode ? NUCLEAR_MAX_BUFFER_FE : MAX_INTERNAL_BUFFER_FE;
+                case 21 -> packFluidSideModesLow();
+                case 22 -> packFluidSideModesHigh();
                 default -> {
                     int rel = index - 7;
                     int tankIdx = rel / 2;
@@ -332,8 +509,11 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         return itemInventory;
     }
 
-    public ResourceHandler<FluidResource> getFluidHandler(@Nullable Direction side) {
-        return automationFluidHandler;
+    public @Nullable ResourceHandler<FluidResource> getFluidHandler(@Nullable Direction side) {
+        if (side == null) {
+            return automationFluidHandler;
+        }
+        return createSideFluidHandler(side);
     }
 
     public FluidStacksResourceHandler getInputFluids() {
@@ -348,10 +528,17 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         return dataEndpointView;
     }
 
-    public FluidNode getFluidNode(@Nullable Direction side) {
-        // DOWN, SOUTH, and EAST act as fluid/gas output ports when output tanks hold product; UP, NORTH, WEST act as input ports
-        boolean preferOutput = (side == Direction.DOWN || side == Direction.SOUTH || side == Direction.EAST) && hasAnyOutputFluid();
-        FluidNode.FluidRole role = preferOutput ? FluidNode.FluidRole.SOURCE : FluidNode.FluidRole.SINK;
+    public @Nullable FluidNode getFluidNode(@Nullable Direction side) {
+        FluidSideMode mode = getFluidSideMode(side);
+        if (mode == FluidSideMode.DISABLED) {
+            return null;
+        }
+        FluidNode.FluidRole role = switch (mode) {
+            case AUTO -> FluidNode.FluidRole.ACTIVE_IO;
+            case INPUT_ONLY -> FluidNode.FluidRole.SINK;
+            case OUT_1, OUT_2, OUT_3, OUT_4 -> FluidNode.FluidRole.SOURCE;
+            case DISABLED -> FluidNode.FluidRole.PIPE;
+        };
         return new FluidNode() {
             @Override
             public String getNodeId() {
@@ -365,7 +552,13 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
 
             @Override
             public String getFluidId() {
-                if (role == FluidRole.SOURCE) {
+                if (mode.dedicatedOutputTank() >= 0) {
+                    FluidResource r = outputFluids.getResource(mode.dedicatedOutputTank());
+                    return (!r.isEmpty() && outputFluids.getAmountAsInt(mode.dedicatedOutputTank()) > 0)
+                            ? BuiltInRegistries.FLUID.getKey(r.getFluid()).toString()
+                            : "";
+                }
+                if (mode.allowsOutput()) {
                     for (int i = 0; i < OUTPUT_FLUID_TANKS; i++) {
                         FluidResource r = outputFluids.getResource(i);
                         if (!r.isEmpty() && outputFluids.getAmountAsInt(i) > 0) {
@@ -378,6 +571,9 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
 
             @Override
             public int getAvailableOrDemandMbPerTick() {
+                if (mode.dedicatedOutputTank() >= 0) {
+                    return outputFluids.getAmountAsInt(mode.dedicatedOutputTank());
+                }
                 if (role == FluidRole.SOURCE) {
                     for (int i = 0; i < OUTPUT_FLUID_TANKS; i++) {
                         if (!outputFluids.getResource(i).isEmpty() && outputFluids.getAmountAsInt(i) > 0) {
@@ -411,18 +607,12 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         };
     }
 
-    private boolean hasAnyOutputFluid() {
-        for (int i = 0; i < OUTPUT_FLUID_TANKS; i++) {
-            if (!outputFluids.getResource(i).isEmpty() && outputFluids.getAmountAsInt(i) > 0) {
-                return true;
-            }
+    public boolean tryInteractWithFluidContainer(Player player, InteractionHand hand, ItemStack stack, @Nullable Direction clickedFace) {
+        ResourceHandler<FluidResource> sideHandler = clickedFace != null ? getFluidHandler(clickedFace) : null;
+        if (sideHandler != null && BasicFluidTankBlockEntity.transferWithFluidHandler(sideHandler, player, hand, stack)) {
+            setChanged();
+            return true;
         }
-        return false;
-    }
-
-    public boolean tryInteractWithFluidContainer(Player player, InteractionHand hand, ItemStack stack) {
-        // First try draining outputFluids into an empty container (Bucket, Gas Canister, Empty Ampoule),
-        // then try filling inputFluids from a filled container (or draining inputFluids if outputs had nothing matching)
         if (BasicFluidTankBlockEntity.transferWithFluidHandler(automationFluidHandler, player, hand, stack)) {
             setChanged();
             return true;
@@ -433,6 +623,30 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         }
         if (BasicFluidTankBlockEntity.transferWithFluidHandler(inputFluids, player, hand, stack)) {
             setChanged();
+            return true;
+        }
+        return false;
+    }
+
+    public boolean tryInteractWithFluidContainer(Player player, InteractionHand hand, ItemStack stack) {
+        return tryInteractWithFluidContainer(player, hand, stack, null);
+    }
+
+    public boolean tryInteractWithSpecificTankCarried(Player player, int tankIndex, AbstractContainerMenu menu) {
+        ItemStack carried = menu.getCarried();
+        if (carried.isEmpty() || tankIndex < 0 || tankIndex >= TOTAL_FLUID_TANKS) {
+            return false;
+        }
+        Optional<ItemStack> updated;
+        if (tankIndex < INPUT_FLUID_TANKS) {
+            updated = BasicFluidTankBlockEntity.transferCarriedWithSlot(inputFluids, tankIndex, player, true, true, carried);
+        } else {
+            updated = BasicFluidTankBlockEntity.transferCarriedWithSlot(outputFluids, tankIndex - INPUT_FLUID_TANKS, player, false, true, carried);
+        }
+        if (updated.isPresent()) {
+            menu.setCarried(updated.get());
+            setChanged();
+            menu.broadcastChanges();
             return true;
         }
         return false;
@@ -915,7 +1129,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         if (menuTypeSupplier == null) {
             return null;
         }
-        return new ProcessMachineMenu(menuTypeSupplier.get(), containerId, playerInventory, itemInventory, containerData, machineType);
+        return new ProcessMachineMenu(menuTypeSupplier.get(), containerId, playerInventory, itemInventory, containerData, machineType, this);
     }
 
     public int getStoredEnergyFe() {
@@ -935,6 +1149,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         output.putBoolean("BreederMode", breederGeneratingMode);
         output.putInt("NuclearStoredFe", nuclearStoredFe);
         output.putInt("StoredEnergyFe", storedEnergyFe);
+        output.putInt("FluidSideModesPacked", packFluidSideModesLow() | (packFluidSideModesHigh() << 9));
     }
 
     @Override
@@ -950,5 +1165,9 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         this.breederGeneratingMode = input.getBooleanOr("BreederMode", false);
         this.nuclearStoredFe = input.getIntOr("NuclearStoredFe", 0);
         this.storedEnergyFe = Math.clamp(input.getIntOr("StoredEnergyFe", 0), 0, MAX_INTERNAL_BUFFER_FE);
+        int packedSides = input.getIntOr("FluidSideModesPacked", 0);
+        for (int i = 0; i < 6; i++) {
+            fluidSideModes[i] = FluidSideMode.byOrdinal((packedSides >>> (i * 3)) & 0x7);
+        }
     }
 }

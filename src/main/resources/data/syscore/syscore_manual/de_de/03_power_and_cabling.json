@@ -9,23 +9,23 @@
       "title": "230V AC / 50Hz Netz & Energiespeicher",
       "iconItemId": "syscore:power_cable_230v",
       "cards": [
-        { "item": "syscore:solid_fuel_generator", "label": "Generator 230V", "sub": "230V / 50Hz Quelle" },
-        { "item": "syscore:power_cable_230v", "label": "230V Stromkabel", "sub": "Bis 32 A Dauerstrom" },
+        { "item": "syscore:power_cable_230v", "label": "230V Stromkabel", "sub": "32 A Ende-zu-Ende" },
+        { "item": "syscore:power_splice_muffe", "label": "Abzweig-Muffe", "sub": "Strom-Abzweige" },
         { "item": "syscore:creative_power_source", "label": "Kreativ-Quelle", "sub": "Test-Einspeisung" },
         { "item": "syscore:network_tester", "label": "Netztester", "sub": "V / A / Hz prüfen" }
       ],
-      "body": "• Alle Maschinen in SysCore Core arbeiten direkt mit 230V Wechselstrom (50 Hz, bis 32 A pro Einzelkabel) ohne separaten Umrichter oder Trafo.\n• Jede Maschine besitzt einen internen Kondensator-Energiespeicher (8.000–32.000 FE): Trennst du ein Kabel, bleibt die gespeicherte Energie im Balken erhalten!"
+      "body": "• Alle Maschinen in SysCore Core arbeiten direkt mit 230V Wechselstrom (50 Hz, bis 32 A pro Einzelkabel). Alle Kabel verbinden sich strikt Ende-zu-Ende; für Strom-Abzweige wird eine Abzweig-Muffe aufgesetzt.\n• Jede Maschine besitzt einen internen Kondensator-Energiespeicher (8.000–32.000 FE)."
     },
     {
-      "title": "Kabelkanal: Strom & Daten sauber bündeln",
+      "title": "Kabelkanal: 8 isolierte Einzelspuren",
       "iconItemId": "syscore:cable_tray",
       "cards": [
-        { "item": "syscore:cable_tray", "label": "Kabelkanal", "sub": "Bis 8 Leitungen" },
-        { "item": "syscore:power_cable_230v", "label": "+230V Leitung", "sub": "Addiert 32 A je Strang" },
-        { "item": "syscore:copper_data_cable", "label": "+Cat-Datenkabel", "sub": "IT im selben Kanal" },
-        { "item": "syscore:basic_network_switch", "label": "Netzwerkswitch", "sub": "4.000 Mbit/s Sternnetz" }
+        { "item": "syscore:cable_tray", "label": "Kabelkanal", "sub": "8 isolierte Spuren" },
+        { "item": "syscore:power_cable_230v", "label": "+230V Leitung", "sub": "Punkt-zu-Punkt-Einzug" },
+        { "item": "syscore:copper_data_cable", "label": "+Cat-Datenkabel", "sub": "Isolierte P2P-Strecke" },
+        { "item": "syscore:power_splice_muffe", "label": "Abzweig-Muffe", "sub": "Nur für Stromkabel" }
       ],
-      "body": "• Rechtsklicke mit 230V-Stromkabeln oder Kupfer-Datenkabeln auf einen Kabelkanal, um bis zu 8 Leitungen geordnet in einer U-Rinne zu verlegen (Sneak + Rechtsklick mit leerer Hand entnimmt den letzten Strang).\n• Mehrere 230V-Stränge im selben Kanal addieren ihre Stromtragfähigkeit (z. B. 2x = 64 A).\n• Fluidrohre werden aus Sicherheitsgründen immer separat verlegt."
+      "body": "• Shift + Rechtsklicke Start- und Zielpunkt im Kabelkanal mit einem Strom- oder Datenkabel, um einen komplett isolierten Strang entlang des kürzesten Trassenpfads einzuziehen.\n• Bis zu 8 getrennte Leitungen laufen ohne Querverbindung durch denselben Kanal.\n• Fluidrohre werden immer separat verlegt."
     }
   ]
 }

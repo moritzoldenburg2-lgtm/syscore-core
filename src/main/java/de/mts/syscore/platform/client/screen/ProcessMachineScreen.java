@@ -41,8 +41,21 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
     private static final int GAUGE_Y = 24;
     private static final int ARROW_X = 76;
     private static final int ARROW_Y = 40;
+    private static final int IO_BTN_X = 79;
+    private static final int IO_BTN_Y = 59;
+    private static final int SIDE_PANEL_W = 104;
+    private static final int SIDE_PANEL_H = 112;
+    private static final net.minecraft.core.Direction[] SIDE_ORDER = {
+            net.minecraft.core.Direction.NORTH,
+            net.minecraft.core.Direction.SOUTH,
+            net.minecraft.core.Direction.WEST,
+            net.minecraft.core.Direction.EAST,
+            net.minecraft.core.Direction.UP,
+            net.minecraft.core.Direction.DOWN
+    };
 
     private static @Nullable Consumer<String> openRecipesHook;
+    private boolean showPortConfig = false;
 
     public static void setOpenRecipesHook(@Nullable Consumer<String> hook) {
         openRecipesHook = hook;
@@ -67,7 +80,7 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
         SysCoreUiTheme.drawIndustrialFrame(gui, x, y, this.imageWidth, this.imageHeight);
         SysCoreUiTheme.drawHeaderStatusLed(gui, x, y, this.imageWidth, menu.getMachineState());
 
-        // 1. Vertical 10x52px 400V power gauge at x+8
+        // 1. Vertical 10x52px 230V power gauge at x+8
         SysCoreUiTheme.drawVerticalEnergyBar(gui, x + 8, y + GAUGE_Y, menu.getPowerSupplyRatio());
 
         // 2. 6 Fluid/Gas vertical 10x52px gauges (0..1 inputs, 2..5 outputs)
@@ -87,8 +100,9 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
             }
         }
 
-        // 4. Angular 22x15px clickable process arrow
+        // 4. Angular 22x15px clickable process arrow + 16x16px Fluid-Port Side-Config button
         SysCoreUiTheme.drawProgressArrow(gui, x + ARROW_X, y + ARROW_Y, menu.getProgressRatio());
+        drawPortConfigToggleButton(gui, x + IO_BTN_X, y + IO_BTN_Y, mouseX, mouseY);
 
         // 5. 2x2 Item Output slots
         for (int row = 0; row < 2; row++) {
@@ -119,6 +133,77 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
         }
         for (int col = 0; col < 9; col++) {
             SysCoreUiTheme.drawSlotFrame(gui, x + ProcessMachineMenu.PLAYER_INV_X + col * 18, y + ProcessMachineMenu.HOTBAR_Y);
+        }
+
+        if (showPortConfig) {
+            drawPortConfigPanel(gui, x - SIDE_PANEL_W - 2, y, mouseX, mouseY);
+        }
+    }
+
+    private void drawPortConfigToggleButton(GuiGraphicsExtractor gui, int bx, int by, int mouseX, int mouseY) {
+        boolean hovered = mouseX >= bx && mouseX < bx + 16 && mouseY >= by && mouseY < by + 16;
+        if (showPortConfig) {
+            gui.fill(bx, by, bx + 16, by + 16, SysCoreUiTheme.ACCENT_DEEP);
+            gui.fill(bx, by, bx + 16, by + 1, SysCoreUiTheme.BORDER_DEEP);
+            gui.fill(bx, by, bx + 1, by + 16, SysCoreUiTheme.BORDER_DEEP);
+            gui.fill(bx, by + 15, bx + 16, by + 16, SysCoreUiTheme.ACCENT_CORE);
+            gui.fill(bx + 15, by + 1, bx + 16, by + 16, SysCoreUiTheme.ACCENT_CORE);
+        } else if (hovered) {
+            gui.fill(bx, by, bx + 16, by + 16, SysCoreUiTheme.BTN_HOVER_BG);
+            gui.outline(bx, by, 16, 16, SysCoreUiTheme.ACCENT_CORE);
+        } else {
+            gui.fill(bx, by, bx + 16, by + 16, SysCoreUiTheme.SURFACE_ELEVATED);
+            gui.fill(bx, by, bx + 16, by + 1, SysCoreUiTheme.BEVEL_HIGHLIGHT);
+            gui.fill(bx, by, bx + 1, by + 16, SysCoreUiTheme.BEVEL_HIGHLIGHT);
+            gui.fill(bx, by + 15, bx + 16, by + 16, SysCoreUiTheme.BORDER_DEEP);
+            gui.fill(bx + 15, by + 1, bx + 16, by + 16, SysCoreUiTheme.BORDER_DEEP);
+        }
+        int iconColor = showPortConfig
+                ? SysCoreUiTheme.ACCENT_GLOW
+                : (hovered ? SysCoreUiTheme.BTN_HOVER_TEXT : SysCoreUiTheme.TEXT_PRIMARY);
+        // Clean 16x16 pipe-manifold pictogram
+        gui.fill(bx + 3, by + 7, bx + 13, by + 9, iconColor);
+        gui.fill(bx + 7, by + 3, bx + 9, by + 13, iconColor);
+        gui.fill(bx + 6, by + 6, bx + 10, by + 10, SysCoreUiTheme.SLOT_RECESSED);
+        gui.fill(bx + 7, by + 7, bx + 9, by + 9, iconColor);
+    }
+
+    private void drawPortConfigPanel(GuiGraphicsExtractor gui, int px, int py, int mouseX, int mouseY) {
+        SysCoreUiTheme.drawIndustrialFrame(gui, px, py, SIDE_PANEL_W, SIDE_PANEL_H);
+        SysCoreUiTheme.drawHeaderTitle(gui, this.font, Component.translatable("ui.syscore.fluid_ports.title"), px, py);
+
+        int rowW = SIDE_PANEL_W - 12;
+        for (int i = 0; i < SIDE_ORDER.length; i++) {
+            net.minecraft.core.Direction dir = SIDE_ORDER[i];
+            ProcessMachineBlockEntity.FluidSideMode mode = menu.getFluidSideMode(dir);
+            int rx = px + 6;
+            int ry = py + 21 + i * 14;
+            boolean hov = mouseX >= rx && mouseX < rx + rowW && mouseY >= ry && mouseY < ry + 13;
+
+            int bg = mode == ProcessMachineBlockEntity.FluidSideMode.DISABLED
+                    ? SysCoreUiTheme.BTN_DISABLED_BG
+                    : (hov ? SysCoreUiTheme.BTN_HOVER_BG : SysCoreUiTheme.SURFACE_ELEVATED);
+            gui.fill(rx, ry, rx + rowW, ry + 13, bg);
+
+            int accent = switch (mode) {
+                case AUTO -> SysCoreUiTheme.BEVEL_HIGHLIGHT;
+                case INPUT_ONLY -> SysCoreUiTheme.ACCENT_CORE;
+                case OUT_1, OUT_2, OUT_3, OUT_4 -> SysCoreUiTheme.STATUS_WARN;
+                case DISABLED -> SysCoreUiTheme.BTN_DISABLED_BORDER;
+            };
+            gui.outline(rx, ry, rowW, 13, hov ? SysCoreUiTheme.ACCENT_CORE : accent);
+
+            String dirShort = dir.getName().substring(0, 1).toUpperCase(Locale.ROOT) + ":";
+            gui.text(this.font, dirShort, rx + 3, ry + 3, SysCoreUiTheme.TEXT_SECONDARY, false);
+
+            String modeStr = Component.translatable("ui.syscore.fluid_side." + mode.id()).getString();
+            int modeColor = switch (mode) {
+                case AUTO -> SysCoreUiTheme.TEXT_PRIMARY;
+                case INPUT_ONLY -> SysCoreUiTheme.ACCENT_GLOW;
+                case OUT_1, OUT_2, OUT_3, OUT_4 -> SysCoreUiTheme.STATUS_WARN_HI;
+                case DISABLED -> SysCoreUiTheme.BTN_DISABLED_TEXT;
+            };
+            gui.text(this.font, this.font.plainSubstrByWidth(modeStr, rowW - 18), rx + 16, ry + 3, modeColor, false);
         }
     }
 
@@ -189,11 +274,36 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
     @Override
     protected void extractTooltip(GuiGraphicsExtractor gui, int mouseX, int mouseY) {
         super.extractTooltip(gui, mouseX, mouseY);
+        int x = this.leftPos;
+        int y = this.topPos;
+
+        // Fluid/Gas tank tooltips (shown even when holding a GasCanister/Bucket so the player sees which gas bar they're clicking!)
+        for (int t = 0; t < ProcessMachineBlockEntity.TOTAL_FLUID_TANKS; t++) {
+            int gx = x + FLUID_GAUGE_X[t];
+            if (mouseX >= gx && mouseX < gx + 10 && mouseY >= y + GAUGE_Y && mouseY < y + GAUGE_Y + 52) {
+                Fluid fluid = menu.getTankFluid(t);
+                int amt = menu.getTankAmountMb(t);
+                String slotLabel = t < 2 ? (" #" + (t + 1)) : (" #" + (t - 1));
+                Component roleHeader = Component.translatable(t < 2 ? "ui.syscore.tank.input" : "ui.syscore.tank.output")
+                        .append(Component.literal(slotLabel))
+                        .withStyle(Style.EMPTY.withColor(t < 2 ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.STATUS_WARN_HI));
+                Component fluidName = (fluid == Fluids.EMPTY || amt <= 0)
+                        ? Component.translatable("tooltip.syscore.gas_cylinder.empty").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY))
+                        : new FluidStack(fluid, amt).getHoverName().copy().withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY));
+                Component volLine = Component.literal(String.valueOf(amt))
+                        .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
+                        .append(Component.literal(" / " + ProcessMachineBlockEntity.TANK_CAPACITY_MB + " mB")
+                                .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)));
+                Component clickHint = Component.translatable("ui.syscore.tank.click_container")
+                        .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY));
+                gui.setComponentTooltipForNextFrame(this.font, List.of(roleHeader, fluidName, volLine, clickHint), mouseX, mouseY);
+                return;
+            }
+        }
+
         if (!this.menu.getCarried().isEmpty()) {
             return;
         }
-        int x = this.leftPos;
-        int y = this.topPos;
 
         // Power & internal capacitor buffer tooltip
         if (mouseX >= x + 8 && mouseX < x + 18 && mouseY >= y + GAUGE_Y && mouseY < y + GAUGE_Y + 52) {
@@ -216,24 +326,16 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
             return;
         }
 
-        // Fluid/Gas tank tooltips
-        for (int t = 0; t < ProcessMachineBlockEntity.TOTAL_FLUID_TANKS; t++) {
-            int gx = x + FLUID_GAUGE_X[t];
-            if (mouseX >= gx && mouseX < gx + 10 && mouseY >= y + GAUGE_Y && mouseY < y + GAUGE_Y + 52) {
-                Fluid fluid = menu.getTankFluid(t);
-                int amt = menu.getTankAmountMb(t);
-                Component roleHeader = Component.translatable(t < 2 ? "ui.syscore.tank.input" : "ui.syscore.tank.output")
-                        .withStyle(Style.EMPTY.withColor(t < 2 ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.STATUS_WARN_HI));
-                Component fluidName = (fluid == Fluids.EMPTY || amt <= 0)
-                        ? Component.translatable("tooltip.syscore.gas_cylinder.empty").withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY))
-                        : new FluidStack(fluid, amt).getHoverName().copy().withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY));
-                Component volLine = Component.literal(String.valueOf(amt))
-                        .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))
-                        .append(Component.literal(" / " + ProcessMachineBlockEntity.TANK_CAPACITY_MB + " mB")
-                                .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY)));
-                gui.setComponentTooltipForNextFrame(this.font, List.of(roleHeader, fluidName, volLine), mouseX, mouseY);
-                return;
-            }
+        // Fluid-Port Side-Config toggle button tooltip
+        if (mouseX >= x + IO_BTN_X && mouseX < x + IO_BTN_X + 16 && mouseY >= y + IO_BTN_Y && mouseY < y + IO_BTN_Y + 16) {
+            gui.setComponentTooltipForNextFrame(
+                    this.font,
+                    List.of(Component.translatable("ui.syscore.fluid_ports.button")
+                            .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW))),
+                    mouseX,
+                    mouseY
+            );
+            return;
         }
 
         // Process arrow recipe browser hint
@@ -250,15 +352,61 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && openRecipesHook != null) {
-            int ax = this.leftPos + ARROW_X;
-            int ay = this.topPos + ARROW_Y;
-            if (event.x() >= ax && event.x() < ax + 22 && event.y() >= ay && event.y() < ay + 15) {
+        int x = this.leftPos;
+        int y = this.topPos;
+        if (event.button() == 0) {
+            // 1. Click on any of the 6 vertical Fluid/Gas gauges with a carried GasCanister/Bucket/Ampoule
+            if (!this.menu.getCarried().isEmpty()) {
+                for (int t = 0; t < ProcessMachineBlockEntity.TOTAL_FLUID_TANKS; t++) {
+                    int gx = x + FLUID_GAUGE_X[t];
+                    if (event.x() >= gx && event.x() < gx + 10 && event.y() >= y + GAUGE_Y && event.y() < y + GAUGE_Y + 52) {
+                        sendMenuButton(ProcessMachineMenu.BTN_TANK_INTERACT_BASE + t);
+                        return true;
+                    }
+                }
+            }
+
+            // 2. Click on 16x16 Fluid-Port Side-Config toggle button
+            if (event.x() >= x + IO_BTN_X && event.x() < x + IO_BTN_X + 16
+                    && event.y() >= y + IO_BTN_Y && event.y() < y + IO_BTN_Y + 16) {
                 AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
-                openRecipesHook.accept(menu.getMachineType().getId());
+                showPortConfig = !showPortConfig;
                 return true;
+            }
+
+            // 3. Click inside docked Fluid-Port Side-Config panel
+            if (showPortConfig) {
+                int px = x - SIDE_PANEL_W - 2;
+                int rowW = SIDE_PANEL_W - 12;
+                for (int i = 0; i < SIDE_ORDER.length; i++) {
+                    int rx = px + 6;
+                    int ry = y + 21 + i * 14;
+                    if (event.x() >= rx && event.x() < rx + rowW && event.y() >= ry && event.y() < ry + 13) {
+                        AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
+                        sendMenuButton(ProcessMachineMenu.BTN_CYCLE_SIDE_BASE + SIDE_ORDER[i].get3DDataValue());
+                        return true;
+                    }
+                }
+            }
+
+            // 4. Click on process arrow -> open Recipe Browser
+            if (openRecipesHook != null) {
+                int ax = x + ARROW_X;
+                int ay = y + ARROW_Y;
+                if (event.x() >= ax && event.x() < ax + 22 && event.y() >= ay && event.y() < ay + 15) {
+                    AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
+                    openRecipesHook.accept(menu.getMachineType().getId());
+                    return true;
+                }
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    private void sendMenuButton(int buttonId) {
+        var gameMode = Minecraft.getInstance().gameMode;
+        if (gameMode != null) {
+            gameMode.handleInventoryButtonClick(this.menu.containerId, buttonId);
+        }
     }
 }

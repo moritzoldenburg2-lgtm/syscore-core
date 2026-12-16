@@ -227,17 +227,19 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
     }
 
     /**
-     * Clears the 3x3 recipe pattern back into the player's inventory (or drops remaining items at the player).
+     * Clears the 3x3 virtual recipe ghost pattern without returning or spawning real items (dupe-safe).
      */
-    public void clearPatternToPlayer(Player player) {
+    public void clearPatternToPlayer(@Nullable Player player) {
+        clearPattern();
+    }
+
+    public void clearPattern() {
         boolean changed = false;
         for (int i = 0; i < PATTERN_SLOTS; i++) {
             ItemResource res = patternSlots.getResource(i);
             int amt = patternSlots.getAmountAsInt(i);
-            if (!res.isEmpty() && amt > 0) {
-                ItemStack stack = res.toStack(amt);
+            if (!res.isEmpty() || amt > 0) {
                 patternSlots.set(i, ItemResource.EMPTY, 0);
-                player.getInventory().placeItemBackInInventory(stack);
                 changed = true;
             }
         }
@@ -449,7 +451,7 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        dropResourceHandlerContents(pos, patternSlots);
+        // Pattern slots are virtual ghost templates and must never drop real items on removal!
         dropResourceHandlerContents(pos, inputBuffer);
         dropResourceHandlerContents(pos, outputBuffer);
         super.preRemoveSideEffects(pos, state);

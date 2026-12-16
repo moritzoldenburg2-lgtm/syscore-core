@@ -39,6 +39,14 @@ public final class SysCoreVoxelRenderHelper {
     public static final int RGB_CAT_GREEN = 0x36B34E;
     public static final int RGB_COPPER_TIP = 0xE59E49;
 
+    // Industrial-Slate Blackbox Transition Gland & 230V Power Splice Muffe palette (zero #000000!)
+    public static final int RGB_GLAND_HOUSING = 0x1F2733;
+    public static final int RGB_GLAND_BEVEL = 0x414E61;
+    public static final int RGB_GLAND_GROMMET = 0x2A3444;
+    public static final int RGB_MUFFE_BODY = 0x222A37;
+    public static final int RGB_MUFFE_CLAMP = 0x5B6B85;
+    public static final int RGB_MUFFE_AMBER = 0xE0A82E;
+
     private SysCoreVoxelRenderHelper() {
     }
 

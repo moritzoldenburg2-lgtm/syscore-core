@@ -11,7 +11,7 @@
       "cards": [
         { "item": "syscore:extended_workbench", "label": "Ext. Workbench", "sub": "Step 1: Craft" },
         { "item": "syscore:wrench", "label": "Engineer Wrench", "sub": "Rotate & Disconnect" },
-        { "item": "syscore:solid_fuel_generator", "label": "230V Generator", "sub": "First Power" },
+        { "item": "syscore:creative_power_source", "label": "230V Power Source", "sub": "230V / 50Hz Supply" },
         { "item": "syscore:power_cable_230v", "label": "230V Power Cable", "sub": "Connect Machines" }
       ],
       "body": "SysCore Core is your industrial foundation for 230V AC power, point-to-point data networks, fluid/gas logistics, and all 51 technical elements.\n\nTip: Click any illustrated item or machine card inside this manual to immediately open its crafting recipe and uses!"
@@ -29,14 +29,14 @@
     },
     {
       "title": "Step 2: Your First 230V Workshop",
-      "iconItemId": "syscore:solid_fuel_generator",
+      "iconItemId": "syscore:crusher",
       "cards": [
-        { "item": "syscore:solid_fuel_generator", "label": "230V Generator", "sub": "Coal / Wood -> 230V" },
+        { "item": "syscore:creative_power_source", "label": "230V Source", "sub": "230V / 50Hz AC" },
         { "item": "syscore:crusher", "label": "Crusher", "sub": "Ore Doubling" },
         { "item": "syscore:plate_bender", "label": "Plate Bender", "sub": "Plates & Rods" },
         { "item": "syscore:wiremill", "label": "Wiremill", "sub": "1 Ingot -> 2 Wire" }
       ],
-      "body": "1. Craft the Extended Workbench and Engineer's Wrench.\n2. Place the Solid Fuel Generator (230V AC / 50 Hz) and insert Coal.\n3. Connect 230V Power Cables to your Crusher, Plate Bender, and Wiremill — each machine charges a persistent internal capacitor buffer."
+      "body": "1. Craft the Extended Workbench and Engineer's Wrench.\n2. Supply 230V AC / 50 Hz power via a 230V Power Source.\n3. Connect 230V Power Cables (and Power Splice Muffes for branches) to your Crusher, Plate Bender, and Wiremill — each machine charges a persistent internal capacitor buffer."
     },
     {
       "title": "Engineer's Wrench & AR Goggles",

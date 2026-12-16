@@ -86,7 +86,7 @@ public class ProcessMachineBlock extends AbstractSysCoreBlock {
             return InteractionResult.PASS;
         }
         if (level.getBlockEntity(pos) instanceof ProcessMachineBlockEntity processBe) {
-            if (!stack.isEmpty() && processBe.tryInteractWithFluidContainer(player, hand, stack)) {
+            if (!stack.isEmpty() && processBe.tryInteractWithFluidContainer(player, hand, stack, hitResult.getDirection())) {
                 return InteractionResult.SUCCESS;
             }
         }
@@ -96,6 +96,18 @@ public class ProcessMachineBlock extends AbstractSysCoreBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ProcessMachineBlockEntity processBe) {
+            if (player.isShiftKeyDown()) {
+                net.minecraft.core.Direction face = hitResult.getDirection();
+                ProcessMachineBlockEntity.FluidSideMode mode = processBe.cycleFluidSideMode(face);
+                level.playSound(null, pos, de.mts.syscore.platform.registry.ModSounds.RELAY_CLICK.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.7f, 1.2f);
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                        "diagnostic.syscore.fluid_port_mode",
+                        face.getName().toUpperCase(java.util.Locale.ROOT),
+                        net.minecraft.network.chat.Component.translatable("ui.syscore.fluid_side." + mode.id())
+                ));
+                return InteractionResult.SUCCESS;
+            }
             player.openMenu(processBe, buf -> buf.writeVarInt(machineType.ordinal()));
         }
         return InteractionResult.SUCCESS;

@@ -17,10 +17,16 @@ import de.mts.syscore.core.graph.ZeroTickTopologyGraph.LayerKey;
 import de.mts.syscore.core.power.FrequencyProfile;
 import de.mts.syscore.core.power.PhaseConfig;
 import de.mts.syscore.core.power.PowerNetworkSolver;
+import de.mts.syscore.core.cabling.CableBundleNode;
+import de.mts.syscore.core.cabling.TrayStrand;
+import de.mts.syscore.core.cabling.TrayStrand.CableMedia;
 import de.mts.syscore.core.power.PowerNode;
 import de.mts.syscore.core.power.PowerSolveResult;
 import de.mts.syscore.core.power.PowerSpec;
+import de.mts.syscore.platform.block.CableConduitBlock;
+import de.mts.syscore.platform.block.CableTrayBlock;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
+import de.mts.syscore.platform.blockentity.CableTrayBlockEntity;
 import de.mts.syscore.platform.capability.SysCoreCapabilities;
 import de.mts.syscore.platform.capability.SysCoreCapabilities.DataNetworkListener;
 import de.mts.syscore.platform.capability.SysCoreCapabilities.PowerNetworkListener;
@@ -29,6 +35,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -47,15 +54,14 @@ import java.util.Queue;
 import java.util.Set;
 
 /**
- * Event-driven Zero-Tick World Network Bridge for all 3 SysCore media (400V Power, 1 Gbps Data, and Fluid/Gas Pipes).
+ * Event-driven Zero-Tick World Network Bridge for all 3 SysCore media (230V/400V Power, 1 Gbps Data, and Fluid/Gas Pipes).
  *
- * <p>Uses official NeoForge {@link SysCoreCapabilities} ({@code POWER_NODE}, {@code DATA_NODE}, {@code FLUID_NODE})
- * instead of concrete class {@code instanceof} checks so future Star-Topology Add-ons ({@code syscore-industry},
- * {@code syscore-grid}, {@code syscore-it}, {@code syscore-logistics}) connect seamlessly.
+ * <p>Traverses {@code (BlockPos, slotIndex)} pairs (`NetVertex`) so up to 8 completely isolated Power or Data circuits
+ * can run side-by-side through the same {@link CableTrayBlockEntity} without merging or ticking at runtime.
  */
 public final class WorldNetworkBridge {
 
-    private static final int MAX_BFS_NODES = 256;
+    private static final int MAX_BFS_NODES = 512;
     private static final String POWER_LAYER = "power_230v";
     private static final String DATA_LAYER = "data_1gbps";
     private static final String FLUID_LAYER = "fluid_pipe";
@@ -68,6 +74,15 @@ public final class WorldNetworkBridge {
             64,
             Set.of()
     );
+
+    /**
+     * Discrete topology vertex: {@code slot} is `0..7` inside a {@link CableTrayBlockEntity}, or `-1` for all other blocks.
+     */
+    private record NetVertex(BlockPos pos, int slot) {
+        NetVertex {
+            pos = pos.immutable();
+        }
+    }
 
     private WorldNetworkBridge() {
     }
@@ -83,38 +98,236 @@ public final class WorldNetworkBridge {
         recomputeDataAround(level, origin);
     }
 
+    /**
+     * Checks whether two cable/tray vertices {@code (posA, slotA)} and {@code (posB, slotB)} already belong to the same
+     * connected component for {@code medium} (used to prevent closing unintended loops when laying standalone cables
+     * or single-block tray strands).
+     */
+    public static boolean areTwoNodesAlreadyConnected(
+            ServerLevel level,
+            BlockPos posA,
+            int slotA,
+            BlockPos posB,
+            int slotB,
+            MediumType medium
+    ) {
+        if (level == null || posA == null || posB == null || (medium != MediumType.POWER && medium != MediumType.DATA)) {
+            return false;
+        }
+        NetVertex start = new NetVertex(posA, slotA);
+        NetVertex goal = new NetVertex(posB, slotB);
+        if (start.equals(goal)) {
+            return true;
+        }
+        Set<NetVertex> visited = new LinkedHashSet<>();
+        Queue<NetVertex> queue = new ArrayDeque<>();
+        visited.add(start);
+        queue.add(start);
+
+        while (!queue.isEmpty() && visited.size() < MAX_BFS_NODES) {
+            NetVertex cur = queue.poll();
+            for (NetVertex nb : expandNeighbors(level, cur, medium)) {
+                if (nb.equals(goal)) {
+                    return true;
+                }
+                if (visited.add(nb)) {
+                    queue.add(nb);
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Loop guard helper for {@link CableConduitBlockEntity}: checks if {@code (targetPos, targetTraySlot)} is already
+     * reachable from {@code startCablePos} through its existing connections.
+     */
+    public static boolean isCableNodeReachableFrom(
+            ServerLevel level,
+            BlockPos startCablePos,
+            BlockPos targetPos,
+            int targetTraySlot,
+            MediumType medium
+    ) {
+        return areTwoNodesAlreadyConnected(level, startCablePos, -1, targetPos, targetTraySlot, medium);
+    }
+
+    private static LayerKey toVertexKey(NetVertex v, String baseLayer) {
+        String layer = v.slot() >= 0 ? (baseLayer + "#" + v.slot()) : baseLayer;
+        return new LayerKey(new NodePos(v.pos().getX(), v.pos().getY(), v.pos().getZ()), layer);
+    }
+
+    private static void collectSeedVertices(ServerLevel level, BlockPos pos, MediumType medium, Set<NetVertex> out) {
+        if (!level.isLoaded(pos)) {
+            return;
+        }
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof CableTrayBlockEntity tray) {
+            for (int slot = 0; slot < CableBundleNode.MAX_SLOTS; slot++) {
+                TrayStrand s = tray.getStrand(slot);
+                if ((medium == MediumType.POWER && s.isPower()) || (medium == MediumType.DATA && s.isData())) {
+                    out.add(new NetVertex(pos, slot));
+                }
+            }
+            return;
+        }
+        if (medium == MediumType.POWER && queryVertexPowerNode(level, new NetVertex(pos, -1)) != null) {
+            out.add(new NetVertex(pos, -1));
+        } else if (medium == MediumType.DATA && queryVertexDataNode(level, new NetVertex(pos, -1)) != null) {
+            out.add(new NetVertex(pos, -1));
+        }
+    }
+
+    /**
+     * Exact strand-aware neighbor expansion for both 230V Power and 1 Gbps Data networks.
+     * Guarantees 100% isolation between parallel lanes `0..7` in {@link CableTrayBlockEntity} and strict `connectionMask`
+     * compliance in {@link CableConduitBlockEntity}.
+     */
+    private static List<NetVertex> expandNeighbors(ServerLevel level, NetVertex cur, MediumType medium) {
+        if (!level.isLoaded(cur.pos())) {
+            return List.of();
+        }
+        CableMedia trayMedia = medium == MediumType.POWER ? CableMedia.POWER_230V : CableMedia.DATA_COPPER;
+        BlockEntity curBe = level.getBlockEntity(cur.pos());
+        List<NetVertex> neighbors = new ArrayList<>(6);
+
+        if (cur.slot() >= 0) {
+            if (!(curBe instanceof CableTrayBlockEntity trayA)) {
+                return List.of();
+            }
+            TrayStrand strandA = trayA.getStrand(cur.slot());
+            if (strandA.media() != trayMedia) {
+                return List.of();
+            }
+            for (Direction dir : Direction.values()) {
+                int d = dir.get3DDataValue();
+                if (trayA.isSideDisconnected(dir) || !strandA.isConnected(d)) {
+                    continue;
+                }
+                BlockPos nbPos = cur.pos().relative(dir);
+                if (!level.isLoaded(nbPos)) {
+                    continue;
+                }
+                Direction opp = dir.getOpposite();
+                int opp3D = opp.get3DDataValue();
+                int pairedSlot = strandA.neighborSlot(d);
+                BlockEntity nbBe = level.getBlockEntity(nbPos);
+
+                if (pairedSlot >= 0) {
+                    // Paired 1:1 tray-to-tray lane link
+                    if (nbBe instanceof CableTrayBlockEntity trayB && !trayB.isSideDisconnected(opp)) {
+                        TrayStrand strandB = trayB.getStrand(pairedSlot);
+                        if (strandB.media() == trayMedia
+                                && strandB.isConnected(opp3D)
+                                && strandB.neighborSlot(opp3D) == cur.slot()) {
+                            neighbors.add(new NetVertex(nbPos, pairedSlot));
+                        }
+                    }
+                } else {
+                    // External exit (neighborSlot == -1) -> connects to standalone cable or machine endpoint
+                    if (nbBe instanceof CableConduitBlockEntity cbB) {
+                        if (cbB.getMediumType() == medium && !cbB.isSideDisconnected(opp) && cbB.isConnected(opp)) {
+                            neighbors.add(new NetVertex(nbPos, -1));
+                        }
+                    } else if (!(nbBe instanceof CableTrayBlockEntity)) {
+                        BlockState nbState = level.getBlockState(nbPos);
+                        if (!(nbState.getBlock() instanceof CableConduitBlock)
+                                && !(nbState.getBlock() instanceof CableTrayBlock)
+                                && hasEndpointCapability(level, nbPos, opp, medium)) {
+                            neighbors.add(new NetVertex(nbPos, -1));
+                        }
+                    }
+                }
+            }
+            return neighbors;
+        }
+
+        // Non-tray vertex (slot == -1): standalone CableConduitBlockEntity or Machine/Endpoint
+        if (curBe instanceof CableTrayBlockEntity) {
+            return List.of();
+        }
+        CableConduitBlockEntity curCable = curBe instanceof CableConduitBlockEntity cb ? cb : null;
+        if (curCable != null && curCable.getMediumType() != medium) {
+            return List.of();
+        }
+
+        for (Direction dir : Direction.values()) {
+            if (curCable != null) {
+                if (curCable.isSideDisconnected(dir) || !curCable.isConnected(dir)) {
+                    continue;
+                }
+            } else if (!hasEndpointCapability(level, cur.pos(), dir, medium)) {
+                continue;
+            }
+
+            BlockPos nbPos = cur.pos().relative(dir);
+            if (!level.isLoaded(nbPos)) {
+                continue;
+            }
+            Direction opp = dir.getOpposite();
+            BlockEntity nbBe = level.getBlockEntity(nbPos);
+
+            if (nbBe instanceof CableTrayBlockEntity trayB) {
+                if (!trayB.isSideDisconnected(opp)) {
+                    int exitSlot = trayB.findExternalExitSlot(trayMedia, opp);
+                    if (exitSlot >= 0) {
+                        neighbors.add(new NetVertex(nbPos, exitSlot));
+                    }
+                }
+            } else if (nbBe instanceof CableConduitBlockEntity cbB) {
+                if (cbB.getMediumType() == medium && !cbB.isSideDisconnected(opp) && cbB.isConnected(opp)) {
+                    neighbors.add(new NetVertex(nbPos, -1));
+                }
+            } else {
+                BlockState nbState = level.getBlockState(nbPos);
+                if (!(nbState.getBlock() instanceof CableConduitBlock)
+                        && !(nbState.getBlock() instanceof CableTrayBlock)
+                        && hasEndpointCapability(level, nbPos, opp, medium)) {
+                    neighbors.add(new NetVertex(nbPos, -1));
+                }
+            }
+        }
+        return neighbors;
+    }
+
+    private static boolean hasEndpointCapability(ServerLevel level, BlockPos pos, Direction side, MediumType medium) {
+        if (medium == MediumType.POWER) {
+            return level.getCapability(SysCoreCapabilities.POWER_NODE, pos, side) != null
+                    || level.getCapability(SysCoreCapabilities.POWER_NODE, pos, null) != null;
+        }
+        if (medium == MediumType.DATA) {
+            return level.getCapability(SysCoreCapabilities.DATA_NODE, pos, side) != null
+                    || level.getCapability(SysCoreCapabilities.DATA_NODE, pos, null) != null;
+        }
+        return false;
+    }
+
     // =========================================================================
-    // 1. 230V / 50Hz AC POWER NETWORK (Zero-Tick)
+    // 1. 230V / 50Hz AC POWER NETWORK (Zero-Tick, Strand-Isolated)
     // =========================================================================
 
     public static void recomputePowerAround(ServerLevel level, BlockPos origin) {
-        Set<BlockPos> seeds = new LinkedHashSet<>();
-        if (queryPowerNode(level, origin, null) != null) {
-            seeds.add(origin.immutable());
-        }
+        Set<NetVertex> seeds = new LinkedHashSet<>();
+        collectSeedVertices(level, origin, MediumType.POWER, seeds);
         for (Direction dir : Direction.values()) {
-            BlockPos neighbor = origin.relative(dir);
-            if (queryPowerNode(level, neighbor, dir.getOpposite()) != null
-                    || queryPowerNode(level, neighbor, null) != null) {
-                seeds.add(neighbor.immutable());
-            }
+            collectSeedVertices(level, origin.relative(dir), MediumType.POWER, seeds);
         }
 
-        Set<BlockPos> globalVisited = new LinkedHashSet<>();
-        for (BlockPos seed : seeds) {
+        Set<NetVertex> globalVisited = new LinkedHashSet<>();
+        for (NetVertex seed : seeds) {
             if (!globalVisited.contains(seed)) {
                 solveConnectedPowerSegment(level, seed, globalVisited);
             }
         }
     }
 
-    private static void solveConnectedPowerSegment(ServerLevel level, BlockPos start, Set<BlockPos> globalVisited) {
+    private static void solveConnectedPowerSegment(ServerLevel level, NetVertex start, Set<NetVertex> globalVisited) {
         ZeroTickTopologyGraph<PowerNode, PowerSpec> graph = new ZeroTickTopologyGraph<>();
-        Map<BlockPos, PowerNode> foundNodes = new LinkedHashMap<>();
-        Map<BlockPos, BlockEntity> foundEntities = new LinkedHashMap<>();
-        Queue<BlockPos> queue = new ArrayDeque<>();
+        Map<NetVertex, PowerNode> foundNodes = new LinkedHashMap<>();
+        Map<NetVertex, BlockEntity> foundEntities = new LinkedHashMap<>();
+        Queue<NetVertex> queue = new ArrayDeque<>();
 
-        PowerNode startNode = queryAnyPowerNode(level, start);
+        PowerNode startNode = queryVertexPowerNode(level, start);
         if (startNode == null) {
             return;
         }
@@ -122,29 +335,25 @@ public final class WorldNetworkBridge {
         globalVisited.add(start);
 
         while (!queue.isEmpty() && foundNodes.size() < MAX_BFS_NODES) {
-            BlockPos pos = queue.poll();
-            PowerNode rawNode = queryAnyPowerNode(level, pos);
+            NetVertex v = queue.poll();
+            PowerNode rawNode = queryVertexPowerNode(level, v);
             if (rawNode == null) {
                 continue;
             }
-            BlockEntity be = level.getBlockEntity(pos);
-            foundNodes.put(pos, rawNode);
+            BlockEntity be = level.getBlockEntity(v.pos());
+            foundNodes.put(v, rawNode);
             if (be != null) {
-                foundEntities.put(pos, be);
+                foundEntities.put(v, be);
             }
-            LayerKey key = toKey(pos, POWER_LAYER);
+            LayerKey key = toVertexKey(v, POWER_LAYER);
             graph.addNode(key, wrapSourceAvailability(rawNode, be));
 
-            for (Direction dir : Direction.values()) {
-                BlockPos next = pos.relative(dir);
-                if (!canLinkPower(level, pos, next, dir)) {
-                    continue;
-                }
-                if (globalVisited.add(next.immutable())) {
-                    queue.add(next.immutable());
+            for (NetVertex next : expandNeighbors(level, v, MediumType.POWER)) {
+                if (globalVisited.add(next)) {
+                    queue.add(next);
                 }
                 if (foundNodes.containsKey(next)) {
-                    graph.connect(key, toKey(next, POWER_LAYER), resolvePowerEdgeSpec(rawNode, foundNodes.get(next)));
+                    graph.connect(key, toVertexKey(next, POWER_LAYER), resolvePowerEdgeSpec(rawNode, foundNodes.get(next)));
                 }
             }
         }
@@ -153,13 +362,21 @@ public final class WorldNetworkBridge {
             return;
         }
 
+        Map<LayerKey, NetVertex> reverseLookup = new LinkedHashMap<>();
+        for (NetVertex v : foundNodes.keySet()) {
+            reverseLookup.put(toVertexKey(v, POWER_LAYER), v);
+        }
+
         PowerNetworkSolver solver = new PowerNetworkSolver();
         for (Set<LayerKey> component : graph.getConnectedComponents()) {
             PowerSolveResult result = solver.solveComponent(graph, component);
             for (LayerKey key : component) {
-                BlockPos pos = new BlockPos(key.pos().x(), key.pos().y(), key.pos().z());
-                PowerNode rawNode = foundNodes.get(pos);
-                BlockEntity be = foundEntities.get(pos);
+                NetVertex v = reverseLookup.get(key);
+                if (v == null) {
+                    continue;
+                }
+                PowerNode rawNode = foundNodes.get(v);
+                BlockEntity be = foundEntities.get(v);
                 if (be instanceof PowerNetworkListener listener) {
                     listener.applyPowerSolveResult(result);
                 } else if (rawNode instanceof PowerNetworkListener nodeListener) {
@@ -171,7 +388,7 @@ public final class WorldNetworkBridge {
 
     /**
      * Drains up to {@code maxFeRequested} from active 230V {@code SOURCE} nodes connected to {@code consumerPos}
-     * (used to charge internal machine smoothing capacitors).
+     * through strand-isolated power topology.
      *
      * @return actual FE drained from connected grid sources (`0..maxFeRequested`)
      */
@@ -179,31 +396,35 @@ public final class WorldNetworkBridge {
         if (level == null || consumerPos == null || maxFeRequested <= 0) {
             return 0;
         }
-        Set<BlockPos> visited = new LinkedHashSet<>();
-        Queue<BlockPos> queue = new ArrayDeque<>();
+        Set<NetVertex> visited = new LinkedHashSet<>();
+        Queue<NetVertex> queue = new ArrayDeque<>();
         List<SourceHandle> sources = new ArrayList<>();
+        Set<BlockPos> seenSourceBlocks = new LinkedHashSet<>();
 
-        queue.add(consumerPos.immutable());
-        visited.add(consumerPos.immutable());
+        NetVertex start = new NetVertex(consumerPos, -1);
+        queue.add(start);
+        visited.add(start);
 
         while (!queue.isEmpty() && visited.size() < MAX_BFS_NODES) {
-            BlockPos pos = queue.poll();
-            PowerNode node = queryAnyPowerNode(level, pos);
+            NetVertex v = queue.poll();
+            PowerNode node = queryVertexPowerNode(level, v);
             if (node == null) {
                 continue;
             }
-            BlockEntity be = level.getBlockEntity(pos);
-            if (!pos.equals(consumerPos) && node.getRole() == PowerNode.PowerRole.SOURCE && node.isEnabled()) {
+            BlockEntity be = level.getBlockEntity(v.pos());
+            if (v.slot() == -1
+                    && !v.pos().equals(consumerPos)
+                    && node.getRole() == PowerNode.PowerRole.SOURCE
+                    && node.isEnabled()
+                    && seenSourceBlocks.add(v.pos())) {
                 PowerNetworkListener listener = resolvePowerListener(node, be);
                 if (listener == null || listener.hasAvailableSourceEnergy()) {
-                    sources.add(new SourceHandle(pos, node, listener));
+                    sources.add(new SourceHandle(v.pos(), node, listener));
                 }
             }
-            for (Direction dir : Direction.values()) {
-                BlockPos next = pos.relative(dir);
-                if (!visited.contains(next) && canLinkPower(level, pos, next, dir)) {
-                    visited.add(next.immutable());
-                    queue.add(next.immutable());
+            for (NetVertex next : expandNeighbors(level, v, MediumType.POWER)) {
+                if (visited.add(next)) {
+                    queue.add(next);
                 }
             }
         }
@@ -330,42 +551,29 @@ public final class WorldNetworkBridge {
         return CORE_CABLE_SPEC;
     }
 
-    private static boolean canLinkPower(ServerLevel level, BlockPos a, BlockPos b, Direction dirFromAToB) {
-        PowerNode sideA = queryPowerNode(level, a, dirFromAToB);
-        PowerNode sideB = queryPowerNode(level, b, dirFromAToB.getOpposite());
-        return sideA != null && sideB != null;
-    }
-
-    private static @Nullable PowerNode queryPowerNode(ServerLevel level, BlockPos pos, @Nullable Direction side) {
-        if (!level.isLoaded(pos)) {
+    private static @Nullable PowerNode queryVertexPowerNode(ServerLevel level, NetVertex v) {
+        if (!level.isLoaded(v.pos())) {
             return null;
         }
-        BlockEntity be = level.getBlockEntity(pos);
-        if (side != null && be instanceof CableConduitBlockEntity cb) {
-            return cb.getPowerNode(side);
-        }
-        if (side != null && be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity tb) {
-            return tb.getPowerNode(side);
-        }
-        PowerNode cap = level.getCapability(SysCoreCapabilities.POWER_NODE, pos, side);
-        if (cap == null && side != null
-                && !(be instanceof CableConduitBlockEntity)
-                && !(be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity)) {
-            cap = level.getCapability(SysCoreCapabilities.POWER_NODE, pos, null);
-        }
-        return cap;
-    }
-
-    private static @Nullable PowerNode queryAnyPowerNode(ServerLevel level, BlockPos pos) {
-        if (!level.isLoaded(pos)) {
+        BlockEntity be = level.getBlockEntity(v.pos());
+        if (v.slot() >= 0) {
+            if (be instanceof CableTrayBlockEntity tray) {
+                return tray.getStrandPowerNode(v.slot());
+            }
             return null;
         }
-        PowerNode cap = level.getCapability(SysCoreCapabilities.POWER_NODE, pos, null);
+        if (be instanceof CableTrayBlockEntity) {
+            return null;
+        }
+        if (be instanceof CableConduitBlockEntity cb) {
+            return cb.getMediumType() == MediumType.POWER ? cb.getPowerNode(null) : null;
+        }
+        PowerNode cap = level.getCapability(SysCoreCapabilities.POWER_NODE, v.pos(), null);
         if (cap != null) {
             return cap;
         }
         for (Direction dir : Direction.values()) {
-            cap = level.getCapability(SysCoreCapabilities.POWER_NODE, pos, dir);
+            cap = level.getCapability(SysCoreCapabilities.POWER_NODE, v.pos(), dir);
             if (cap != null) {
                 return cap;
             }
@@ -374,36 +582,31 @@ public final class WorldNetworkBridge {
     }
 
     // =========================================================================
-    // 2. 1 GBPS POINT-TO-POINT DATA & SWITCH NETWORK (Zero-Tick)
+    // 2. 1 GBPS POINT-TO-POINT DATA & SWITCH NETWORK (Zero-Tick, Strand-Isolated)
     // =========================================================================
 
     public static void recomputeDataAround(ServerLevel level, BlockPos origin) {
-        Set<BlockPos> seeds = new LinkedHashSet<>();
-        if (queryAnyDataNode(level, origin) != null) {
-            seeds.add(origin.immutable());
-        }
+        Set<NetVertex> seeds = new LinkedHashSet<>();
+        collectSeedVertices(level, origin, MediumType.DATA, seeds);
         for (Direction dir : Direction.values()) {
-            BlockPos neighbor = origin.relative(dir);
-            if (queryAnyDataNode(level, neighbor) != null) {
-                seeds.add(neighbor.immutable());
-            }
+            collectSeedVertices(level, origin.relative(dir), MediumType.DATA, seeds);
         }
 
-        Set<BlockPos> globalVisited = new LinkedHashSet<>();
-        for (BlockPos seed : seeds) {
+        Set<NetVertex> globalVisited = new LinkedHashSet<>();
+        for (NetVertex seed : seeds) {
             if (!globalVisited.contains(seed)) {
                 solveConnectedDataSegment(level, seed, globalVisited);
             }
         }
     }
 
-    private static void solveConnectedDataSegment(ServerLevel level, BlockPos start, Set<BlockPos> globalVisited) {
+    private static void solveConnectedDataSegment(ServerLevel level, NetVertex start, Set<NetVertex> globalVisited) {
         ZeroTickTopologyGraph<DataDeviceNode, DataLinkSpec> graph = new ZeroTickTopologyGraph<>();
-        Map<BlockPos, DataDeviceNode> foundNodes = new LinkedHashMap<>();
-        Map<BlockPos, BlockEntity> foundEntities = new LinkedHashMap<>();
-        Queue<BlockPos> queue = new ArrayDeque<>();
+        Map<NetVertex, DataDeviceNode> foundNodes = new LinkedHashMap<>();
+        Map<NetVertex, BlockEntity> foundEntities = new LinkedHashMap<>();
+        Queue<NetVertex> queue = new ArrayDeque<>();
 
-        DataDeviceNode startNode = queryAnyDataNode(level, start);
+        DataDeviceNode startNode = queryVertexDataNode(level, start);
         if (startNode == null) {
             return;
         }
@@ -411,35 +614,36 @@ public final class WorldNetworkBridge {
         globalVisited.add(start);
 
         while (!queue.isEmpty() && foundNodes.size() < MAX_BFS_NODES) {
-            BlockPos pos = queue.poll();
-            DataDeviceNode node = queryAnyDataNode(level, pos);
+            NetVertex v = queue.poll();
+            DataDeviceNode node = queryVertexDataNode(level, v);
             if (node == null) {
                 continue;
             }
-            foundNodes.put(pos, node);
-            BlockEntity be = level.getBlockEntity(pos);
+            foundNodes.put(v, node);
+            BlockEntity be = level.getBlockEntity(v.pos());
             if (be != null) {
-                foundEntities.put(pos, be);
+                foundEntities.put(v, be);
             }
-            LayerKey key = toKey(pos, DATA_LAYER);
+            LayerKey key = toVertexKey(v, DATA_LAYER);
             graph.addNode(key, node);
 
-            for (Direction dir : Direction.values()) {
-                BlockPos next = pos.relative(dir);
-                if (!canLinkData(level, pos, next, dir)) {
-                    continue;
-                }
-                if (globalVisited.add(next.immutable())) {
-                    queue.add(next.immutable());
+            for (NetVertex next : expandNeighbors(level, v, MediumType.DATA)) {
+                if (globalVisited.add(next)) {
+                    queue.add(next);
                 }
                 if (foundNodes.containsKey(next)) {
-                    graph.connect(key, toKey(next, DATA_LAYER), CORE_DATA_SPEC);
+                    graph.connect(key, toVertexKey(next, DATA_LAYER), CORE_DATA_SPEC);
                 }
             }
         }
 
         if (foundNodes.isEmpty()) {
             return;
+        }
+
+        Map<LayerKey, NetVertex> reverseLookup = new LinkedHashMap<>();
+        for (NetVertex v : foundNodes.keySet()) {
+            reverseLookup.put(toVertexKey(v, DATA_LAYER), v);
         }
 
         DataNetworkSolver solver = new DataNetworkSolver();
@@ -451,9 +655,12 @@ public final class WorldNetworkBridge {
             DataSolveResult result = solver.solve(graph, component, observerKey);
 
             for (LayerKey key : component) {
-                BlockPos pos = new BlockPos(key.pos().x(), key.pos().y(), key.pos().z());
-                DataDeviceNode node = foundNodes.get(pos);
-                BlockEntity be = foundEntities.get(pos);
+                NetVertex v = reverseLookup.get(key);
+                if (v == null) {
+                    continue;
+                }
+                DataDeviceNode node = foundNodes.get(v);
+                BlockEntity be = foundEntities.get(v);
 
                 double localLoad = 0.0;
                 double localCap = SysCoreConstants.CORE_DATA_BANDWIDTH_MBPS;
@@ -515,42 +722,29 @@ public final class WorldNetworkBridge {
         return endpointObserver != null ? endpointObserver : fallback;
     }
 
-    private static boolean canLinkData(ServerLevel level, BlockPos a, BlockPos b, Direction dirFromAToB) {
-        DataDeviceNode sideA = queryDataNode(level, a, dirFromAToB);
-        DataDeviceNode sideB = queryDataNode(level, b, dirFromAToB.getOpposite());
-        return sideA != null && sideB != null;
-    }
-
-    private static @Nullable DataDeviceNode queryDataNode(ServerLevel level, BlockPos pos, @Nullable Direction side) {
-        if (!level.isLoaded(pos)) {
+    private static @Nullable DataDeviceNode queryVertexDataNode(ServerLevel level, NetVertex v) {
+        if (!level.isLoaded(v.pos())) {
             return null;
         }
-        BlockEntity be = level.getBlockEntity(pos);
-        if (side != null && be instanceof CableConduitBlockEntity cb) {
-            return cb.getDataNode(side);
-        }
-        if (side != null && be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity tb) {
-            return tb.getDataNode(side);
-        }
-        DataDeviceNode cap = level.getCapability(SysCoreCapabilities.DATA_NODE, pos, side);
-        if (cap == null && side != null
-                && !(be instanceof CableConduitBlockEntity)
-                && !(be instanceof de.mts.syscore.platform.blockentity.CableTrayBlockEntity)) {
-            cap = level.getCapability(SysCoreCapabilities.DATA_NODE, pos, null);
-        }
-        return cap;
-    }
-
-    private static @Nullable DataDeviceNode queryAnyDataNode(ServerLevel level, BlockPos pos) {
-        if (!level.isLoaded(pos)) {
+        BlockEntity be = level.getBlockEntity(v.pos());
+        if (v.slot() >= 0) {
+            if (be instanceof CableTrayBlockEntity tray) {
+                return tray.getStrandDataNode(v.slot());
+            }
             return null;
         }
-        DataDeviceNode cap = level.getCapability(SysCoreCapabilities.DATA_NODE, pos, null);
+        if (be instanceof CableTrayBlockEntity) {
+            return null;
+        }
+        if (be instanceof CableConduitBlockEntity cb) {
+            return cb.getMediumType() == MediumType.DATA ? cb.getDataNode(null) : null;
+        }
+        DataDeviceNode cap = level.getCapability(SysCoreCapabilities.DATA_NODE, v.pos(), null);
         if (cap != null) {
             return cap;
         }
         for (Direction dir : Direction.values()) {
-            cap = level.getCapability(SysCoreCapabilities.DATA_NODE, pos, dir);
+            cap = level.getCapability(SysCoreCapabilities.DATA_NODE, v.pos(), dir);
             if (cap != null) {
                 return cap;
             }
@@ -631,19 +825,20 @@ public final class WorldNetworkBridge {
                     continue;
                 }
                 Direction opp = dir.getOpposite();
+                FluidNode explicit = level.getCapability(SysCoreCapabilities.FLUID_NODE, targetPos, opp);
                 ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, targetPos, opp);
-                if (handler == null) {
+                // Only fall back to null-side capability for blocks that do not implement side-configured ProcessMachine ports
+                if (handler == null && !(level.getBlockEntity(targetPos) instanceof de.mts.syscore.platform.blockentity.ProcessMachineBlockEntity)) {
                     handler = level.getCapability(Capabilities.Fluid.BLOCK, targetPos, null);
+                    if (explicit == null) {
+                        explicit = level.getCapability(SysCoreCapabilities.FLUID_NODE, targetPos, null);
+                    }
                 }
                 if (handler == null || handler.size() <= 0) {
                     continue;
                 }
                 String portKey = targetPos.getX() + "," + targetPos.getY() + "," + targetPos.getZ() + ":" + opp.getName();
                 if (seenPorts.add(portKey)) {
-                    FluidNode explicit = level.getCapability(SysCoreCapabilities.FLUID_NODE, targetPos, opp);
-                    if (explicit == null) {
-                        explicit = level.getCapability(SysCoreCapabilities.FLUID_NODE, targetPos, null);
-                    }
                     ports.add(new FluidPortHandle(targetPos.immutable(), opp, "port_" + portKey, handler, explicit));
                 }
             }
@@ -665,26 +860,33 @@ public final class WorldNetworkBridge {
         }
     }
 
-    private static int executeDeterministicFluidTransfers(List<FluidPortHandle> ports, int maxPulseBudget) {
-        // Identify candidate extractable fluids from SOURCE-capable ports
-        List<FluidPortHandle> sources = new ArrayList<>();
-        List<FluidPortHandle> sinks = new ArrayList<>();
+    private static boolean isActivePushSource(FluidPortHandle port) {
+        if (port.explicitNode() == null) {
+            return false;
+        }
+        FluidNode.FluidRole r = port.explicitNode().getRole();
+        return r == FluidNode.FluidRole.SOURCE || r == FluidNode.FluidRole.ACTIVE_IO;
+    }
 
+    private static boolean isActivePullSink(FluidPortHandle port) {
+        if (port.explicitNode() == null) {
+            return false;
+        }
+        FluidNode.FluidRole r = port.explicitNode().getRole();
+        return r == FluidNode.FluidRole.SINK || r == FluidNode.FluidRole.ACTIVE_IO;
+    }
+
+    private static boolean isPassiveStorage(FluidPortHandle port) {
+        return port.explicitNode() == null || port.explicitNode().getRole() == FluidNode.FluidRole.PASSIVE_STORAGE;
+    }
+
+    public static int executeDeterministicFluidTransfers(List<FluidPortHandle> ports, int maxPulseBudget) {
+        // Active Push Sources (Machine Output / AUTO) can push into Passive Tanks AND Active Machine Inputs.
+        // Passive Storage Tanks can ONLY supply Active Machine Inputs (Tank <-> Tank remains 100% passive!).
+        List<FluidPortHandle> candidateSources = new ArrayList<>();
         for (FluidPortHandle port : ports) {
-            FluidNode.FluidRole explicitRole = port.explicitNode() != null ? port.explicitNode().getRole() : null;
-            if (explicitRole == FluidNode.FluidRole.SOURCE) {
-                sources.add(port);
-            } else if (explicitRole == FluidNode.FluidRole.SINK) {
-                sinks.add(port);
-            } else {
-                // Bidirectional tanks (e.g. BasicFluidTank or 3rd-party NeoForge tanks):
-                // DOWN face on a tank acts as gravity/drain SOURCE; UP/horizontal faces act as SINK unless non-empty & paired with a strict SINK
-                if (port.accessSide() == Direction.DOWN) {
-                    sources.add(port);
-                } else {
-                    sources.add(port);
-                    sinks.add(port);
-                }
+            if (isActivePushSource(port) || isPassiveStorage(port)) {
+                candidateSources.add(port);
             }
         }
 
@@ -692,100 +894,154 @@ public final class WorldNetworkBridge {
         FluidNetworkSolver solver = new FluidNetworkSolver();
         FluidPipeSpec pulseSpec = new FluidPipeSpec(maxPulseBudget, 40.0, 4000.0, Set.of());
 
-        for (FluidPortHandle src : sources) {
+        for (FluidPortHandle src : candidateSources) {
             if (totalTransferred >= maxPulseBudget) {
                 break;
             }
-            FluidResource availableRes = findFirstExtractableFluid(src.handler());
-            if (availableRes.isEmpty()) {
+            boolean srcIsActivePush = isActivePushSource(src);
+            List<FluidResource> extractableFluids = findAllExtractableFluids(src.handler());
+            if (extractableFluids.isEmpty()) {
                 continue;
             }
-            int remainingBudget = maxPulseBudget - totalTransferred;
-            int simExtract = simulateExtract(src.handler(), availableRes, remainingBudget);
-            if (simExtract <= 0) {
-                continue;
-            }
+            boolean multiFluidSource = extractableFluids.size() > 1;
 
-            String fluidId = BuiltInRegistries.FLUID.getKey(availableRes.getFluid()).toString();
-            ZeroTickTopologyGraph<FluidNode, FluidPipeSpec> miniGraph = new ZeroTickTopologyGraph<>();
-            LayerKey hubKey = new LayerKey(new NodePos(0, 0, 0), FLUID_LAYER);
-            LayerKey srcKey = new LayerKey(new NodePos(-1, 0, 0), FLUID_LAYER);
-
-            miniGraph.addNode(hubKey, simpleFluidNode("hub", FluidNode.FluidRole.PIPE, "", 0, pulseSpec));
-            miniGraph.addNode(srcKey, simpleFluidNode(src.nodeId(), FluidNode.FluidRole.SOURCE, fluidId, simExtract, pulseSpec));
-            miniGraph.connect(srcKey, hubKey, pulseSpec);
-
-            Map<String, FluidPortHandle> sinkLookup = new LinkedHashMap<>();
-            int sinkIdx = 1;
-            for (FluidPortHandle sink : sinks) {
-                if (sink.blockPos().equals(src.blockPos())) {
-                    continue; // Never pump a tank into itself!
+            for (FluidResource availableRes : extractableFluids) {
+                if (totalTransferred >= maxPulseBudget) {
+                    break;
                 }
-                // Avoid bidirectional tank ping-pong between two neutral tanks on horizontal sides:
-                // Only transfer neutral-tank -> neutral-tank when src is accessed from DOWN (drain) or sink is strictly emptier
-                boolean srcNeutral = src.explicitNode() == null && src.accessSide() != Direction.DOWN;
-                boolean sinkNeutral = sink.explicitNode() == null;
-                if (srcNeutral && sinkNeutral) {
+                int remainingBudget = maxPulseBudget - totalTransferred;
+                int simExtract = simulateExtract(src.handler(), availableRes, remainingBudget);
+                if (simExtract <= 0) {
                     continue;
                 }
-                int simInsert = simulateInsert(sink.handler(), availableRes, simExtract);
-                if (simInsert > 0) {
-                    LayerKey sKey = new LayerKey(new NodePos(sinkIdx++, 0, 0), FLUID_LAYER);
-                    miniGraph.addNode(sKey, simpleFluidNode(sink.nodeId(), FluidNode.FluidRole.SINK, fluidId, simInsert, pulseSpec));
-                    miniGraph.connect(hubKey, sKey, pulseSpec);
-                    sinkLookup.put(sink.nodeId(), sink);
-                }
-            }
 
-            if (sinkLookup.isEmpty()) {
-                continue;
-            }
-
-            Set<LayerKey> comp = miniGraph.getConnectedComponents().iterator().next();
-            FluidNetworkSolver.FluidSolveResult solved = solver.solve(miniGraph, comp);
-            for (Map.Entry<String, Integer> alloc : solved.deliveredMbPerSink().entrySet()) {
-                int targetMb = alloc.getValue();
-                if (targetMb <= 0) {
-                    continue;
-                }
-                FluidPortHandle sinkPort = sinkLookup.get(alloc.getKey());
-                if (sinkPort == null) {
-                    continue;
-                }
-                try (Transaction tx = Transaction.openRoot()) {
-                    int extracted = src.handler().extract(availableRes, targetMb, tx);
-                    if (extracted > 0) {
-                        int inserted = sinkPort.handler().insert(availableRes, extracted, tx);
-                        if (inserted == extracted) {
-                            tx.commit();
-                            totalTransferred += inserted;
-                        }
+                // Partition compatible sinks into Tier 1 (already holding availableRes) and Tier 2 (empty/other)
+                List<FluidPortHandle> matchingLockedSinks = new ArrayList<>();
+                List<FluidPortHandle> emptyOpenSinks = new ArrayList<>();
+                for (FluidPortHandle dest : ports) {
+                    if (dest.blockPos().equals(src.blockPos())) {
+                        continue; // Never pump a block into itself!
+                    }
+                    boolean destAccepts = srcIsActivePush
+                            ? (isPassiveStorage(dest) || isActivePullSink(dest))
+                            : isActivePullSink(dest); // Passive Tank -> ONLY Active Machine Input (never Tank -> Tank)
+                    if (!destAccepts) {
+                        continue;
+                    }
+                    if (simulateInsert(dest.handler(), availableRes, simExtract) <= 0) {
+                        continue;
+                    }
+                    if (handlerContainsFluid(dest.handler(), availableRes)) {
+                        matchingLockedSinks.add(dest);
+                    } else {
+                        emptyOpenSinks.add(dest);
                     }
                 }
-                if (insertedOrRetryNeeded(targetMb) && totalTransferred < maxPulseBudget) {
-                    // Exact match handled above; if sink accepted slightly less during commit race, retry bounded
+
+                // Tank-Locking for multi-gas machines (e.g. Cryogenic Air Separator outputting N2 + O2 + Ar):
+                // 1. If a tank on this network already holds this gas, prioritize filling locked tanks so empty tanks stay free for the other gases!
+                // 2. If no tank holds this gas yet and multiple gases are waiting, claim ONE empty passive tank first so each gas gets its own tank.
+                List<FluidPortHandle> chosenSinks = new ArrayList<>(matchingLockedSinks);
+                if (chosenSinks.isEmpty() && !emptyOpenSinks.isEmpty()) {
+                    if (multiFluidSource) {
+                        // Allow all active machine inputs, plus at most 1 newly claimed passive storage tank for this gas
+                        boolean claimedPassive = false;
+                        for (FluidPortHandle open : emptyOpenSinks) {
+                            if (isPassiveStorage(open)) {
+                                if (!claimedPassive) {
+                                    chosenSinks.add(open);
+                                    claimedPassive = true;
+                                }
+                            } else {
+                                chosenSinks.add(open);
+                            }
+                        }
+                    } else {
+                        chosenSinks.addAll(emptyOpenSinks);
+                    }
+                } else if (!multiFluidSource) {
+                    chosenSinks.addAll(emptyOpenSinks);
+                }
+
+                if (chosenSinks.isEmpty()) {
+                    continue;
+                }
+
+                String fluidId = BuiltInRegistries.FLUID.getKey(availableRes.getFluid()).toString();
+                ZeroTickTopologyGraph<FluidNode, FluidPipeSpec> miniGraph = new ZeroTickTopologyGraph<>();
+                LayerKey hubKey = new LayerKey(new NodePos(0, 0, 0), FLUID_LAYER);
+                LayerKey srcKey = new LayerKey(new NodePos(-1, 0, 0), FLUID_LAYER);
+
+                miniGraph.addNode(hubKey, simpleFluidNode("hub", FluidNode.FluidRole.PIPE, "", 0, pulseSpec));
+                miniGraph.addNode(srcKey, simpleFluidNode(src.nodeId(), FluidNode.FluidRole.SOURCE, fluidId, simExtract, pulseSpec));
+                miniGraph.connect(srcKey, hubKey, pulseSpec);
+
+                Map<String, FluidPortHandle> sinkLookup = new LinkedHashMap<>();
+                int sinkIdx = 1;
+                for (FluidPortHandle sink : chosenSinks) {
+                    int simInsert = simulateInsert(sink.handler(), availableRes, simExtract);
+                    if (simInsert > 0) {
+                        LayerKey sKey = new LayerKey(new NodePos(sinkIdx++, 0, 0), FLUID_LAYER);
+                        miniGraph.addNode(sKey, simpleFluidNode(sink.nodeId(), FluidNode.FluidRole.SINK, fluidId, simInsert, pulseSpec));
+                        miniGraph.connect(hubKey, sKey, pulseSpec);
+                        sinkLookup.put(sink.nodeId(), sink);
+                    }
+                }
+
+                if (sinkLookup.isEmpty()) {
+                    continue;
+                }
+
+                Set<LayerKey> comp = miniGraph.getConnectedComponents().iterator().next();
+                FluidNetworkSolver.FluidSolveResult solved = solver.solve(miniGraph, comp);
+                for (Map.Entry<String, Integer> alloc : solved.deliveredMbPerSink().entrySet()) {
+                    int targetMb = alloc.getValue();
+                    if (targetMb <= 0) {
+                        continue;
+                    }
+                    FluidPortHandle sinkPort = sinkLookup.get(alloc.getKey());
+                    if (sinkPort == null) {
+                        continue;
+                    }
+                    try (Transaction tx = Transaction.openRoot()) {
+                        int extracted = src.handler().extract(availableRes, targetMb, tx);
+                        if (extracted > 0) {
+                            int inserted = sinkPort.handler().insert(availableRes, extracted, tx);
+                            if (inserted == extracted) {
+                                tx.commit();
+                                totalTransferred += inserted;
+                            }
+                        }
+                    }
                 }
             }
         }
         return totalTransferred;
     }
 
-    private static boolean insertedOrRetryNeeded(int targetMb) {
-        return targetMb > 0;
-    }
-
-    private static FluidResource findFirstExtractableFluid(ResourceHandler<FluidResource> handler) {
+    private static List<FluidResource> findAllExtractableFluids(ResourceHandler<FluidResource> handler) {
+        List<FluidResource> out = new ArrayList<>();
+        Set<FluidResource> seen = new LinkedHashSet<>();
         for (int i = 0; i < handler.size(); i++) {
             FluidResource res = handler.getResource(i);
-            if (!res.isEmpty() && handler.getAmountAsLong(i) > 0) {
+            if (!res.isEmpty() && handler.getAmountAsLong(i) > 0 && seen.add(res)) {
                 try (Transaction tx = Transaction.openRoot()) {
                     if (handler.extract(res, 1, tx) > 0) {
-                        return res;
+                        out.add(res);
                     }
                 }
             }
         }
-        return FluidResource.EMPTY;
+        return out;
+    }
+
+    private static boolean handlerContainsFluid(ResourceHandler<FluidResource> handler, FluidResource target) {
+        for (int i = 0; i < handler.size(); i++) {
+            if (target.equals(handler.getResource(i)) && handler.getAmountAsLong(i) > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int simulateExtract(ResourceHandler<FluidResource> handler, FluidResource res, int maxAmount) {

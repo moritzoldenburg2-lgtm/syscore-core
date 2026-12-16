@@ -48,14 +48,14 @@ public final class SysCoreDataGenerators {
 
     private static final List<String> NEW_SURVIVAL_CORE_BLOCKS = List.of(
             "power_cable_230v", "cable_tray",
-            "solid_fuel_generator", "basic_fluid_tank",
+            "basic_fluid_tank",
             "arc_smelter", "fluid_caster", "electrolyzer",
             "chemical_reactor", "cryo_separator", "nuclear_cell"
     );
 
     private static final List<String> CORE_MACHINE_BLOCKS = List.of(
             "power_cable_230v", "copper_data_cable", "basic_fluid_pipe", "cable_tray",
-            "basic_network_switch", "solid_fuel_generator", "basic_fluid_tank",
+            "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
@@ -88,10 +88,12 @@ public final class SysCoreDataGenerators {
         public CompletableFuture<?> run(CachedOutput cache) {
             List<CompletableFuture<?>> futures = new ArrayList<>();
 
-            // Container items: empty_ampoule (pre-baked JAPPA PNG) & gas_canister (2-layer reusable DataComponent window)
+            // Container items & 230V Power Splice Muffe
             futures.add(saveGeneratedItemModel(cache, "empty_ampoule"));
             futures.add(saveSimpleClientItem(cache, "empty_ampoule", "syscore:item/empty_ampoule"));
             futures.add(saveGasCanisterClientItem(cache));
+            futures.add(saveGeneratedItemModel(cache, "power_splice_muffe"));
+            futures.add(saveSimpleClientItem(cache, "power_splice_muffe", "syscore:item/power_splice_muffe"));
 
             // 25 Vanilla+ / Industrial-Precision tools (parent minecraft:item/handheld)
             for (SysCoreToolTier tier : SysCoreToolTier.values()) {
@@ -1057,15 +1059,15 @@ public final class SysCoreDataGenerators {
             futures.add(saveShaped(cache, "power_cable_230v", List.of("III", "CCC", "III"),
                     Map.of("I", "minecraft:iron_nugget", "C", "minecraft:copper_ingot"),
                     "syscore:power_cable_230v", 6));
+            futures.add(saveShaped(cache, "power_splice_muffe", List.of(" N ", "ICI", " N "),
+                    Map.of("N", "minecraft:iron_nugget", "I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot"),
+                    "syscore:power_splice_muffe", 2));
             futures.add(saveShaped(cache, "cable_tray", List.of("N N", "III"),
                     Map.of("N", "minecraft:iron_nugget", "I", "minecraft:iron_ingot"),
                     "syscore:cable_tray", 6));
             futures.add(saveShaped(cache, "wrench", List.of("I I", " C ", " I "),
                     Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot"),
                     "syscore:wrench", 1));
-            futures.add(saveShaped(cache, "solid_fuel_generator", List.of("ICI", "RFR", "ICI"),
-                    Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "R", "minecraft:redstone", "F", "minecraft:furnace"),
-                    "syscore:solid_fuel_generator", 1));
             futures.add(saveShaped(cache, "basic_fluid_tank", List.of("IGI", "GCG", "IGI"),
                     Map.of("I", "minecraft:iron_ingot", "G", "minecraft:glass", "C", "minecraft:copper_ingot"),
                     "syscore:basic_fluid_tank", 1));
@@ -1813,8 +1815,6 @@ public final class SysCoreDataGenerators {
             putBlock(de, en, "copper_data_cable", "Kupfer-Datenkabel (1 Gbit/s)", "Copper Data Cable (1 Gbps)");
             putBlock(de, en, "basic_fluid_pipe", "Basis-Fluidrohr", "Basic Fluid Pipe");
             putBlock(de, en, "cable_tray", "Elektro- & IT-Kabelkanal", "Electrical & IT Cable Tray");
-            putBlock(de, en, "basic_network_switch", "Basis-Netzwerkswitch (6-Port)", "Basic Network Switch (6-Port)");
-            putBlock(de, en, "solid_fuel_generator", "Festbrennstoff-Generator 230V (Tier 1)", "Solid Fuel Generator 230V (Tier 1)");
             putBlock(de, en, "creative_power_source", "Kreativ-Stromquelle 230V (45–70 Hz)", "Creative Power Source 230V (45–70 Hz)");
             putBlock(de, en, "basic_fluid_tank", "Basis-Fluid- & Gastank (16.000 mB)", "Basic Fluid & Gas Tank (16,000 mB)");
             putBlock(de, en, "crusher", "Brecher (Tier 1)", "Crusher (Tier 1)");
@@ -1851,6 +1851,10 @@ public final class SysCoreDataGenerators {
                     "Industrial blade (dispenser & automation ready)");
 
             put(de, en, "item.syscore.wrench", "Industrie-Schraubenschlüssel", "Industrial Engineer's Wrench");
+            put(de, en, "item.syscore.power_splice_muffe", "230V Abzweig-Muffe", "230V Power Splice Muffe");
+            put(de, en, "tooltip.syscore.power_splice_muffe.desc", "Erlaubt T-Abzweige & Kreuzungen an 230V-Stromkabeln", "Unlocks T-branches & junctions on 230V power cables");
+            put(de, en, "tooltip.syscore.power_splice_muffe.rule", "Exklusiv für 230V Strom (Datenkabel bleiben Punkt-zu-Punkt)", "230V Power only (Data cables remain strict point-to-point)");
+            put(de, en, "tooltip.syscore.power_splice_muffe.usage", "Rechtsklick auf 230V-Stromkabel oder Trassen-Stromstrang", "Right-click on 230V Power Cable or Cable Tray power strand");
             put(de, en, "item.syscore.ar_goggles", "AR-Industriebrille", "AR Industrial Goggles");
             put(de, en, "item.syscore.syscore_manual", "SysCore Handbuch", "SysCore Manual");
             put(de, en, "item.syscore.network_tester", "Netz- & Kabeltester", "Network & Electrical Tester");
@@ -1902,13 +1906,23 @@ public final class SysCoreDataGenerators {
             put(de, en, "diagnostic.syscore.fluid_pipe_ok", "Fluidrohr OK: %s / %s mB/t Durchfluss", "Fluid Pipe OK: %s / %s mB/t Flow");
             put(de, en, "diagnostic.syscore.bandwidth_overload", "BANDBREITEN-ÜBERLAST: %s / %s Mbit/s — Geräte ausgeblendet!", "BANDWIDTH OVERLOAD: %s / %s Mbps — Downstream devices dropped!");
             put(de, en, "diagnostic.syscore.cable_split", "KABEL-ABZWEIGFEHLER: Datenkabel sind Punkt-zu-Punkt. Nutze einen Switch!", "CABLE SPLIT ERROR: Data cables are point-to-point. Use a Switch!");
-            put(de, en, "diagnostic.syscore.generator_status", "Generator 230V: %s V | %s A | Puffer %s / %s FE | Brennstoff: %sx", "Generator 230V: %s V | %s A | Buffer %s / %s FE | Fuel: %sx");
             put(de, en, "diagnostic.syscore.tank_empty", "Tank leer: 0 / %s mB", "Tank Empty: 0 / %s mB");
             put(de, en, "diagnostic.syscore.tank_status", "Tank [%s]: %s / %s mB", "Tank [%s]: %s / %s mB");
-            put(de, en, "diagnostic.syscore.cable_tray.empty", "Kabelkanal leer (Rechtsklick mit 230V- oder Datenkabel)", "Cable Tray empty (Right-click with 230V or Data Cable)");
-            put(de, en, "diagnostic.syscore.cable_tray.status", "Kabelkanal: %sx 230V Strom | %sx Daten (%s/%s Leitungen)", "Cable Tray: %sx 230V Power | %sx Data (%s/%s Strands)");
-            put(de, en, "diagnostic.syscore.cable_tray.full", "Kabelkanal voll (max. 8 Leitungen)", "Cable Tray full (max 8 strands)");
+            put(de, en, "diagnostic.syscore.cable_tray.empty", "Kabelkanal leer (Rechtsklick: einzeln | Shift+Rechtsklick A->B: Strang einziehen)", "Cable Tray empty (Right-click: single | Shift+Right-click A->B: pull strand)");
+            put(de, en, "diagnostic.syscore.cable_tray.status", "Kabelkanal: %sx 230V Strom | %sx Daten (%s/%s isolierte Spuren)", "Cable Tray: %sx 230V Power | %sx Data (%s/%s isolated lanes)");
+            put(de, en, "diagnostic.syscore.cable_tray.full", "Kabelkanal voll (max. 8 isolierte Leitungen)", "Cable Tray full (max 8 isolated strands)");
             put(de, en, "diagnostic.syscore.cable_tray.no_fluids", "Kabelkanal ist nur für Strom- & Datenkabel (Fluidrohre separat verlegen)", "Cable Tray accepts only Power & Data cables (route Fluid Pipes separately)");
+            put(de, en, "diagnostic.syscore.cable_tray.pull_start", "Kabeleinzug Startpunkt A gesetzt [%s, %s, %s] — Shift+Rechtsklick auf Ziel-Trasse B", "Cable pull Start A set [%s, %s, %s] — Shift+Right-click Target Tray B");
+            put(de, en, "diagnostic.syscore.cable_tray.pull_cancelled", "Kabeleinzug abgebrochen", "Cable pull cancelled");
+            put(de, en, "diagnostic.syscore.cable_tray.pull_no_path", "Kein freier Trassenpfad zwischen Start A und Ziel B gefunden!", "No free cable tray path found between Start A and Target B!");
+            put(de, en, "diagnostic.syscore.cable_tray.pull_not_enough", "Nicht genügend Kabel im Inventar (%sx benötigt)", "Not enough cables in inventory (%sx required)");
+            put(de, en, "diagnostic.syscore.cable_tray.pull_done", "Isolierter Strang über %s Trassen eingezogen (Spur #%s)", "Pulled isolated strand across %s trays (Lane #%s)");
+            put(de, en, "diagnostic.syscore.muffe.no_data", "Abzweig-Muffen sind nur für 230V-Stromkabel erlaubt (Datenkabel sind strikt Punkt-zu-Punkt)!", "Power Splice Muffes are restricted to 230V Power Cables (Data cables are strict point-to-point)!");
+            put(de, en, "diagnostic.syscore.muffe.already_installed", "An diesem 230V-Stromkabel ist bereits eine Abzweig-Muffe installiert", "A Power Splice Muffe is already installed on this 230V cable");
+            put(de, en, "diagnostic.syscore.muffe.installed_cable", "230V Abzweig-Muffe installiert — zusätzliche Abgänge freigeschaltet", "230V Power Splice Muffe installed — additional branches unlocked");
+            put(de, en, "diagnostic.syscore.muffe.installed_tray", "230V Abzweig-Muffe auf Trassen-Spur #%s installiert", "230V Power Splice Muffe installed on tray lane #%s");
+            put(de, en, "diagnostic.syscore.muffe.no_eligible_power_strand", "Kein freier 230V-Stromstrang ohne Muffe in diesem Kabelkanal", "No eligible 230V power strand without Muffe in this Cable Tray");
+            put(de, en, "diagnostic.syscore.fluid_port_mode", "Fluid-/Gas-Anschluss [%s]: %s", "Fluid/Gas Port [%s]: %s");
             put(de, en, "diagnostic.syscore.wrench_lockout_reset", "Lockout / Sicherung zurückgesetzt!", "Lockout / Breaker Reset!");
             put(de, en, "diagnostic.syscore.wrench_side_connected", "Leitungsanschluss %s verbunden", "Conduit Side %s Connected");
             put(de, en, "diagnostic.syscore.wrench_side_disconnected", "Leitungsanschluss %s getrennt", "Conduit Side %s Disconnected");
@@ -1916,6 +1930,16 @@ public final class SysCoreDataGenerators {
 
             put(de, en, "ui.syscore.tank.input", "Fluid-/Gas-Eingang", "Fluid / Gas Input");
             put(de, en, "ui.syscore.tank.output", "Fluid-/Gas-Ausgang", "Fluid / Gas Output");
+            put(de, en, "ui.syscore.tank.click_container", "Mit Behälter/Gasflasche klicken zum Füllen/Entnehmen", "Click with bucket/canister to fill or drain");
+            put(de, en, "ui.syscore.fluid_ports.title", "Fluid-Ports", "Fluid Ports");
+            put(de, en, "ui.syscore.fluid_ports.button", "Fluid-/Gas-Seitenkanäle konfigurieren", "Configure Fluid / Gas Side Ports");
+            put(de, en, "ui.syscore.fluid_side.auto", "Auto E/A", "Auto I/O");
+            put(de, en, "ui.syscore.fluid_side.input", "Eingang", "Inputs");
+            put(de, en, "ui.syscore.fluid_side.out1", "Ausgang 1", "Out 1");
+            put(de, en, "ui.syscore.fluid_side.out2", "Ausgang 2", "Out 2");
+            put(de, en, "ui.syscore.fluid_side.out3", "Ausgang 3", "Out 3");
+            put(de, en, "ui.syscore.fluid_side.out4", "Ausgang 4", "Out 4");
+            put(de, en, "ui.syscore.fluid_side.off", "Gesperrt", "Blocked");
             put(de, en, "ui.syscore.recipes.title", "SysCore Rezept- & Prozessbrowser", "SysCore Recipe & Process Browser");
             put(de, en, "ui.syscore.recipes.button", "Rezepte", "Recipes");
             put(de, en, "ui.syscore.recipes.tab_producing", "Gewinnung", "Production");

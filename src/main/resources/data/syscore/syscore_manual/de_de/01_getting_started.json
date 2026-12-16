@@ -11,7 +11,7 @@
       "cards": [
         { "item": "syscore:extended_workbench", "label": "Erw. Werkbank", "sub": "Schritt 1: Bauen" },
         { "item": "syscore:wrench", "label": "Schraubenschlüssel", "sub": "Drehen & Trennen" },
-        { "item": "syscore:solid_fuel_generator", "label": "230V Generator", "sub": "Erster Strom" },
+        { "item": "syscore:creative_power_source", "label": "230V Stromquelle", "sub": "230V / 50Hz Netz" },
         { "item": "syscore:power_cable_230v", "label": "230V Stromkabel", "sub": "Maschinen verbinden" }
       ],
       "body": "SysCore Core ist dein industrielles Fundament für 230V-Wechselstrom, Datennetze, Fluid-/Gaslogistik und alle 51 technischen Elemente.\n\nTipp: Klicke auf jedes abgebildete Item- oder Maschinen-Kärtchen hier im Handbuch, um sofort das passende Rezept und alle Verwendungen zu öffnen!"
@@ -29,14 +29,14 @@
     },
     {
       "title": "Schritt 2: Erste 230V-Werkstatt aufbauen",
-      "iconItemId": "syscore:solid_fuel_generator",
+      "iconItemId": "syscore:crusher",
       "cards": [
-        { "item": "syscore:solid_fuel_generator", "label": "Generator 230V", "sub": "Kohle / Holz -> 230V" },
+        { "item": "syscore:creative_power_source", "label": "Stromquelle 230V", "sub": "230V / 50Hz AC" },
         { "item": "syscore:crusher", "label": "Brecher", "sub": "Erzverdopplung" },
         { "item": "syscore:plate_bender", "label": "Plattenbieger", "sub": "Platten & Stäbe" },
         { "item": "syscore:wiremill", "label": "Drahtzieherei", "sub": "1 Barren -> 2 Draht" }
       ],
-      "body": "1. Fertige die Erweiterte Werkbank und den Schraubenschlüssel.\n2. Baue den Festbrennstoff-Generator (230V AC / 50 Hz) und lege Kohle ein.\n3. Verbinde ihn per 230V-Stromkabel mit Brecher, Plattenbieger und Drahtzieherei — jede Maschine lädt ihren internen Kondensator-Puffer dauerhaft auf."
+      "body": "1. Fertige die Erweiterte Werkbank und den Schraubenschlüssel.\n2. Versorge deine Linie mit 230V AC / 50 Hz.\n3. Verbinde sie per 230V-Stromkabel (und Abzweig-Muffen für T-Stücke) mit Brecher, Plattenbieger und Drahtzieherei — jede Maschine lädt ihren internen Kondensator-Puffer dauerhaft auf."
     },
     {
       "title": "Schraubenschlüssel & AR-Industriebrille",

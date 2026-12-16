@@ -102,9 +102,9 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
                 b -> sendMenuButton(ExtendedWorkbenchMenu.BTN_CLEAR_GRID)
         ));
 
-        // Right Panel: Save toggle button in toolbar above the 8 stacked preset rows
+        // Right Panel: Full-width Save toggle button in toolbar above the 8 stacked preset rows
         addRenderableWidget(new SysCoreButton(
-                rightX + 8, y + 21, 56, 14, Component.translatable("ui.syscore.workbench.save"),
+                rightX + 8, y + 21, RIGHT_PANEL_WIDTH - 16, 14, Component.translatable("ui.syscore.workbench.save"),
                 b -> saveMode = !saveMode
         ).withActiveToggle(() -> saveMode));
 
@@ -318,12 +318,7 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
         String countLabel = savedTotal + "/" + PRESET_COUNT;
         gui.text(this.font, countLabel, rx + RIGHT_PANEL_WIDTH - 8 - this.font.width(countLabel), ry + 5, SysCoreUiTheme.ACCENT_GLOW, false);
 
-        // Toolbar status hint next to Save button
         boolean gridReady = menu.hasAnyGridItems();
-        Component hint = Component.translatable(saveMode
-                ? "ui.syscore.workbench.click_save"
-                : (gridReady ? "ui.syscore.workbench.ready_hint" : "ui.syscore.workbench.load_hint"));
-        gui.text(this.font, hint, rx + 68, ry + 24, saveMode ? SysCoreUiTheme.ACCENT_GLOW : SysCoreUiTheme.TEXT_SECONDARY, false);
 
         // All 8 Presets (#1..#8) stacked vertically!
         int cardW = RIGHT_PANEL_WIDTH - 16; // 116px

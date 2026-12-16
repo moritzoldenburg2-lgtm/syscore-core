@@ -9239,6 +9239,32 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:power_splice_muffe",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "minecraft:iron_nugget"
+        },
+        {
+          "amount": 2,
+          "id": "minecraft:iron_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "minecraft:copper_ingot"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 2,
+          "id": "syscore:power_splice_muffe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:raw_antimony_block_from_raw",
       "item_inputs": [
         {
@@ -9624,36 +9650,6 @@
         {
           "amount": 1,
           "id": "syscore:silver_sword"
-        }
-      ],
-      "kind": "CRAFTING",
-      "sub_process": "crafting_shaped",
-      "workstation": "syscore:extended_workbench"
-    },
-    {
-      "id": "syscore:solid_fuel_generator",
-      "item_inputs": [
-        {
-          "amount": 4,
-          "id": "minecraft:iron_ingot"
-        },
-        {
-          "amount": 2,
-          "id": "minecraft:copper_ingot"
-        },
-        {
-          "amount": 2,
-          "id": "minecraft:redstone"
-        },
-        {
-          "amount": 1,
-          "id": "minecraft:furnace"
-        }
-      ],
-      "item_outputs": [
-        {
-          "amount": 1,
-          "id": "syscore:solid_fuel_generator"
         }
       ],
       "kind": "CRAFTING",

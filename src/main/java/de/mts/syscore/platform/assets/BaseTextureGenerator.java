@@ -46,7 +46,8 @@ public final class BaseTextureGenerator {
             "gas_cylinder_window.png",
             "liquid_bucket_base.png",
             "liquid_bucket_overlay.png",
-            "wrench.png"
+            "wrench.png",
+            "power_splice_muffe.png"
     );
 
     /**
@@ -352,25 +353,6 @@ public final class BaseTextureGenerator {
                 "dddddddd"
         });
 
-        // Basic Network Switch: 6-port RJ45 patch bay with gold/brass contact pins & Signal-Blau link LEDs
-        addMachineFrontSet(out, "basic_network_switch_front", new String[]{
-                "dddddddd",
-                "dLsLsLsd",
-                "dsdsdsdd",
-                "dLsLsLsd",
-                "dsdsdsdd",
-                "dbbbbbbd",
-                "dddddddd"
-        }, new String[]{
-                "dddddddd",
-                "dZqZqZqd",
-                "dBdBdBdd",
-                "dZqZqZqd",
-                "dBdBdBdd",
-                "dqBBBBqd",
-                "dddddddd"
-        });
-
         // Autocrafter: Signal-Blau 3x3 pattern matrix display + brass mechanical gear & output chute
         addMachineFrontSet(out, "autocrafter_front", new String[]{
                 "dddddddd",
@@ -461,25 +443,6 @@ public final class BaseTextureGenerator {
         // =========================================================================
         // STANDALONE POWER & FLUID INFRASTRUCTURE (Tier 1 — 230V AC / 16,000 mB)
         // =========================================================================
-
-        // Solid Fuel Generator: Copper alternator stator coils + cast-iron firebox grate glowing amber when burning
-        addMachineFrontSet(out, "solid_fuel_generator_front", new String[]{
-                "dKCssCKd",
-                "djcssjcd",
-                "dddddddd",
-                "ds1ss1sd",
-                "ds2ss2sd",
-                "ds1ss1sd",
-                "dddddddd"
-        }, new String[]{
-                "dPKBBKPd",
-                "dCKqqKCd",
-                "dddddddd",
-                "da1AA1ad",
-                "dA2ZZ2Ad",
-                "da1AA1ad",
-                "dddddddd"
-        });
 
         // Creative Power Source: Porcelain bushings + brass busbars + 230V/50Hz reference calibration matrix
         addMachineFrontSet(out, "creative_power_source_front", new String[]{
@@ -1010,6 +973,26 @@ public final class BaseTextureGenerator {
                 "..........143421",
                 "...........13221",
                 "............111."
+        }, INDUSTRIAL_PALETTE));
+
+        // 16. power_splice_muffe.png — Class-2 230V Abzweig-Muffe (Industrial-Slate T-splice junction box with 3 cable grommets, steel clamp bolts & amber 230V badge)
+        out.put("power_splice_muffe.png", renderGrid(new String[]{
+                "................",
+                "......1431......",
+                ".....14KC21.....",
+                "...1454334421...",
+                "..14eeepppe321..",
+                ".143d5pppp4d321.",
+                "14KCdppAAppsCK21",
+                "13CCdpAaappsCC21",
+                "12jjdpsssspsd21.",
+                ".122d4pppp2d321.",
+                "..12esssssse21..",
+                "...1232332211...",
+                ".....13CK21.....",
+                ".....12CC21.....",
+                "......1111......",
+                "................"
         }, INDUSTRIAL_PALETTE));
 
         return out;

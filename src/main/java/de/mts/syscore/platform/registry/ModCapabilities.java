@@ -29,11 +29,6 @@ public final class ModCapabilities {
         );
         event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
-                ModBlockEntities.SOLID_FUEL_GENERATOR.get(),
-                (be, side) -> be.getItemHandler()
-        );
-        event.registerBlockEntity(
-                Capabilities.Item.BLOCK,
                 ModBlockEntities.EXTENDED_WORKBENCH.get(),
                 (be, side) -> be.getItemHandler()
         );
@@ -76,11 +71,6 @@ public final class ModCapabilities {
         );
         event.registerBlockEntity(
                 SysCoreCapabilities.POWER_NODE,
-                ModBlockEntities.SOLID_FUEL_GENERATOR.get(),
-                (be, side) -> be
-        );
-        event.registerBlockEntity(
-                SysCoreCapabilities.POWER_NODE,
                 ModBlockEntities.CREATIVE_POWER_SOURCE.get(),
                 (be, side) -> be
         );
@@ -100,7 +90,7 @@ public final class ModCapabilities {
                 (be, side) -> be
         );
 
-        // DATA_NODE (1 Gbps P2P Copper, Cable Tray, 4 Gbps Switch, Machine Endpoints)
+        // DATA_NODE (1 Gbps P2P Copper, Cable Tray, Machine Endpoints)
         event.registerBlockEntity(
                 SysCoreCapabilities.DATA_NODE,
                 ModBlockEntities.CABLE_CONDUIT.get(),
@@ -110,11 +100,6 @@ public final class ModCapabilities {
                 SysCoreCapabilities.DATA_NODE,
                 ModBlockEntities.CABLE_TRAY.get(),
                 (be, side) -> be.getDataNode(side)
-        );
-        event.registerBlockEntity(
-                SysCoreCapabilities.DATA_NODE,
-                ModBlockEntities.BASIC_NETWORK_SWITCH.get(),
-                (be, side) -> be.getDataNode()
         );
         event.registerBlockEntity(
                 SysCoreCapabilities.DATA_NODE,

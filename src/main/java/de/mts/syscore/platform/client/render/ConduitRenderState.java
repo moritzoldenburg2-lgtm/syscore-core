@@ -9,4 +9,5 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 public class ConduitRenderState extends BlockEntityRenderState {
     public MediumType mediumType = MediumType.POWER;
     public int connectedMask = 0;
+    public boolean hasMuffe = false;
 }

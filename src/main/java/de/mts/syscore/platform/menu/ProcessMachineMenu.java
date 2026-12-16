@@ -26,14 +26,18 @@ import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
  */
 public class ProcessMachineMenu extends AbstractContainerMenu {
 
-    public static final int DATA_COUNT = 7 + ProcessMachineBlockEntity.TOTAL_FLUID_TANKS * 2 + 2; // 21 ints
+    public static final int DATA_COUNT = 7 + ProcessMachineBlockEntity.TOTAL_FLUID_TANKS * 2 + 4; // 23 ints
     public static final int MACHINE_SLOTS = ProcessMachineBlockEntity.TOTAL_ITEM_SLOTS; // 6
     public static final int PLAYER_INV_X = 26;
     public static final int PLAYER_INV_Y = 104;
     public static final int HOTBAR_Y = 162;
 
+    public static final int BTN_CYCLE_SIDE_BASE = 10; // 10..15 for Direction 0..5
+    public static final int BTN_TANK_INTERACT_BASE = 20; // 20..25 for tank 0..5
+
     private final ContainerData data;
     private final ProcessMachineType machineType;
+    private final @org.jetbrains.annotations.Nullable ProcessMachineBlockEntity serverBlockEntity;
 
     public static ProcessMachineMenu createClientMenu(
             MenuType<?> menuType,
@@ -50,7 +54,8 @@ public class ProcessMachineMenu extends AbstractContainerMenu {
                 playerInventory,
                 new ItemStacksResourceHandler(MACHINE_SLOTS),
                 new SimpleContainerData(DATA_COUNT),
-                resolved
+                resolved,
+                null
         );
     }
 
@@ -62,9 +67,22 @@ public class ProcessMachineMenu extends AbstractContainerMenu {
             ContainerData data,
             ProcessMachineType machineType
     ) {
+        this(menuType, containerId, playerInventory, machineInventory, data, machineType, null);
+    }
+
+    public ProcessMachineMenu(
+            MenuType<?> menuType,
+            int containerId,
+            Inventory playerInventory,
+            ItemStacksResourceHandler machineInventory,
+            ContainerData data,
+            ProcessMachineType machineType,
+            @org.jetbrains.annotations.Nullable ProcessMachineBlockEntity serverBlockEntity
+    ) {
         super(menuType, containerId);
         this.data = data;
         this.machineType = machineType;
+        this.serverBlockEntity = serverBlockEntity;
         checkContainerDataCount(data, DATA_COUNT);
         addDataSlots(data);
 
@@ -94,6 +112,30 @@ public class ProcessMachineMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInventory, col, PLAYER_INV_X + col * 18, HOTBAR_Y));
         }
+    }
+
+    public ProcessMachineBlockEntity.FluidSideMode getFluidSideMode(net.minecraft.core.Direction side) {
+        int idx = side.get3DDataValue();
+        int packed = idx < 3 ? data.get(21) : data.get(22);
+        int shift = (idx % 3) * 3;
+        return ProcessMachineBlockEntity.FluidSideMode.byOrdinal((packed >>> shift) & 0x7);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (serverBlockEntity == null) {
+            return false;
+        }
+        if (id >= BTN_CYCLE_SIDE_BASE && id < BTN_CYCLE_SIDE_BASE + 6) {
+            net.minecraft.core.Direction dir = net.minecraft.core.Direction.from3DDataValue(id - BTN_CYCLE_SIDE_BASE);
+            serverBlockEntity.cycleFluidSideMode(dir);
+            broadcastChanges();
+            return true;
+        }
+        if (id >= BTN_TANK_INTERACT_BASE && id < BTN_TANK_INTERACT_BASE + ProcessMachineBlockEntity.TOTAL_FLUID_TANKS) {
+            return serverBlockEntity.tryInteractWithSpecificTankCarried(player, id - BTN_TANK_INTERACT_BASE, this);
+        }
+        return false;
     }
 
     public ProcessMachineType getMachineType() {

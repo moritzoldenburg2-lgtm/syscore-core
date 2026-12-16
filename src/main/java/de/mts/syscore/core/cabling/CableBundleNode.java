@@ -1,13 +1,15 @@
 package de.mts.syscore.core.cabling;
 
+import de.mts.syscore.core.cabling.TrayStrand.CableMedia;
 import de.mts.syscore.core.power.VoltageTier;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 /**
- * Pure-Java multi-strand Electrical & IT Cable Tray node storing up to {@link #MAX_SLOTS} bit-packed
- * power and data strands inside a single {@code syscore:cable_tray} (Kabelkanal) block.
- * Strictly reserved for Electrical & IT cables (fluid pipes always run separately).
+ * Pure-Java 8-lane Electrical & IT Cable Tray container backed by discrete {@link TrayStrand} records (`0..7`).
+ * Each lane maintains its own 6-bit direction mask, paired neighbor tray slot indices (`0..7` or `-1` external),
+ * and optional 230V Power Splice Muffe flag, guaranteeing full electrical and point-to-point data isolation.
  */
 public final class CableBundleNode {
 
@@ -16,64 +18,127 @@ public final class CableBundleNode {
     public static final int KIND_POWER = 1;
     public static final int KIND_DATA = 2;
 
-    // 8 organized U-channel tray lanes (2 layers x 4 horizontal lanes inside the [2..14]/16 tray bed!)
     private static final float[] TRAY_LANE_OFFSET = {-3.75f, -1.25f, 1.25f, 3.75f, -3.75f, -1.25f, 1.25f, 3.75f};
     private static final float[] TRAY_LAYER_Y = {3.25f, 3.25f, 3.25f, 3.25f, 6.25f, 6.25f, 6.25f, 6.25f};
 
-    private final int[] slots;
+    private final TrayStrand[] strands;
+    private final VoltageTier[] powerTiers;
+    private final DataCableType[] dataTypes;
 
     public CableBundleNode() {
-        this.slots = new int[MAX_SLOTS];
+        this.strands = new TrayStrand[MAX_SLOTS];
+        this.powerTiers = new VoltageTier[MAX_SLOTS];
+        this.dataTypes = new DataCableType[MAX_SLOTS];
+        Arrays.fill(this.strands, TrayStrand.EMPTY);
     }
 
-    public CableBundleNode(int[] rawSlots) {
-        this.slots = new int[MAX_SLOTS];
-        if (rawSlots != null) {
-            System.arraycopy(rawSlots, 0, this.slots, 0, Math.min(MAX_SLOTS, rawSlots.length));
+    public CableBundleNode copy() {
+        CableBundleNode c = new CableBundleNode();
+        for (int i = 0; i < MAX_SLOTS; i++) {
+            c.strands[i] = this.strands[i];
+            c.powerTiers[i] = this.powerTiers[i];
+            c.dataTypes[i] = this.dataTypes[i];
+        }
+        return c;
+    }
+
+    public TrayStrand getStrand(int slot) {
+        return (slot >= 0 && slot < MAX_SLOTS) ? strands[slot] : TrayStrand.EMPTY;
+    }
+
+    public void setStrand(int slot, TrayStrand strand) {
+        if (slot < 0 || slot >= MAX_SLOTS) {
+            return;
+        }
+        TrayStrand s = strand == null ? TrayStrand.EMPTY : strand;
+        strands[slot] = s;
+        if (s.isEmpty()) {
+            powerTiers[slot] = null;
+            dataTypes[slot] = null;
+        } else if (s.isPower() && powerTiers[slot] == null) {
+            powerTiers[slot] = VoltageTier.AC_230V;
+            dataTypes[slot] = null;
+        } else if (s.isData() && dataTypes[slot] == null) {
+            dataTypes[slot] = DataCableType.CAT_5E;
+            powerTiers[slot] = null;
         }
     }
 
-    public CableBundleNode copy() { return new CableBundleNode(this.slots); }
-    public int[] toIntArray() { return Arrays.copyOf(this.slots, MAX_SLOTS); }
-    public int getSlotWord(int slot) { return (slot >= 0 && slot < MAX_SLOTS) ? slots[slot] : 0; }
-    public void setSlotWord(int slot, int word) { if (slot >= 0 && slot < MAX_SLOTS) slots[slot] = word; }
+    public void clearAll() {
+        Arrays.fill(strands, TrayStrand.EMPTY);
+        Arrays.fill(powerTiers, null);
+        Arrays.fill(dataTypes, null);
+    }
 
     public boolean isEmpty() {
-        for (int w : slots) {
-            if (strandKind(w) != KIND_EMPTY) return false;
+        for (TrayStrand s : strands) {
+            if (!s.isEmpty()) {
+                return false;
+            }
         }
         return true;
     }
 
     public int occupiedCount() {
         int c = 0;
-        for (int w : slots) {
-            if (strandKind(w) != KIND_EMPTY) c++;
+        for (TrayStrand s : strands) {
+            if (!s.isEmpty()) {
+                c++;
+            }
         }
         return c;
     }
 
     public int countPowerStrands() {
         int c = 0;
-        for (int w : slots) {
-            if (strandKind(w) == KIND_POWER) c++;
+        for (TrayStrand s : strands) {
+            if (s.isPower()) {
+                c++;
+            }
         }
         return c;
     }
 
     public int countDataStrands() {
         int c = 0;
-        for (int w : slots) {
-            if (strandKind(w) == KIND_DATA) c++;
+        for (TrayStrand s : strands) {
+            if (s.isData()) {
+                c++;
+            }
         }
         return c;
     }
 
+    public int countMuffeStrands() {
+        int c = 0;
+        for (TrayStrand s : strands) {
+            if (s.isPower() && s.hasMuffe()) {
+                c++;
+            }
+        }
+        return c;
+    }
+
+    public int firstFreeSlot() {
+        for (int i = 0; i < MAX_SLOTS; i++) {
+            if (strands[i].isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public int preferredFreeSlot(int preferredSlot) {
+        if (preferredSlot >= 0 && preferredSlot < MAX_SLOTS && strands[preferredSlot].isEmpty()) {
+            return preferredSlot;
+        }
+        return firstFreeSlot();
+    }
+
     public boolean hasExclusiveHvPower() {
-        for (int w : slots) {
-            if (strandKind(w) == KIND_POWER) {
-                VoltageTier t = strandPowerTier(w);
-                if (t != null && !t.allowsDataBundling()) return true;
+        for (int i = 0; i < MAX_SLOTS; i++) {
+            if (strands[i].isPower() && powerTiers[i] != null && !powerTiers[i].allowsDataBundling()) {
+                return true;
             }
         }
         return false;
@@ -85,62 +150,93 @@ public final class CableBundleNode {
 
     public VoltageTier highestPowerTier() {
         VoltageTier best = null;
-        for (int w : slots) {
-            if (strandKind(w) == KIND_POWER) {
-                VoltageTier t = strandPowerTier(w);
-                if (t != null && (best == null || t.nominalVolts() > best.nominalVolts())) best = t;
+        for (int i = 0; i < MAX_SLOTS; i++) {
+            if (strands[i].isPower()) {
+                VoltageTier t = powerTiers[i] != null ? powerTiers[i] : VoltageTier.AC_230V;
+                if (best == null || t.nominalVolts() > best.nominalVolts()) {
+                    best = t;
+                }
             }
         }
         return best;
     }
 
+    public boolean canAddMedia(CableMedia media) {
+        if (media == null || media == CableMedia.NONE) {
+            return false;
+        }
+        return media == CableMedia.POWER_230V
+                ? canAddPower(VoltageTier.AC_230V)
+                : canAddData(DataCableType.CAT_5E);
+    }
+
     public boolean canAddPower(VoltageTier tier) {
-        if (tier == null || occupiedCount() >= MAX_SLOTS || hasExclusiveHvPower()) return false;
-        if (!tier.allowsDataBundling()) return isEmpty();
+        if (tier == null || occupiedCount() >= MAX_SLOTS || hasExclusiveHvPower()) {
+            return false;
+        }
+        if (!tier.allowsDataBundling()) {
+            return isEmpty();
+        }
         return true;
     }
 
     public boolean canAddData(DataCableType type) {
-        if (type == null || occupiedCount() >= MAX_SLOTS || hasExclusiveHvPower()) return false;
-        if (type.lane() == CableLane.DIRECT_BUS) return isEmpty();
+        if (type == null || occupiedCount() >= MAX_SLOTS || hasExclusiveHvPower()) {
+            return false;
+        }
+        if (type.lane() == CableLane.DIRECT_BUS) {
+            return isEmpty();
+        }
         return true;
     }
 
     public int addPower(VoltageTier tier) {
-        if (!canAddPower(tier)) return -1;
-        for (int i = 0; i < MAX_SLOTS; i++) {
-            if (slots[i] == 0) {
-                slots[i] = packPower(tier, 0, 0);
-                return i;
-            }
+        if (!canAddPower(tier)) {
+            return -1;
         }
-        return -1;
+        int slot = firstFreeSlot();
+        if (slot >= 0) {
+            strands[slot] = TrayStrand.createIsolated(CableMedia.POWER_230V);
+            powerTiers[slot] = tier;
+            dataTypes[slot] = null;
+        }
+        return slot;
     }
 
     public int addData(DataCableType type, int channel, int colorMode) {
-        if (!canAddData(type)) return -1;
-        int effCh = (type.lane() == CableLane.DIRECT_BUS) ? 0 : (channel & 15);
-        for (int i = 0; i < MAX_SLOTS; i++) {
-            if (slots[i] == 0) {
-                slots[i] = packData(type, effCh, colorMode, 0, 0);
+        if (!canAddData(type)) {
+            return -1;
+        }
+        int slot = firstFreeSlot();
+        if (slot >= 0) {
+            strands[slot] = TrayStrand.createIsolated(CableMedia.DATA_COPPER);
+            dataTypes[slot] = type;
+            powerTiers[slot] = null;
+        }
+        return slot;
+    }
+
+    public int addStrandAt(int slot, TrayStrand strand) {
+        if (slot < 0 || slot >= MAX_SLOTS || !strands[slot].isEmpty() || strand == null || strand.isEmpty()) {
+            return -1;
+        }
+        if (!canAddMedia(strand.media())) {
+            return -1;
+        }
+        setStrand(slot, strand);
+        return slot;
+    }
+
+    /**
+     * Removes and returns the last occupied strand index (`MAX_SLOTS - 1 .. 0`), or `-1` if empty.
+     */
+    public int findLastOccupiedSlot() {
+        for (int i = MAX_SLOTS - 1; i >= 0; i--) {
+            if (!strands[i].isEmpty()) {
                 return i;
             }
         }
         return -1;
-    }
-
-    /**
-     * Removes and returns the last occupied strand word (LIFO), or 0 if empty.
-     */
-    public int removeLastStrand() {
-        for (int i = MAX_SLOTS - 1; i >= 0; i--) {
-            if (strandKind(slots[i]) != KIND_EMPTY) {
-                int removed = slots[i];
-                slots[i] = 0;
-                return removed;
-            }
-        }
-        return 0;
     }
 
     public static float laneLateralOffsetPx(int slot) {
@@ -151,54 +247,14 @@ public final class CableBundleNode {
         return TRAY_LAYER_Y[Math.clamp(slot, 0, MAX_SLOTS - 1)];
     }
 
-    public static int packPower(VoltageTier tier, int connMask, int loadByte) {
-        if (tier == null) return 0;
-        int l5 = (Math.max(0, Math.min(255, loadByte)) * 31 + 127) / 255;
-        return KIND_POWER | ((tier.ordinal() & 0xF) << 2)
-                | ((connMask & 0x3F) << 15) | ((l5 & 0x1F) << 27);
-    }
-
-    public static int packData(DataCableType type, int channel, int colorMode, int connMask, int loadByte) {
-        if (type == null) return 0;
-        int effCh = (type.lane() == CableLane.DIRECT_BUS) ? 0 : (channel & 0xF);
-        int effCol = (type.lane() == CableLane.DIRECT_BUS) ? 0 : Math.max(0, Math.min(16, colorMode));
-        int l5 = (Math.max(0, Math.min(255, loadByte)) * 31 + 127) / 255;
-        return KIND_DATA | ((type.ordinal() & 0xF) << 2) | (effCh << 6) | (effCol << 10)
-                | ((connMask & 0x3F) << 15) | ((l5 & 0x1F) << 27);
-    }
-
-    public static int strandKind(int word) { return word & 0x3; }
-
-    public static VoltageTier strandPowerTier(int word) {
-        if (strandKind(word) != KIND_POWER) return null;
-        VoltageTier[] vals = VoltageTier.values();
-        int ord = (word >>> 2) & 0xF;
-        return (ord >= 0 && ord < vals.length) ? vals[ord] : null;
-    }
-
-    public static DataCableType strandDataType(int word) {
-        return strandKind(word) == KIND_DATA ? DataCableType.fromOrdinal((word >>> 2) & 0xF) : null;
-    }
-
-    public static int strandChannel(int word) { return (word >>> 6) & 0xF; }
-    public static int strandColorMode(int word) { return (word >>> 10) & 0x1F; }
-    public static int strandConnMask(int word) { return (word >>> 15) & 0x3F; }
-    public static int strandLoadByte(int word) { return (((word >>> 27) & 0x1F) * 255 + 15) / 31; }
-
-    public static int withConnMask(int word, int mask) {
-        return (word & ~(0x3F << 15)) | ((mask & 0x3F) << 15);
-    }
-
-    public static int withLoadByte(int word, int loadByte) {
-        int l5 = (Math.max(0, Math.min(255, loadByte)) * 31 + 127) / 255;
-        return (word & ~(0x1F << 27)) | ((l5 & 0x1F) << 27);
-    }
-
     @Override
     public boolean equals(Object obj) {
-        return (this == obj) || (obj instanceof CableBundleNode other && Arrays.equals(this.slots, other.slots));
+        return (this == obj) || (obj instanceof CableBundleNode other
+                && Arrays.equals(this.strands, other.strands));
     }
 
     @Override
-    public int hashCode() { return Arrays.hashCode(this.slots); }
+    public int hashCode() {
+        return Objects.hash((Object[]) strands);
+    }
 }

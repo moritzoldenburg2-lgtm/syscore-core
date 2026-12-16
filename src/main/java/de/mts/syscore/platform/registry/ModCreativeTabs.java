@@ -72,8 +72,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COPPER_DATA_CABLE.get());
                         output.accept(ModItems.BASIC_FLUID_PIPE.get());
                         output.accept(ModItems.CABLE_TRAY.get());
-                        output.accept(ModItems.BASIC_NETWORK_SWITCH.get());
-                        output.accept(ModItems.SOLID_FUEL_GENERATOR.get());
+                        output.accept(ModItems.POWER_SPLICE_MUFFE.get());
                         output.accept(ModItems.CREATIVE_POWER_SOURCE.get());
                         output.accept(ModItems.BASIC_FLUID_TANK.get());
                         output.accept(ModItems.CRUSHER.get());

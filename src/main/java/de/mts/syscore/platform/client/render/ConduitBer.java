@@ -19,12 +19,12 @@ import org.jetbrains.annotations.Nullable;
 import static de.mts.syscore.platform.client.render.SysCoreVoxelRenderHelper.*;
 
 /**
- * 3D BlockEntityRenderer for {@code power_cable_230v}, {@code copper_data_cable}, and {@code basic_fluid_pipe},
- * modeled directly on {@code Syscore-unfinished-}:
+ * 3D BlockEntityRenderer for {@code power_cable_230v}, {@code copper_data_cable}, and {@code basic_fluid_pipe}:
  * <ul>
  *     <li><b>{@code power_cable_230v}:</b> Calm matte NYY-J slate rubber jacket, smooth 90° voxel bends,
- *         and 3D VDE stripped 3-wire copper tips on unconnected ends.</li>
- *     <li><b>{@code copper_data_cable}:</b> Calm shielded Cat-6 blue jacket, smooth 90° bends,
+ *         3D VDE stripped 3-wire copper tips on unconnected ends, and an unmistakable Industrial-Slate
+ *         <b>230V Abzweig-Muffe</b> junction housing whenever {@code hasMuffe == true}.</li>
+ *     <li><b>{@code copper_data_cable}:</b> Strict point-to-point shielded Cat-6 blue jacket, smooth 90° bends,
  *         and 4 twisted-pair stripped copper tips on unconnected ends.</li>
  *     <li><b>{@code basic_fluid_pipe}:</b> 3-strip rounded octagonal steel pipe, proportional Muffe collar,
  *         smooth 90° mitered pipe elbow, and true 3D hollow octagonal open mouth with recessed dark bore.</li>
@@ -52,15 +52,20 @@ public class ConduitBer extends AbstractSysCoreBer<CableConduitBlockEntity, Cond
     ) {
         super.extractRenderState(blockEntity, renderState, partialTick, cameraPosition, breakProgress);
         renderState.mediumType = blockEntity.getMediumType();
-        BlockState state = blockEntity.getBlockState();
-        int mask = 0;
-        for (Direction dir : DIRS) {
-            var prop = CableConduitBlock.SIDE_PROPERTIES.get(dir);
-            if (prop != null && state.hasProperty(prop) && state.getValue(prop)) {
-                mask |= (1 << dir.get3DDataValue());
+        renderState.hasMuffe = blockEntity.hasMuffe();
+        if (blockEntity.isStrictCable()) {
+            renderState.connectedMask = blockEntity.getConnectionMask();
+        } else {
+            BlockState state = blockEntity.getBlockState();
+            int mask = 0;
+            for (Direction dir : DIRS) {
+                var prop = CableConduitBlock.SIDE_PROPERTIES.get(dir);
+                if (prop != null && state.hasProperty(prop) && state.getValue(prop)) {
+                    mask |= (1 << dir.get3DDataValue());
+                }
             }
+            renderState.connectedMask = mask;
         }
-        renderState.connectedMask = mask;
     }
 
     @Override
@@ -86,9 +91,9 @@ public class ConduitBer extends AbstractSysCoreBer<CableConduitBlockEntity, Cond
                     if (renderState.mediumType == MediumType.FLUID) {
                         renderFluidPipe(pose, vc, conn, deg, light, overlay);
                     } else if (renderState.mediumType == MediumType.DATA) {
-                        renderCable(pose, vc, conn, deg, false, 1.65f / 16.0f, RGB_DATA_JACKET, RGB_DATA_COLLAR, light, overlay);
+                        renderCable(pose, vc, conn, deg, false, false, 1.65f / 16.0f, RGB_DATA_JACKET, RGB_DATA_COLLAR, light, overlay);
                     } else {
-                        renderCable(pose, vc, conn, deg, true, 2.10f / 16.0f, RGB_POWER_JACKET, RGB_POWER_COLLAR, light, overlay);
+                        renderCable(pose, vc, conn, deg, true, renderState.hasMuffe, 2.10f / 16.0f, RGB_POWER_JACKET, RGB_POWER_COLLAR, light, overlay);
                     }
                 }
         );
@@ -148,12 +153,19 @@ public class ConduitBer extends AbstractSysCoreBer<CableConduitBlockEntity, Cond
             Direction[] conn,
             int deg,
             boolean isPower230v,
+            boolean hasMuffe,
             float rad,
             int jacketRgb,
             int collarRgb,
             int light,
             int overlay
     ) {
+        // Explicit 230V Power Splice Muffe junction box (rendered regardless of current branch count 0..6)
+        if (isPower230v && hasMuffe) {
+            renderPowerSpliceMuffe(pose, vc, conn, deg, rad, jacketRgb, light, overlay);
+            return;
+        }
+
         if (deg == 0) {
             float sh = 0.18f;
             float stripLen = 0.095f;
@@ -186,6 +198,7 @@ public class ConduitBer extends AbstractSysCoreBer<CableConduitBlockEntity, Cond
         } else if (deg == 2) {
             drawSmoothVoxelBend(pose, vc, 0.5f, 0.5f, 0.5f, rad, conn[0], conn[1], jacketRgb, light, overlay);
         } else {
+            // Fallback hub (strictly unreachable without Muffe)
             float hubR = rad * 1.16f;
             drawShadedBox(pose, vc, 0.5f - hubR, 0.5f - hubR, 0.5f - hubR, 0.5f + hubR, 0.5f + hubR, 0.5f + hubR, collarRgb, 255, light, overlay);
             for (int i = 0; i < deg; i++) {
@@ -197,6 +210,64 @@ public class ConduitBer extends AbstractSysCoreBer<CableConduitBlockEntity, Cond
                 if (t1 > t0) {
                     drawRoundedOctagonalSpan(pose, vc, ax, t0, t1, 0.5f, 0.5f, rad, jacketRgb, light, overlay);
                 }
+            }
+        }
+    }
+
+    /**
+     * Renders the 3D Industrial-Slate 230V Power Splice Muffe Blackbox (`Abzweig-Muffe`) with beveled clamp lid,
+     * 230V amber hazard badge, and strain-relief grommets on every connected cable arm.
+     */
+    private static void renderPowerSpliceMuffe(
+            PoseStack.Pose pose,
+            VertexConsumer vc,
+            Direction[] conn,
+            int deg,
+            float rad,
+            int jacketRgb,
+            int light,
+            int overlay
+    ) {
+        float boxR = 3.55f / 16.0f; // 7.1x7.1x7.1 px rugged cast-resin / slate junction box
+        float lidR = 3.20f / 16.0f;
+        float gromR = rad * 1.24f;
+
+        // Main dark Industrial-Slate junction body
+        drawShadedBox(pose, vc,
+                0.5f - boxR, 0.5f - boxR, 0.5f - boxR,
+                0.5f + boxR, 0.5f + boxR, 0.5f + boxR,
+                RGB_MUFFE_BODY, 255, light, overlay);
+
+        // Top & bottom beveled steel clamping lids
+        drawShadedBox(pose, vc,
+                0.5f - lidR, 0.5f + boxR, 0.5f - lidR,
+                0.5f + lidR, 0.5f + boxR + 0.022f, 0.5f + lidR,
+                RGB_MUFFE_CLAMP, 255, light, overlay);
+        drawShadedBox(pose, vc,
+                0.5f - lidR, 0.5f - boxR - 0.018f, 0.5f - lidR,
+                0.5f + lidR, 0.5f - boxR, 0.5f + lidR,
+                RGB_GLAND_BEVEL, 255, light, overlay);
+
+        // High-visibility 2x2px 230V amber voltage indicator on top lid
+        float badgeR = 1.05f / 16.0f;
+        drawShadedBox(pose, vc,
+                0.5f - badgeR, 0.5f + boxR + 0.022f, 0.5f - badgeR,
+                0.5f + badgeR, 0.5f + boxR + 0.032f, 0.5f + badgeR,
+                RGB_MUFFE_AMBER, 255, light, overlay);
+
+        // Connected arms + strain-relief grommet collars
+        for (int i = 0; i < deg; i++) {
+            Direction d = conn[i];
+            int ax = axisIndex(d.getAxis());
+            float s = axisSign(d);
+            float g0 = s > 0 ? (0.5f + boxR) : (0.5f - boxR - 0.048f);
+            float g1 = s > 0 ? (0.5f + boxR + 0.048f) : (0.5f - boxR);
+            drawAxialBox(pose, vc, ax, g0, g1, 0.5f - gromR, 0.5f + gromR, 0.5f - gromR, 0.5f + gromR, RGB_GLAND_BEVEL, 255, light, overlay);
+
+            float t0 = s > 0 ? g1 : 0.0f;
+            float t1 = s > 0 ? 1.0f : g0;
+            if (t1 > t0) {
+                drawRoundedOctagonalSpan(pose, vc, ax, t0, t1, 0.5f, 0.5f, rad, jacketRgb, light, overlay);
             }
         }
     }

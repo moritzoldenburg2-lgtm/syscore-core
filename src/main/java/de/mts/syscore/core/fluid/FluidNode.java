@@ -10,7 +10,9 @@ public interface FluidNode {
     enum FluidRole {
         SOURCE,
         SINK,
-        PIPE
+        PIPE,
+        PASSIVE_STORAGE,
+        ACTIVE_IO
     }
 
     String getNodeId();

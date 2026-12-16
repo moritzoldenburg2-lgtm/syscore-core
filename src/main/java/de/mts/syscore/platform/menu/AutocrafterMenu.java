@@ -8,19 +8,21 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * ContainerMenu for the extended 212x196px Autocrafter UI exposing:
- * - Zone 1: 3x3 recipe pattern slots (x=22, y=32) + Clear Pattern button action (buttonId=1)
+ * - Zone 1: 3x3 virtual recipe GhostSlots (x=22, y=32) + Clear Pattern button action (buttonId=1)
  * - Live recipe preview item & validity sync
  * - Zone 2: 3x3 input material storage slots (x=102, y=32)
  * - Zone 3: 2x2 output slots (x=168, y=32) + AUTO toggle button action (buttonId=0)
@@ -44,6 +46,47 @@ public class AutocrafterMenu extends AbstractContainerMenu {
     public static final int PLAYER_INV_Y = 114;
     public static final int HOTBAR_Y = 172;
 
+    /**
+     * Dedicated virtual template/filter slot for {@code 1. Pattern}: never consumes player items on set
+     * and never yields real items on clear.
+     */
+    public static final class GhostSlot extends ResourceHandlerSlot {
+        private final ItemStacksResourceHandler backing;
+        private final int patternIndex;
+
+        public GhostSlot(ItemStacksResourceHandler backing, int index, int xPosition, int yPosition) {
+            super(backing, backing::set, index, xPosition, yPosition);
+            this.backing = backing;
+            this.patternIndex = index;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return false;
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        public void setGhostTemplate(ItemStack template) {
+            if (template.isEmpty()) {
+                backing.set(patternIndex, ItemResource.EMPTY, 0);
+            } else {
+                ItemStack single = template.copyWithCount(1);
+                backing.set(patternIndex, ItemResource.of(single), 1);
+            }
+            setChanged();
+        }
+    }
+
+    private final ItemStacksResourceHandler patternSlots;
     private final ContainerData data;
     private final @Nullable AutocrafterBlockEntity serverBlockEntity;
 
@@ -83,15 +126,16 @@ public class AutocrafterMenu extends AbstractContainerMenu {
             @Nullable AutocrafterBlockEntity serverBlockEntity
     ) {
         super(menuType, containerId);
+        this.patternSlots = patternSlots;
         this.data = data;
         this.serverBlockEntity = serverBlockEntity;
         checkContainerDataCount(data, DATA_COUNT);
         addDataSlots(data);
 
-        // Zone 1: 3x3 recipe pattern slots
+        // Zone 1: 3x3 virtual recipe GhostSlots
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                addSlot(new ResourceHandlerSlot(patternSlots, patternSlots::set, row * 3 + col, PATTERN_X + col * 18, GRID_Y + row * 18));
+                addSlot(new GhostSlot(patternSlots, row * 3 + col, PATTERN_X + col * 18, GRID_Y + row * 18));
             }
         }
         // Zone 2: 3x3 input material storage buffer
@@ -121,6 +165,31 @@ public class AutocrafterMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             addSlot(new Slot(playerInventory, col, PLAYER_INV_X + col * 18, HOTBAR_Y));
         }
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ContainerInput clickType, Player player) {
+        if (slotId >= 0 && slotId < this.slots.size() && this.slots.get(slotId) instanceof GhostSlot ghostSlot) {
+            ItemStack carried = this.getCarried();
+            if (clickType == ContainerInput.PICKUP) {
+                if (button == 1 || carried.isEmpty()) {
+                    ghostSlot.setGhostTemplate(ItemStack.EMPTY);
+                } else {
+                    ghostSlot.setGhostTemplate(carried.copyWithCount(1));
+                }
+            } else if (clickType == ContainerInput.SWAP && (button >= 0 && button < 9 || button == Inventory.SLOT_OFFHAND)) {
+                ItemStack hotbarStack = player.getInventory().getItem(button);
+                ghostSlot.setGhostTemplate(hotbarStack.isEmpty() ? ItemStack.EMPTY : hotbarStack.copyWithCount(1));
+            } else if (clickType == ContainerInput.QUICK_MOVE || clickType == ContainerInput.THROW || clickType == ContainerInput.CLONE) {
+                ghostSlot.setGhostTemplate(ItemStack.EMPTY);
+            }
+            if (serverBlockEntity != null) {
+                serverBlockEntity.setChanged();
+            }
+            broadcastChanges();
+            return;
+        }
+        super.clicked(slotId, button, clickType, player);
     }
 
     public boolean isEnabledFlag() {
@@ -193,8 +262,14 @@ public class AutocrafterMenu extends AbstractContainerMenu {
             broadcastChanges();
             return true;
         }
-        if (id == 1 && serverBlockEntity != null) {
-            serverBlockEntity.clearPatternToPlayer(player);
+        if (id == 1) {
+            if (serverBlockEntity != null) {
+                serverBlockEntity.clearPattern();
+            } else {
+                for (int i = 0; i < PATTERN_COUNT; i++) {
+                    patternSlots.set(i, ItemResource.EMPTY, 0);
+                }
+            }
             broadcastChanges();
             return true;
         }
@@ -203,6 +278,10 @@ public class AutocrafterMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
+        if (index >= 0 && index < PATTERN_COUNT) {
+            // Never shift-extract virtual ghost templates into player inventory!
+            return ItemStack.EMPTY;
+        }
         ItemStack result = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
         if (slot.hasItem()) {

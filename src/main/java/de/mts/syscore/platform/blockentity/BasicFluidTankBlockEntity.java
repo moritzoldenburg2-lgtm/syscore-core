@@ -74,13 +74,6 @@ public class BasicFluidTankBlockEntity extends AbstractSysCoreBlockEntity {
     }
 
     public FluidNode getFluidNode(@Nullable Direction side) {
-        // Gravity convention: bottom port acts as drain SOURCE when non-empty; top/side ports act as SINK when space exists
-        FluidNode.FluidRole role;
-        if (side == Direction.DOWN && getStoredAmountMb() > 0) {
-            role = FluidNode.FluidRole.SOURCE;
-        } else {
-            role = FluidNode.FluidRole.SINK;
-        }
         return new FluidNode() {
             @Override
             public String getNodeId() {
@@ -89,7 +82,7 @@ public class BasicFluidTankBlockEntity extends AbstractSysCoreBlockEntity {
 
             @Override
             public FluidRole getRole() {
-                return role;
+                return FluidRole.PASSIVE_STORAGE;
             }
 
             @Override
@@ -100,9 +93,7 @@ public class BasicFluidTankBlockEntity extends AbstractSysCoreBlockEntity {
 
             @Override
             public int getAvailableOrDemandMbPerTick() {
-                return role == FluidRole.SOURCE
-                        ? tank.getAmountAsInt(0)
-                        : (CAPACITY_MB - tank.getAmountAsInt(0));
+                return tank.getAmountAsInt(0);
             }
 
             @Override
@@ -303,6 +294,145 @@ public class BasicFluidTankBlockEntity extends AbstractSysCoreBlockEntity {
         }
 
         return false;
+    }
+
+    /**
+     * Transfers fluid/gas between a cursor-carried container stack in a GUI menu and a specific {@code slot}
+     * of {@code handler} (e.g. clicking Output Tank 3 in {@code ProcessMachineScreen} with an Empty Gas Canister
+     * to extract Argon specifically).
+     */
+    public static Optional<ItemStack> transferCarriedWithSlot(
+            ResourceHandler<FluidResource> handler,
+            int slot,
+            Player player,
+            boolean allowInsert,
+            boolean allowExtract,
+            ItemStack carried
+    ) {
+        if (carried.isEmpty() || slot < 0 || slot >= handler.size()) {
+            return Optional.empty();
+        }
+        // 1. Gas Canister
+        if (carried.getItem() instanceof GasCanisterItem) {
+            FluidStack storedGas = GasCanisterItem.getStoredFluid(carried);
+            if (storedGas.isEmpty() && allowExtract) {
+                FluidResource res = handler.getResource(slot);
+                if (res.isEmpty() || ElementRegistry.findElementForGasFluid(res.getFluid()).isEmpty()) {
+                    return Optional.empty();
+                }
+                try (Transaction tx = Transaction.openRoot()) {
+                    int extracted = handler.extract(slot, res, FluidUnits.BUCKET_MB, tx);
+                    if (extracted > 0) {
+                        tx.commit();
+                        ItemStack filled = GasCanisterItem.createFilled(ModItems.GAS_CANISTER.get(), res.getFluid(), extracted);
+                        player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 1.5f);
+                        return Optional.of(replaceOneCarried(player, carried, filled));
+                    }
+                }
+                return Optional.empty();
+            } else if (!storedGas.isEmpty() && allowInsert) {
+                FluidResource gasRes = FluidResource.of(storedGas);
+                try (Transaction tx = Transaction.openRoot()) {
+                    int inserted = handler.insert(slot, gasRes, storedGas.getAmount(), tx);
+                    if (inserted > 0) {
+                        tx.commit();
+                        int left = storedGas.getAmount() - inserted;
+                        ItemStack replacement = left > 0
+                                ? GasCanisterItem.createFilled(ModItems.GAS_CANISTER.get(), storedGas.getFluid(), left)
+                                : new ItemStack(ModItems.GAS_CANISTER.get());
+                        player.level().playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 1.2f);
+                        return Optional.of(replaceOneCarried(player, carried, replacement));
+                    }
+                }
+                return Optional.empty();
+            }
+        }
+        // 2. Empty Bucket
+        if (carried.is(Items.BUCKET) && allowExtract) {
+            FluidResource res = handler.getResource(slot);
+            if (!res.isEmpty() && handler.getAmountAsLong(slot) >= FluidUnits.BUCKET_MB
+                    && ElementRegistry.findElementForGasFluid(res.getFluid()).isEmpty()) {
+                Item bucketItem = res.getFluid().getBucket();
+                if (bucketItem != Items.AIR) {
+                    try (Transaction tx = Transaction.openRoot()) {
+                        int extracted = handler.extract(slot, res, FluidUnits.BUCKET_MB, tx);
+                        if (extracted == FluidUnits.BUCKET_MB) {
+                            tx.commit();
+                            player.level().playSound(null, player.blockPosition(), SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.8f, 1.0f);
+                            return Optional.of(replaceOneCarried(player, carried, new ItemStack(bucketItem)));
+                        }
+                    }
+                }
+            }
+            return Optional.empty();
+        }
+        // 3. Filled Bucket / CryoBucket
+        Fluid bucketFluid = Fluids.EMPTY;
+        if (carried.getItem() instanceof BucketItem bi) {
+            bucketFluid = bi.getContent();
+        } else if (carried.getItem() instanceof CryoBucketItem cbi) {
+            bucketFluid = cbi.getFluid();
+        }
+        if (bucketFluid != Fluids.EMPTY && allowInsert) {
+            FluidResource res = FluidResource.of(bucketFluid);
+            try (Transaction tx = Transaction.openRoot()) {
+                int inserted = handler.insert(slot, res, FluidUnits.BUCKET_MB, tx);
+                if (inserted == FluidUnits.BUCKET_MB) {
+                    tx.commit();
+                    player.level().playSound(null, player.blockPosition(), SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.8f, 1.0f);
+                    return Optional.of(replaceOneCarried(player, carried, new ItemStack(Items.BUCKET)));
+                }
+            }
+            return Optional.empty();
+        }
+        // 4. Empty Ampoule
+        if (carried.is(ModItems.EMPTY_AMPOULE.get()) && allowExtract) {
+            FluidResource res = handler.getResource(slot);
+            if (!res.isEmpty() && handler.getAmountAsLong(slot) >= FluidUnits.AMPOULE_MB) {
+                Optional<Item> filledAmpoule = resolveFilledAmpouleForFluid(res.getFluid());
+                if (filledAmpoule.isPresent()) {
+                    try (Transaction tx = Transaction.openRoot()) {
+                        int extracted = handler.extract(slot, res, FluidUnits.AMPOULE_MB, tx);
+                        if (extracted == FluidUnits.AMPOULE_MB) {
+                            tx.commit();
+                            player.level().playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8f, 1.2f);
+                            return Optional.of(replaceOneCarried(player, carried, new ItemStack(filledAmpoule.get())));
+                        }
+                    }
+                }
+            }
+            return Optional.empty();
+        }
+        // 5. Filled Ampoule
+        if (carried.getItem() instanceof ElementItem ei && ei.getForm() == ElementForm.AMPOULE && allowInsert) {
+            Optional<Fluid> ampouleFluid = resolveFluidForAmpouleElement(ei.getElement());
+            if (ampouleFluid.isPresent()) {
+                FluidResource res = FluidResource.of(ampouleFluid.get());
+                try (Transaction tx = Transaction.openRoot()) {
+                    int inserted = handler.insert(slot, res, FluidUnits.AMPOULE_MB, tx);
+                    if (inserted == FluidUnits.AMPOULE_MB) {
+                        tx.commit();
+                        player.level().playSound(null, player.blockPosition(), SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.8f, 1.2f);
+                        return Optional.of(replaceOneCarried(player, carried, new ItemStack(ModItems.EMPTY_AMPOULE.get())));
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static ItemStack replaceOneCarried(Player player, ItemStack carried, ItemStack resultSingle) {
+        if (player.getAbilities().instabuild) {
+            player.getInventory().placeItemBackInInventory(resultSingle);
+            return carried;
+        }
+        if (carried.getCount() <= 1) {
+            return resultSingle;
+        }
+        ItemStack rem = carried.copy();
+        rem.shrink(1);
+        player.getInventory().placeItemBackInInventory(resultSingle);
+        return rem;
     }
 
     private static Optional<Fluid> resolveFluidForAmpouleElement(ChemicalElement element) {

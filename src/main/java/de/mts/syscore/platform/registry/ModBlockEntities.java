@@ -3,13 +3,11 @@ package de.mts.syscore.platform.registry;
 import de.mts.syscore.SysCoreConstants;
 import de.mts.syscore.platform.blockentity.AutocrafterBlockEntity;
 import de.mts.syscore.platform.blockentity.BasicFluidTankBlockEntity;
-import de.mts.syscore.platform.blockentity.BasicNetworkSwitchBlockEntity;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
 import de.mts.syscore.platform.blockentity.CableTrayBlockEntity;
 import de.mts.syscore.platform.blockentity.CreativePowerSourceBlockEntity;
 import de.mts.syscore.platform.blockentity.ExtendedWorkbenchBlockEntity;
 import de.mts.syscore.platform.blockentity.ProcessMachineBlockEntity;
-import de.mts.syscore.platform.blockentity.SolidFuelGeneratorBlockEntity;
 import de.mts.syscore.platform.blockentity.Tier1MachineBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -36,18 +34,6 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("cable_tray", () -> new BlockEntityType<>(
                     (pos, state) -> new CableTrayBlockEntity(ModBlockEntities.CABLE_TRAY.get(), pos, state),
                     ModBlocks.CABLE_TRAY.get()
-            ));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicNetworkSwitchBlockEntity>> BASIC_NETWORK_SWITCH =
-            BLOCK_ENTITIES.register("basic_network_switch", () -> new BlockEntityType<>(
-                    (pos, state) -> new BasicNetworkSwitchBlockEntity(ModBlockEntities.BASIC_NETWORK_SWITCH.get(), pos, state),
-                    ModBlocks.BASIC_NETWORK_SWITCH.get()
-            ));
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolidFuelGeneratorBlockEntity>> SOLID_FUEL_GENERATOR =
-            BLOCK_ENTITIES.register("solid_fuel_generator", () -> new BlockEntityType<>(
-                    (pos, state) -> new SolidFuelGeneratorBlockEntity(ModBlockEntities.SOLID_FUEL_GENERATOR.get(), pos, state),
-                    ModBlocks.SOLID_FUEL_GENERATOR.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CreativePowerSourceBlockEntity>> CREATIVE_POWER_SOURCE =
