@@ -13,10 +13,14 @@ import java.util.Objects;
 /**
  * Deterministic 16x16 pixel-art texture generator for all SysCore Core block and item assets,
  * strictly conforming to the Industrial Slate Corporate Identity & Design System (DESIGN_RULES.md):
- * - 5-step Steel Material System (#27303E, #414E61, #65768F, #93A6C0, #CBD9EB)
- * - Low-contrast inactive machine sides (levels 1..3) with 1px outer frame & darkened corner pixels
- * - High-contrast functional fronts with displays, ports, and 2x2px semantic status LEDs
- * - Exact Vanilla 16x16 item pixel masks with top-left lighting, JAPPA hue-shifting, zero #000000, zero AA.
+ * - 2-Class Item Model:
+ *   * Class 1 (Standard Raw Materials: Ingot, Dust, Ore, Plate): Exact Vanilla 16x16 silhouettes
+ *   * Class 2 (Specialty & Tech Items: AR Goggles, Network Tester/Multimeter, Manual, Wire Coil, Silicon Wafer):
+ *     Free-form, instantly recognizable 16x16 object silhouettes (never forced into helmet or compass masks)
+ * - Hybrid Block Principle:
+ *   * Extended Workbench preserves an unmistakable 5-step Oak/Walnut hardwood 3x3 crafting tabletop & tool cabinet
+ *     integrated with Industrial Slate steel corner brackets, N/E/S/W chest ports, and 2x2px status LED
+ *   * Industrial machines & conduits combine 5-step Steel housings with JAPPA 5-step Copper, Brass, and Ceramic contacts.
  */
 public final class BaseTextureGenerator {
 
@@ -38,39 +42,57 @@ public final class BaseTextureGenerator {
     );
 
     /**
-     * Industrial Slate 5-step Steel + UI/Semantic Accent Palette (DESIGN_RULES.md Sections 2 & 4).
+     * Master Industrial Slate + JAPPA 5-Step Natural/Technical Material Palettes (DESIGN_RULES.md Sections 2 & 3).
+     * Zero #000000 outlines, cool-shifted shadows, top-left light source.
      */
     public static final Map<Character, Integer> INDUSTRIAL_PALETTE = Map.ofEntries(
             Map.entry('.', 0x00000000),
-            // 5-Step Steel Material System
-            Map.entry('1', 0xFF27303E), // Stufe 1 - Outline / Darkened corners & deep seams
-            Map.entry('2', 0xFF414E61), // Stufe 2 - Shadow (bottom-right flank & inner grooves)
-            Map.entry('3', 0xFF65768F), // Stufe 3 - Base tone (main steel body)
-            Map.entry('4', 0xFF93A6C0), // Stufe 4 - Light edge (top-left bevel & facets)
-            Map.entry('5', 0xFFCBD9EB), // Stufe 5 - Specular (max 2-4 pixels hard metallic glint)
-            // UI & Display Port Neutrals
+            // 5-Step Steel Material Ramp (Section 3.D)
+            Map.entry('1', 0xFF27303E), // 1 - Outline / Darkened corners & deep seams
+            Map.entry('2', 0xFF414E61), // 2 - Shadow (bottom-right flank & inner grooves)
+            Map.entry('3', 0xFF65768F), // 3 - Base tone (main steel body)
+            Map.entry('4', 0xFF93A6C0), // 4 - Light edge (top-left bevel & facets)
+            Map.entry('5', 0xFFCBD9EB), // 5 - Specular (hard metallic glint)
+            // UI & Display Port Neutrals (Section 3.A)
             Map.entry('d', 0xFF191F28), // BORDER_DEEP
             Map.entry('s', 0xFF262E3B), // SLOT_RECESSED
             Map.entry('p', 0xFF333D4D), // PANEL_BASE
             Map.entry('e', 0xFF414D61), // SURFACE_ELEVATED
             Map.entry('i', 0xFFA9B7CC), // TEXT_SECONDARY (Idle LED highlight)
-            Map.entry('w', 0xFFF0F5FA), // TEXT_PRIMARY (Manual pages / high-contrast gauge mark)
-            // Primary System Accent (Signal-Blau)
-            Map.entry('b', 0xFF234B82), // ACCENT_DEEP
-            Map.entry('B', 0xFF3B8DF8), // ACCENT_CORE
-            Map.entry('q', 0xFF79BAFF), // ACCENT_GLOW
-            // Semantic Status Colors
+            Map.entry('w', 0xFFF0F5FA), // TEXT_PRIMARY (Porcelain ceramic / Manual pages)
+            // Primary System Accent — Signal-Blau (Section 3.B)
+            Map.entry('b', 0xFF234B82), // ACCENT_DEEP (Tinted AR lens shadow / deep port)
+            Map.entry('B', 0xFF3B8DF8), // ACCENT_CORE (Active AR visor / OLED / data link)
+            Map.entry('q', 0xFF79BAFF), // ACCENT_GLOW (Leading glint / HUD streak)
+            // Semantic Status Colors (Section 3.C)
             Map.entry('g', 0xFF36B34E), // Optimal / Active base
             Map.entry('G', 0xFF6CE681), // Optimal / Active highlight
             Map.entry('a', 0xFFE0A82E), // Warning / Output / Thermal base
             Map.entry('A', 0xFFF7D774), // Warning / Output / Thermal highlight
             Map.entry('r', 0xFFE54845), // Critical / Lockout base
-            Map.entry('R', 0xFFFF8C85)  // Critical / Lockout highlight
+            Map.entry('R', 0xFFFF8C85), // Critical / Lockout highlight
+            // 5-Step JAPPA Oak/Walnut Hardwood Ramp (Hybrid Workbench Tabletop & Cabinet)
+            Map.entry('k', 0xFF3B281B), // Wood 1 - Deep umber grid groove & outline
+            Map.entry('m', 0xFF593D28), // Wood 2 - Shaded plank
+            Map.entry('n', 0xFF7D583A), // Wood 3 - Base oak/walnut plank
+            Map.entry('o', 0xFFA1754F), // Wood 4 - Lit hardwood plank
+            Map.entry('v', 0xFFC4976C), // Wood 5 - Top-left grain highlight
+            // 5-Step JAPPA Copper Ramp (400V Busbars, Coils, Wiremill Spool)
+            Map.entry('c', 0xFF4A261B), // Copper 1 - Outline
+            Map.entry('j', 0xFF753D29), // Copper 2 - Shadow
+            Map.entry('C', 0xFFA85C3E), // Copper 3 - Base copper
+            Map.entry('K', 0xFFD4825D), // Copper 4 - Lit copper
+            Map.entry('P', 0xFFF2B08E), // Copper 5 - Specular copper
+            // 5-Step JAPPA Brass / Safety-Yellow Ramp (Multimeter Housing, RJ45 Pins, Fittings)
+            Map.entry('y', 0xFF4D3617), // Brass/Yellow 1 - Outline
+            Map.entry('u', 0xFF805B22), // Brass/Yellow 2 - Shadow
+            Map.entry('Y', 0xFFBA8932), // Brass/Yellow 3 - Base brass / amber grip
+            Map.entry('L', 0xFFE3B64B), // Brass/Yellow 4 - Lit safety-yellow / brass
+            Map.entry('Z', 0xFFFAE08C)  // Brass/Yellow 5 - Specular glint
     );
 
     /**
-     * 5-step neutral grayscale template palette for hard metallic/crystalline MaterialItems
-     * (large jump between step 3 and step 5, max 2-4 specular pixels, zero #000000).
+     * 5-step neutral grayscale template palette for hard metallic/crystalline MaterialItems.
      */
     public static final Map<Character, Integer> METAL_GRAY_PALETTE = Map.of(
             '.', 0x00000000,
@@ -82,8 +104,7 @@ public final class BaseTextureGenerator {
     );
 
     /**
-     * 5-step neutral grayscale template palette for matte rock/powder MaterialItems
-     * (smaller jump between step 3 and step 5 for non-metallic matte finish, zero #000000).
+     * 5-step neutral grayscale template palette for matte rock/powder MaterialItems.
      */
     public static final Map<Character, Integer> MATTE_GRAY_PALETTE = Map.of(
             '.', 0x00000000,
@@ -101,9 +122,6 @@ public final class BaseTextureGenerator {
     private BaseTextureGenerator() {
     }
 
-    /**
-     * Generates the 12 core reference PNGs into {@code outputDir} (flat layout).
-     */
     public static void generateAll(Path outputDir) throws IOException {
         Objects.requireNonNull(outputDir, "outputDir");
         Files.createDirectories(outputDir);
@@ -117,9 +135,6 @@ public final class BaseTextureGenerator {
         }
     }
 
-    /**
-     * Generates all 39 block textures and 9 item textures directly into {@code texturesRoot/block} and {@code texturesRoot/item}.
-     */
     public static void generateResourceTree(Path texturesRoot) throws IOException {
         Objects.requireNonNull(texturesRoot, "texturesRoot");
         Path blockDir = texturesRoot.resolve("block");
@@ -138,7 +153,7 @@ public final class BaseTextureGenerator {
     public static Map<String, BufferedImage> buildAllBlockTextures() {
         Map<String, BufferedImage> out = new LinkedHashMap<>();
 
-        // Inactive machine housing sides: strictly Steel levels 1..3 with 1px outer frame & darkened corner pixels
+        // Inactive machine housing sides: strictly calm Steel levels 1..3 with 1px outer frame & darkened corners
         out.put("chassis_tier1.png", renderGrid(new String[]{
                 "1222222222222221",
                 "2333333333333321",
@@ -196,226 +211,285 @@ public final class BaseTextureGenerator {
                 "1111111111111111"
         }, INDUSTRIAL_PALETTE));
 
-        // Status LED indicator blocks
+        // Status LED blocks
         out.put("led_ok.png", renderLedBlock('g', 'G'));
         out.put("led_lockout.png", renderLedBlock('r', 'R'));
 
-        // Conduits (400V Power, Data Cable, Fluid Pipe) in idle / active / locked states
-        addConduitSet(out, "cable_400v", 'b', 'B', 'a');
-        addConduitSet(out, "data_cable", 'b', 'B', 'q');
-        addConduitSet(out, "fluid_pipe", 'e', '4', 'B');
+        // Conduits with authentic material conductors & insulators:
+        // 1) 400V 3-phase power cable: Copper busbars ('j','C','K','P') + white ceramic insulator collars ('4','w')
+        addPowerCableSet(out);
+        // 2) Copper Data Cable: Brass RJ45 collars ('u','Y','L') + Signal-Blau shielded data core ('b','B','q')
+        addDataCableSet(out);
+        // 3) Basic Fluid Pipe: Flanged Steel pipe + brass seal ring ('Y','L') + tinted fluid sight-glass ('b','B','q')
+        addFluidPipeSet(out);
 
-        // 5 Tier-1 Machine fronts
+        // 5 Tier-1 Machine fronts with realistic mechanical/electrical details & copper/brass contacts
+        // Crusher: interlocking hardened steel crushing jaws + brass hopper guides
         addMachineFrontSet(out, "crusher_front", new String[]{
-                "dddddddd",
-                "ds4ss4sd",
-                "ds3443sd",
-                "dss33ssd",
-                "ds3ss3sd",
-                "ds4ss4sd",
-                "dddddddd"
+                "dYddddYd",
+                "d43ss43d",
+                "ds4334sd",
+                "d3s22s3d",
+                "ds4334sd",
+                "d32ss32d",
+                "dYddddYd"
         }, new String[]{
-                "dddddddd",
-                "dsqssqsd",
-                "dsBBBBsd",
-                "dssBBssd",
-                "dsBssBsd",
-                "dsqssqsd",
-                "dddddddd"
+                "dLddddLd",
+                "d54ss54d",
+                "dsqBBqsd",
+                "d4BBBB4d",
+                "dsqBBqsd",
+                "d43ss43d",
+                "dLddddLd"
         });
 
+        // Plate Bender: dual heavy steel press rollers + brass hydraulic collars + copper/heated metal sheet
         addMachineFrontSet(out, "plate_bender_front", new String[]{
                 "dddddddd",
-                "d444444d",
-                "d222222d",
-                "dssssssd",
-                "d444444d",
-                "d222222d",
+                "dL4544Yd",
+                "du2222ud",
+                "dssCCssd",
+                "dL4544Yd",
+                "du2222ud",
                 "dddddddd"
         }, new String[]{
                 "dddddddd",
-                "d444444d",
-                "d222222d",
+                "dZ4544Ld",
+                "du2222ud",
                 "dqBBBBqd",
-                "d444444d",
-                "d222222d",
+                "dZ4544Ld",
+                "du2222ud",
                 "dddddddd"
         });
 
+        // Wiremill: visible wound Copper wire spool + brass drawing die + guide pulley
         addMachineFrontSet(out, "wiremill_front", new String[]{
                 "dddddddd",
-                "dss33ssd",
+                "dsCKKCsd",
+                "dsPKCjsd",
+                "dsLBBYsd",
                 "ds4ss4sd",
-                "ds3BB3sd",
-                "ds4ss4sd",
-                "dss22ssd",
+                "dssCKssd",
                 "dddddddd"
         }, new String[]{
                 "dddddddd",
-                "dssBBssd",
-                "dsqssqsd",
-                "dsBqqBsd",
-                "dsqssqsd",
-                "dssBBssd",
+                "dsPKKCsd",
+                "dsKKCjsd",
+                "dsZqqLsd",
+                "dsqBBqsd",
+                "dssPKssd",
                 "dddddddd"
         });
 
+        // Electric Furnace: ceramic insulator bushings + copper induction coils glowing thermal amber when active
         addMachineFrontSet(out, "electric_furnace_front", new String[]{
-                "dddddddd",
+                "ddwddwdd",
                 "dssssssd",
-                "ds2ss2sd",
-                "ds2ss2sd",
-                "ds2222sd",
+                "dsCjjCsd",
+                "dsKCCjsd",
+                "dsCjjCsd",
                 "dssssssd",
-                "dddddddd"
+                "ddwddwdd"
         }, new String[]{
-                "dddddddd",
-                "dssssssd",
-                "dsAssAsd",
+                "ddwddwdd",
                 "dsaaaasd",
-                "dsAAAasd",
-                "dssssssd",
-                "dddddddd"
+                "dsAZZAad",
+                "dsaAAaad",
+                "dsAZZAad",
+                "dsaaaasd",
+                "ddwddwdd"
         });
 
+        // Assembler: tinted cleanroom viewport + brass PCB contacts + Signal-Blau precision laser head
         addMachineFrontSet(out, "assembler_front", new String[]{
                 "dddddddd",
-                "dsbBBbsd",
-                "dsBssBsd",
-                "dssBBssd",
-                "dsBssBsd",
-                "dsbBBbsd",
+                "dsb43bsd",
+                "dsbssbsd",
+                "dsYBBYsd",
+                "dsLssLsd",
+                "dsbYYbsd",
                 "dddddddd"
         }, new String[]{
                 "dddddddd",
+                "dsb54bsd",
                 "dsBqqBsd",
-                "dsqBBqsd",
-                "dssqqssd",
-                "dsqBBqsd",
-                "dsBqqBsd",
+                "dsZqqZsd",
+                "dsLBBlsd".replace('l', 'L'),
+                "dsbLLbsd",
                 "dddddddd"
         });
 
-        // FE Converter & Basic Network Switch fronts
+        // FE Converter: 3-phase Copper busbar lugs + ceramic standoffs + Signal-Blau 400V inverter meter
         addMachineFrontSet(out, "fe_converter_front", new String[]{
-                "dddddddd",
-                "dsaBBasd",
-                "dsassasd",
-                "dsaBBasd",
-                "dsassasd",
-                "dsaBBasd",
-                "dddddddd"
+                "ddwddwdd",
+                "dKCssCKd",
+                "djcssjcd",
+                "dsbBBbsd",
+                "dKCssCKd",
+                "djcssjcd",
+                "ddYddYdd"
         }, new String[]{
-                "dddddddd",
-                "dsAqqAsd",
-                "dsaBBasd",
-                "dsAqqAsd",
-                "dsaBBasd",
-                "dsAqqAsd",
-                "dddddddd"
+                "ddwddwdd",
+                "dPKssKPd",
+                "dCKssKCd",
+                "dsqBBqsd",
+                "dPKssKPd",
+                "dCKssKCd",
+                "ddZddZdd"
         });
 
+        // Basic Network Switch: 6-port RJ45 patch bay with gold/brass contact pins & Signal-Blau link LEDs
         addMachineFrontSet(out, "basic_network_switch_front", new String[]{
                 "dddddddd",
-                "dsbsbsbd",
-                "dssssssd",
-                "dsbsbsbd",
-                "dssssssd",
-                "dBBBBBBd",
+                "dLsLsLsd",
+                "dsdsdsdd",
+                "dLsLsLsd",
+                "dsdsdsdd",
+                "dbbbbbbd",
                 "dddddddd"
         }, new String[]{
                 "dddddddd",
-                "dsqsqsqd",
-                "dsBsBsBd",
-                "dsqsqsqd",
-                "dsBsBsBd",
+                "dZqZqZqd",
+                "dBdBdBdd",
+                "dZqZqZqd",
+                "dBdBdBdd",
                 "dqBBBBqd",
                 "dddddddd"
         });
 
-        // Autocrafter front & top
+        // Autocrafter: Signal-Blau 3x3 pattern matrix display + brass mechanical gear & output chute
         addMachineFrontSet(out, "autocrafter_front", new String[]{
                 "dddddddd",
                 "dsbsbsbd",
                 "dssssssd",
                 "dsbsbsbd",
-                "dssssssd",
-                "dsbaaabd",
+                "ddYYYYdd",
+                "dsLuuLsd",
                 "dddddddd"
         }, new String[]{
                 "dddddddd",
                 "dsqsqsqd",
                 "dsBBBBBd",
                 "dsqsqsqd",
-                "dsBBBBBd",
-                "dsqAAAqd",
+                "ddZZZZdd",
+                "dsLAALsd",
                 "dddddddd"
         });
 
         out.put("autocrafter_top.png", renderGrid(new String[]{
                 "1244444444444321",
-                "2543333333333321",
+                "254333YLLY333321",
                 "44dddddddddddd21",
                 "43dssdssdssdsd21",
                 "43dssdssdssdsd21",
                 "43dddddddddddd21",
-                "43dssdssdssdsd21",
-                "43dssdssdssdsd21",
+                "Y3dssdssdssdsd3Y",
+                "L3dssdssdssdsd3L",
                 "43dddddddddddd21",
                 "43dssdssdssdsd21",
                 "43dssdssdssdsd21",
                 "43ddddBqqBdddd21",
-                "4333333333333321",
+                "433333YLLY333321",
                 "3333333333333221",
                 "2222222222222211",
                 "1111111111111111"
         }, INDUSTRIAL_PALETTE));
 
-        // Extended Workbench front (N/S/E/W chest link couplings + tool drawer) & top (3x3 persistent crafting surface)
-        addMachineFrontSet(out, "extended_workbench_front", new String[]{
-                "dddddddd",
-                "dpeeeepd",
-                "dpdBBdpd",
-                "dppppppd",
-                "dpeeeepd",
-                "dpddddpd",
-                "dddddddd"
-        }, new String[]{
-                "dddddddd",
-                "dpeeeepd",
-                "dpBqqBpd",
-                "dppppppd",
-                "dpeeeepd",
-                "dpBBBBpd",
-                "dddddddd"
-        });
-
+        // =========================================================================
+        // HYBRID BLOCK: Extended Workbench (DESIGN_RULES.md Section 2.C & 5.2)
+        // Warm 5-step Oak/Walnut Hardwood 3x3 Crafting Tabletop + Tool Cabinet,
+        // framed by Industrial Slate Steel corner brackets, brass handles, N/E/S/W chest couplings & 2x2 Status-LED.
+        // =========================================================================
         out.put("extended_workbench_top.png", renderGrid(new String[]{
-                "124444BB44444321",
-                "255333dd33333321",
-                "453dddddddddd321",
-                "433dssdssdssd321",
-                "433dssdssdssd321",
-                "433dddddddddd321",
-                "BdddssdssdssdddB",
-                "BdddssdssdssdddB",
-                "433dddddddddd321",
-                "433dssdssdssd321",
-                "433dssdssdssd321",
-                "433dddddddddd321",
-                "433333dd33333321",
-                "333333BB33333221",
-                "222222BB22222211",
+                "1244444BB4444321",
+                "254ovvooooon4321",
+                "44voooonnnnnnm21",
+                "4okkkkkkkkkkkkm1",
+                "4okvookoookonkm1",
+                "4okoookonoknnkm1",
+                "BokkkkkkkkkkkkmB",
+                "BokoookonoknnkmB",
+                "4okonoknnoknmkm1",
+                "4okkkkkkkkkkkkm1",
+                "4okonnknnoknmkm1",
+                "4oknnnknmmkmmkm1",
+                "4okkkkkkkkkkkkm1",
+                "43nmmmmmmmmmm321",
+                "232nmmmmmmmm2311",
+                "1122222BB2222211"
+        }, INDUSTRIAL_PALETTE));
+
+        out.put("extended_workbench_front.png", renderHybridWorkbenchFront(FrontState.IDLE));
+        out.put("extended_workbench_front_active.png", renderHybridWorkbenchFront(FrontState.ACTIVE));
+        out.put("extended_workbench_front_locked.png", renderHybridWorkbenchFront(FrontState.LOCKED));
+
+        // Side texture for South/East/West faces: 3px hardwood tabletop slab, hanging steel wrench/saw & N/E/S/W brass chest-coupling port
+        out.put("extended_workbench_side.png", renderGrid(new String[]{
+                "1244444444444321",
+                "2vvooooonnnnnm21",
+                "2oonnnnnmmmmmk21",
+                "1kkkkkkkkkkkkk11",
+                "431ovonnnonom121",
+                "421on45nndddm121",
+                "321on41ndLYLdm21",
+                "321on3nndYBYdm21",
+                "321on3nnduYudm21",
+                "321on44nndddm121",
+                "321onnnnnmnmm121",
+                "321mmmmmmmkmm121",
+                "3211111111111121",
+                "3323332222333221",
+                "2221111111111211",
                 "1111111111111111"
         }, INDUSTRIAL_PALETTE));
 
         return out;
     }
 
+    private static BufferedImage renderHybridWorkbenchFront(FrontState state) {
+        String ledTop = switch (state) {
+            case IDLE -> "i3";
+            case ACTIVE -> "Gg";
+            case LOCKED -> "Rr";
+        };
+        String ledBot = switch (state) {
+            case IDLE -> "32";
+            case ACTIVE -> "gg";
+            case LOCKED -> "rr";
+        };
+        String busBar = switch (state) {
+            case IDLE -> "dYBBYd";
+            case ACTIVE -> "dZqqZd";
+            case LOCKED -> "dRrrRd";
+        };
+        return renderGrid(new String[]{
+                "1244444444444321",
+                "25vooooonnnnnm21", // Thick warm Oak/Walnut hardwood tabletop slab visible at top
+                "4oonnnnnmmmd" + ledTop + "21", // 2x2px Status-LED embedded in upper right steel collar
+                "3kkkkkkkkkkd" + ledBot + "11",
+                "431oooooooooo121", // Upper wooden tool drawer with brass pull handle ('Z','L','Y')
+                "421onnnZLZnmm121",
+                "321onnnYuuYmm121",
+                "321kkkkkkkkkk121", // Drawer seam
+                "321on" + busBar + "nm121", // N/E/S/W chest-link bus indicator + lower wooden cabinet
+                "321onnnZLLnnm121",
+                "321onnnYuuYmm121",
+                "321mmmmmmmmmm121",
+                "3211111111111121", // Heavy Industrial Slate steel base frame & feet
+                "3323332222333221",
+                "2221111111111211",
+                "1111111111111111"
+        }, INDUSTRIAL_PALETTE);
+    }
+
     public static Map<String, BufferedImage> buildAllItemTextures() {
         Map<String, BufferedImage> out = new LinkedHashMap<>();
 
-        // 1. material_ingot.png — Exact 16x16 Vanilla iron_ingot silhouette (5-step hard metal grayscale, 3 specular px)
+        // =========================================================================
+        // CLASS 1 — Standard Raw Materials (Strict Vanilla 16x16 Silhouettes)
+        // =========================================================================
+
+        // 1. material_ingot.png — Exact Vanilla iron_ingot 16x16 mask
         out.put("material_ingot.png", renderGrid(new String[]{
                 "................",
                 "................",
@@ -435,7 +509,7 @@ public final class BaseTextureGenerator {
                 "................"
         }, METAL_GRAY_PALETTE));
 
-        // 2. material_dust.png — Exact 16x16 Vanilla glowstone_dust/redstone silhouette (5-step matte powder grayscale)
+        // 2. material_dust.png — Exact Vanilla glowstone_dust/redstone 16x16 mask
         out.put("material_dust.png", renderGrid(new String[]{
                 "................",
                 "................",
@@ -455,7 +529,7 @@ public final class BaseTextureGenerator {
                 "................"
         }, MATTE_GRAY_PALETTE));
 
-        // 3. material_ore.png — Exact 16x16 Vanilla raw_iron silhouette (5-step matte rock grayscale)
+        // 3. material_ore.png — Exact Vanilla raw_iron 16x16 mask
         out.put("material_ore.png", renderGrid(new String[]{
                 "................",
                 "..11111.........",
@@ -475,7 +549,7 @@ public final class BaseTextureGenerator {
                 "................"
         }, MATTE_GRAY_PALETTE));
 
-        // 4. material_plate.png — Exact 16x16 Vanilla paper sheet silhouette (5-step hard metal grayscale, 3 specular px)
+        // 4. material_plate.png — Exact Vanilla sheet/plate 16x16 mask
         out.put("material_plate.png", renderGrid(new String[]{
                 "................",
                 "................",
@@ -495,103 +569,108 @@ public final class BaseTextureGenerator {
                 "................"
         }, METAL_GRAY_PALETTE));
 
-        // 5. material_wire.png — Exact 16x16 Vanilla lead coil silhouette (5-step hard metal grayscale, 3 specular px)
+        // =========================================================================
+        // CLASS 2 — Specialty & Technical Items (Free Form — Instant Object Recognition!)
+        // Never forced into helmet or compass silhouettes (DESIGN_RULES.md Section 2.B.2 & 5.1).
+        // =========================================================================
+
+        // 5. material_wire.png — Distinct multi-turn wound wire coil with free wire tail
         out.put("material_wire.png", renderGrid(new String[]{
                 "................",
-                "................",
-                "....1455431.....",
-                "...145111331....",
-                "...141....131...",
-                "...131.....131..",
-                "....131....121..",
-                ".....133332221..",
-                ".......1112321..",
-                "..........131...",
-                "..........131...",
-                "..........121...",
-                "...1....1321....",
-                "...14332211.....",
-                "...111111.......",
-                "................"
+                "....1111111.....",
+                "..11455443311...",
+                ".1454321112341..",
+                ".14321....13421.",
+                "14421......1331.",
+                "14321......1321.",
+                "13321......1221.",
+                ".13321....12321.",
+                ".1233211112321..",
+                "..112333332211..",
+                "....11111111321.",
+                "...........1431.",
+                ".........11431..",
+                "........14321...",
+                "........1111...."
         }, METAL_GRAY_PALETTE));
 
-        // 6. material_wafer.png — Exact 16x16 Vanilla round disc silhouette (5-step crystalline die grid, 3 specular px)
+        // 6. material_wafer.png — Polished semiconductor wafer with flat SEMI alignment edge & die grid
         out.put("material_wafer.png", renderGrid(new String[]{
                 "................",
-                "................",
-                "......1111......",
-                "....11454411....",
-                "...1455434321...",
-                "...1442424231...",
-                "..144343433221..",
-                "..142424232321..",
-                "..134343332221..",
-                "..132323232211..",
-                "...1333322221...",
-                "...1232322211...",
-                "....11222211....",
-                "......1111......",
+                ".....111111.....",
+                "...1145443311...",
+                "..145542424321..",
+                ".14424242424321.",
+                ".14343434332321.",
+                "144242424232231.",
+                "143434343323221.",
+                "132424232322221.",
+                "133334333232221.",
+                ".1323232322221..",
+                ".1233332322221..",
+                "..12223222211...",
+                "...111111111....",
                 "................",
                 "................"
         }, METAL_GRAY_PALETTE));
 
-        // 7. ar_goggles.png — Exact 16x16 Vanilla iron_helmet silhouette (5-step Steel + Signal-Blau AR visor)
+        // 7. ar_goggles.png — True AR Safety Goggles / Visor with folding temple arms, nose-bridge arch & tinted Signal-Blau lenses
         out.put("ar_goggles.png", renderGrid(new String[]{
                 "................",
                 "................",
-                "................",
-                ".....111111.....",
-                "....14554321....",
-                "...1444333321...",
-                "...143dddd321...",
-                "...13dqBBBb21...",
-                "...13dBBbbb21...",
-                "...121dddd121...",
-                "...1211111121...",
-                "....11....11....",
+                "....111.........",
+                "...143211...111.",
+                "..1431..11114321",
+                ".145544444444321",
+                "143ddddddddddG21",
+                "14dqBBqqbdqBBb21",
+                "13dBBBBbbdqBBb21",
+                "13dbBBbb11bBBb21",
+                ".12dddd1..1ddd21",
+                "..11111....1111.",
                 "................",
                 "................",
                 "................",
                 "................"
         }, INDUSTRIAL_PALETTE));
 
-        // 8. syscore_manual.png — Exact 16x16 Vanilla book silhouette (5-step Industrial Slate cover + Signal-Blau emblem)
+        // 8. network_tester.png — Rugged Safety-Yellow Handheld Multimeter / Network Tester with top probe needle, RJ45 jack, OLED & rotary dial
+        out.put("network_tester.png", renderGrid(new String[]{
+                "....151.........",
+                "....141..1111...",
+                "....131..1dsd1..",
+                "...yyyyyyyyyyy..",
+                "..yZLLLLLLLLYuy.",
+                "..yLdddddddGduy.",
+                "..yLdsqBBqssduy.",
+                "..yLdsBBBBssduy.",
+                "..yLddddddddduy.",
+                "..yLYrYBYBYYYuy.",
+                "..yLYYdddddYYuy.",
+                "..yLYYd354dYYuy.",
+                "..yLYYd342dYYuy.",
+                "..yLYYdddddYuuy.",
+                "...yuuuuuuuuuy..",
+                "....yyyyyyyyy..."
+        }, INDUSTRIAL_PALETTE));
+
+        // 9. syscore_manual.png — Technical Industrial Ring-Binder Engineering Manual with brass corners, Signal-Blau schematic & page block
         out.put("syscore_manual.png", renderGrid(new String[]{
                 "................",
-                "........111.....",
-                "......114431....",
-                "....114553331...",
-                "..114433BB3321..",
-                "114333BqBB33321.",
-                "143333BBBB333221",
-                "1233333bb3332w4.",
-                "12w333333332ww3.",
-                "13ww3333323ww312",
-                ".13ww3323ww31211",
-                "..13ww3ww31211..",
-                "...13ww32211....",
-                "....122211......",
-                ".....111........",
-                "................"
-        }, INDUSTRIAL_PALETTE));
-
-        // 9. network_tester.png — Exact 16x16 Vanilla compass_16 silhouette (5-step Steel meter + OLED Signal-Blau probe)
-        out.put("network_tester.png", renderGrid(new String[]{
-                "................",
-                "................",
-                ".....111111.....",
-                "...1145543211...",
-                "..144ddddddd21..",
-                ".14ddssssGssdd1.",
-                ".14dsssqBssssd1.",
-                ".13dsssBBssssd1.",
-                ".13dssBBsssssd1.",
-                ".13dsBBssBBssd1.",
-                ".12ddssssssdd21.",
-                "..122ddddddd21..",
-                "...1123333211...",
-                ".....111111.....",
-                "................",
+                "..11111111111...",
+                ".154eLeeeeeLY1..",
+                ".42epppppppppw1.",
+                ".11epddBBddppw1.",
+                ".42epdBqqBdppw1.",
+                ".11epdBBBBdppw1.",
+                ".42epddbbddppw1.",
+                ".11epppppppppw1.",
+                ".42epBBBBBBppw1.",
+                ".11epppppppppw1.",
+                ".42epBBppBBppw1.",
+                ".12eLppppppLYw1.",
+                "..12wwwwwwwwww1.",
+                "...11111111111..",
                 "................"
         }, INDUSTRIAL_PALETTE));
 
@@ -609,13 +688,6 @@ public final class BaseTextureGenerator {
         out.put(baseName + "_locked.png", renderMachineFront(idleViewport, FrontState.LOCKED));
     }
 
-    /**
-     * Renders an Industrial Slate machine front with:
-     * - 1px outer frame & darkened corner pixels ('1' = #27303E)
-     * - Top-left light bevel ('4' = #93A6C0) with 3 specular pixels ('5' = #CBD9EB) at top-left
-     * - 2x2px semantic Status-LED at (12..13, 2..3)
-     * - 8x7 central functional display/port at (4..11, 5..11)
-     */
     private static BufferedImage renderMachineFront(String[] viewport8x7, FrontState state) {
         String ledTop = switch (state) {
             case IDLE -> "i3";
@@ -648,33 +720,43 @@ public final class BaseTextureGenerator {
         return renderGrid(rows, INDUSTRIAL_PALETTE);
     }
 
-    private static void addConduitSet(
-            Map<String, BufferedImage> out,
-            String baseName,
-            char coreDark,
-            char coreMid,
-            char coreGlow
-    ) {
-        out.put(baseName + ".png", renderConduit(coreDark, coreMid, coreMid, 'i'));
-        out.put(baseName + "_active.png", renderConduit(coreMid, coreGlow, 'q', 'G'));
-        out.put(baseName + "_locked.png", renderConduit('d', 'r', 'R', 'r'));
+    private static void addPowerCableSet(Map<String, BufferedImage> out) {
+        // 3-phase 400V Copper conductors with ceramic insulator rings
+        out.put("cable_400v.png", renderConduit('j', 'C', 'K', 'w', 'i'));
+        out.put("cable_400v_active.png", renderConduit('C', 'K', 'P', 'w', 'G'));
+        out.put("cable_400v_locked.png", renderConduit('c', 'r', 'R', '4', 'r'));
     }
 
-    private static BufferedImage renderConduit(char cDark, char cMid, char cHi, char led) {
+    private static void addDataCableSet(Map<String, BufferedImage> out) {
+        // Shielded Signal-Blau data core with brass RJ45 collar rings
+        out.put("data_cable.png", renderConduit('b', 'B', 'B', 'L', 'i'));
+        out.put("data_cable_active.png", renderConduit('b', 'B', 'q', 'Z', 'G'));
+        out.put("data_cable_locked.png", renderConduit('d', 'r', 'R', 'Y', 'r'));
+    }
+
+    private static void addFluidPipeSet(Map<String, BufferedImage> out) {
+        // Flanged Steel fluid pipe with brass valve seal & sight-glass
+        out.put("fluid_pipe.png", renderConduit('2', '3', '4', 'Y', 'i'));
+        out.put("fluid_pipe_active.png", renderConduit('b', 'B', 'q', 'L', 'G'));
+        out.put("fluid_pipe_locked.png", renderConduit('2', 'r', 'R', 'u', 'r'));
+    }
+
+    private static BufferedImage renderConduit(char cDark, char cMid, char cHi, char collar, char led) {
         String coreA = "" + cDark + cMid + cHi + cMid + cDark + cDark;
         String coreB = "" + cMid + cHi + cMid + cDark + cMid + cDark;
+        String ring = "" + collar + collar + collar + collar;
         String[] rows = new String[]{
                 "1233211111123321",
                 "2454322222234431",
                 "343321dddd123321",
-                "33321dssssd12321",
+                "33321d" + ring + "d12321",
                 "23321ds" + led + led + "sd12321",
                 "12321" + coreA + "12321",
                 "12431" + coreB + "13321",
                 "12431" + coreA + "13321",
                 "12321" + coreB + "12321",
                 "12321" + coreA + "12321",
-                "23321dssssd12321",
+                "23321d" + ring + "d12321",
                 "33321dddddd12321",
                 "3433212222123321",
                 "2433221111223321",

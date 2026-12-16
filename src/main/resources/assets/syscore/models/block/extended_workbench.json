@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:block/cube",
   "textures": {
-    "particle": "syscore:block/chassis_tier1",
+    "particle": "syscore:block/extended_workbench_top",
     "down": "syscore:block/chassis_tier1_bottom",
     "up": "syscore:block/extended_workbench_top",
     "north": "syscore:block/extended_workbench_front",
-    "south": "syscore:block/chassis_tier1",
-    "west": "syscore:block/chassis_tier1",
-    "east": "syscore:block/chassis_tier1"
+    "south": "syscore:block/extended_workbench_side",
+    "west": "syscore:block/extended_workbench_side",
+    "east": "syscore:block/extended_workbench_side"
   }
 }

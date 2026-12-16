@@ -205,27 +205,27 @@ class AssetIntegrityTest {
     }
 
     @Test
-    void industrialSlateDesignRulesAndAll52TexturesPassAgentLinting() throws IOException {
-        // 1. Design rule files exist and define the Industrial Slate specification
+    void industrialSlateDesignRulesAndAll53TexturesPassAgentLinting() throws IOException {
+        // 1. Design rule files exist and define the graduated Industrial Slate specification
         Path designRules = Path.of("DESIGN_RULES.md");
         Path agentsMd = Path.of("AGENTS.md");
         Path workspaceRule = Path.of(".agents/rules/design-system.md");
         assertTrue(Files.exists(designRules), "Missing DESIGN_RULES.md");
         assertTrue(Files.exists(agentsMd), "Missing AGENTS.md");
         assertTrue(Files.exists(workspaceRule), "Missing .agents/rules/design-system.md");
-        String rulesText = Files.readString(designRules, StandardCharsets.UTF_8);
+        String rulesText = Files.readString(workspaceRule, StandardCharsets.UTF_8);
         assertTrue(rulesText.contains("Industrial Slate"));
-        assertTrue(rulesText.contains("#3B8DF8"));
-        assertTrue(rulesText.contains("#27303E"));
+        assertTrue(rulesText.contains("2-Klassen-Modell"));
+        assertTrue(rulesText.contains("Hybrid-Prinzip"));
 
-        // 2. All 52 PNG textures satisfy zero #000000, zero semi-transparency, darkened block corners, and low-contrast inactive sides
+        // 2. All 53 PNG textures (44 block + 9 item) satisfy zero #000000, zero AA, darkened block corners, and calm inactive sides
         Path blockTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/block");
         Path itemTexDir = RESOURCES_ROOT.resolve("assets/syscore/textures/item");
         Set<Integer> inactiveAllowedSteel = Set.of(0xFF27303E, 0xFF414E61, 0xFF65768F);
 
         try (var stream = Files.list(blockTexDir)) {
             List<Path> blockPngs = stream.filter(p -> p.toString().endsWith(".png")).toList();
-            assertEquals(43, blockPngs.size());
+            assertEquals(44, blockPngs.size());
             for (Path png : blockPngs) {
                 BufferedImage img = ImageIO.read(png.toFile());
                 assertEquals(16, img.getWidth());
@@ -252,6 +252,24 @@ class AssetIntegrityTest {
             }
         }
 
+        // Criterion 2 (Material-Echtheit bei Hybrid-Blöcken): Extended Workbench preserves warm hardwood surface + steel frame
+        for (String wbTex : List.of("extended_workbench_top.png", "extended_workbench_front.png", "extended_workbench_side.png")) {
+            BufferedImage wbImg = ImageIO.read(blockTexDir.resolve(wbTex).toFile());
+            int woodPixels = 0;
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int rgb = wbImg.getRGB(x, y) & 0x00FFFFFF;
+                    int r = (rgb >>> 16) & 0xFF;
+                    int g = (rgb >>> 8) & 0xFF;
+                    int b = rgb & 0xFF;
+                    if (r > g + 15 && g > b + 10) {
+                        woodPixels++;
+                    }
+                }
+            }
+            assertTrue(woodPixels >= 40, "Hybrid Extended Workbench texture must feature authentic warm wood pixels: " + wbTex);
+        }
+
         try (var stream = Files.list(itemTexDir)) {
             List<Path> itemPngs = stream.filter(p -> p.toString().endsWith(".png")).toList();
             assertEquals(9, itemPngs.size());
@@ -270,7 +288,18 @@ class AssetIntegrityTest {
             }
         }
 
-        // 3. UI Theme tokens & Screens linting (exact Master-Farbpalette, zero Vanilla #C6C6C6 or vanilla Button.builder)
+        // Criterion 1 (Objekt-Erkennbarkeit vor Zwangsvorlage):
+        // AR Goggles must have temple arms + central nose-bridge arch (NOT an iron_helmet);
+        // Network Tester must have top protruding probe tip + safety-yellow multimeter body (NOT a round compass).
+        BufferedImage goggles = ImageIO.read(itemTexDir.resolve("ar_goggles.png").toFile());
+        assertEquals(0, (goggles.getRGB(8, 10) >>> 24) & 0xFF, "AR Goggles must have open nose-bridge arch cutout");
+        assertEquals(255, (goggles.getRGB(4, 2) >>> 24) & 0xFF, "AR Goggles must have upper folding temple arm");
+
+        BufferedImage tester = ImageIO.read(itemTexDir.resolve("network_tester.png").toFile());
+        assertEquals(255, (tester.getRGB(5, 0) >>> 24) & 0xFF, "Network Tester must feature top protruding test probe tip");
+        assertEquals(0, (tester.getRGB(10, 0) >>> 24) & 0xFF, "Network Tester top row must not be a symmetric round compass");
+
+        // Criteria 3 & 5 (Strikte GUI-Einheitlichkeit & Farbdisziplin)
         assertEquals(0xFF191F28, SysCoreUiTheme.BORDER_DEEP);
         assertEquals(0xFF262E3B, SysCoreUiTheme.SLOT_RECESSED);
         assertEquals(0xFF333D4D, SysCoreUiTheme.PANEL_BASE);

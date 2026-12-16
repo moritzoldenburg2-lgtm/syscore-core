@@ -29,9 +29,9 @@ public class AutocrafterScreen extends AbstractContainerScreen<AutocrafterMenu> 
         super.init();
         autoToggleButton = addRenderableWidget(new SysCoreButton(
                 this.leftPos + 131,
-                this.topPos + 61,
+                this.topPos + 60,
                 37,
-                14,
+                16,
                 getAutoLabel(),
                 b -> {
                     var gm = Minecraft.getInstance().gameMode;

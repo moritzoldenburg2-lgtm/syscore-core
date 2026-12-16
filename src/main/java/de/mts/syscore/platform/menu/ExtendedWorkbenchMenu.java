@@ -73,8 +73,8 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     public static final int PLAYER_INV_Y = 90;
     public static final int HOTBAR_Y = 148;
     public static final int LEFT_PANEL_X = -124;
-    public static final int ADJ_SLOTS_X = LEFT_PANEL_X + 8; // -116
-    public static final int ADJ_SLOTS_Y = 46;
+    public static final int ADJ_SLOTS_X = LEFT_PANEL_X + 8; // -116 (strict 8px outer padding)
+    public static final int ADJ_SLOTS_Y = 27; // 18px header + 1px divider + 8px padding
 
     private final ContainerData data;
     private final ItemStacksResourceHandler craftingGrid;

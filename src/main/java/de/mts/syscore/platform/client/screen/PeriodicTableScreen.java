@@ -47,10 +47,10 @@ public class PeriodicTableScreen extends Screen {
         int top = (this.height - panelH) / 2;
 
         addRenderableWidget(new SysCoreButton(
-                left + panelW - 72,
-                top + 2,
-                54,
-                14,
+                left + panelW - 8 - 56,
+                top + panelH - 24,
+                56,
+                16,
                 Component.translatable("ui.syscore.manual.prev"),
                 b -> Minecraft.getInstance().setScreen(parentScreen)
         ));
@@ -115,9 +115,9 @@ public class PeriodicTableScreen extends Screen {
             gui.text(this.font, el.symbol(), cx + 3, cy + 5, textColor, false);
         }
 
-        // Bottom info detail telemetry strip
-        int infoY = top + panelH - 23;
-        int infoW = panelW - 16;
+        // Bottom info detail telemetry strip (8px left padding, 4px gap before 56px Back button)
+        int infoY = top + panelH - 24;
+        int infoW = panelW - 16 - 60;
         gui.fill(left + 8, infoY, left + 8 + infoW, infoY + 16, SysCoreUiTheme.SLOT_RECESSED);
         gui.fill(left + 8, infoY, left + 8 + infoW, infoY + 1, SysCoreUiTheme.BORDER_DEEP);
         gui.fill(left + 8, infoY, left + 9, infoY + 16, SysCoreUiTheme.BORDER_DEEP);
