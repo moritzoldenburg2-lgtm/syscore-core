@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silver_hoe",
+    "syscore:cobalt_hoe",
+    "syscore:titanium_hoe",
+    "syscore:tungsten_hoe",
+    "syscore:osmium_hoe"
+  ]
+}

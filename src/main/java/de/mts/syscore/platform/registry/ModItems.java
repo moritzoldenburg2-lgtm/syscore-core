@@ -60,6 +60,7 @@ public final class ModItems {
 
     static {
         ElementRegistry.bootstrap();
+        de.mts.syscore.registry.tool.ToolRegistry.bootstrap();
     }
 
     private ModItems() {

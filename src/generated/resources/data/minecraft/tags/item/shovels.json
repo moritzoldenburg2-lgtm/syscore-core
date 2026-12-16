@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silver_shovel",
+    "syscore:cobalt_shovel",
+    "syscore:titanium_shovel",
+    "syscore:tungsten_shovel",
+    "syscore:osmium_shovel"
+  ]
+}

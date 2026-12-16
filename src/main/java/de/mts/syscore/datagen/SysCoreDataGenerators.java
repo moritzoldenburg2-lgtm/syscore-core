@@ -16,6 +16,8 @@ import de.mts.syscore.registry.element.SmeltingTier;
 import de.mts.syscore.registry.mineral.AuxiliaryFluid;
 import de.mts.syscore.registry.mineral.AuxiliaryItem;
 import de.mts.syscore.registry.mineral.CompoundMineral;
+import de.mts.syscore.registry.tool.SysCoreToolKind;
+import de.mts.syscore.registry.tool.SysCoreToolTier;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -87,6 +89,20 @@ public final class SysCoreDataGenerators {
             futures.add(saveGeneratedItemModel(cache, "empty_ampoule"));
             futures.add(saveSimpleClientItem(cache, "empty_ampoule", "syscore:item/empty_ampoule"));
             futures.add(saveGasCanisterClientItem(cache));
+
+            // 25 Vanilla+ / Industrial-Precision tools (parent minecraft:item/handheld)
+            for (SysCoreToolTier tier : SysCoreToolTier.values()) {
+                for (SysCoreToolKind kind : SysCoreToolKind.values()) {
+                    String toolId = kind.formatRegistryId(tier.id());
+                    JsonObject model = new JsonObject();
+                    model.addProperty("parent", "minecraft:item/handheld");
+                    JsonObject tex = new JsonObject();
+                    tex.addProperty("layer0", "syscore:item/" + toolId);
+                    model.add("textures", tex);
+                    futures.add(DataProvider.saveStable(cache, model, root.resolve("assets/syscore/models/item/" + toolId + ".json")));
+                    futures.add(saveSimpleClientItem(cache, toolId, "syscore:item/" + toolId));
+                }
+            }
 
             // 12 Native Elemental Ore blocks
             for (OreMaterial ore : OreMaterial.values()) {
@@ -885,6 +901,33 @@ public final class SysCoreDataGenerators {
             }
 
             List<CompletableFuture<?>> futures = new ArrayList<>();
+            // 25 elemental tools: vanilla tool & enchantable tags
+            for (SysCoreToolTier tier : SysCoreToolTier.values()) {
+                for (SysCoreToolKind kind : SysCoreToolKind.values()) {
+                    String toolRef = "syscore:" + kind.formatRegistryId(tier.id());
+                    addTag(itemTags, "minecraft:" + kind.idSuffix() + "s", toolRef);
+                    addTag(itemTags, "minecraft:enchantable/durability", toolRef);
+                    addTag(itemTags, "minecraft:enchantable/vanishing", toolRef);
+                    if (kind == SysCoreToolKind.SWORD) {
+                        addTag(itemTags, "minecraft:enchantable/sword", toolRef);
+                        addTag(itemTags, "minecraft:enchantable/weapon", toolRef);
+                        addTag(itemTags, "minecraft:enchantable/sharp_weapon", toolRef);
+                        addTag(itemTags, "minecraft:enchantable/fire_aspect", toolRef);
+                        addTag(itemTags, "c:tools/melee_weapon", toolRef);
+                    } else {
+                        addTag(itemTags, "minecraft:enchantable/mining", toolRef);
+                        addTag(itemTags, "minecraft:enchantable/mining_loot", toolRef);
+                        if (kind == SysCoreToolKind.AXE) {
+                            addTag(itemTags, "minecraft:enchantable/weapon", toolRef);
+                            addTag(itemTags, "minecraft:enchantable/sharp_weapon", toolRef);
+                        }
+                        if (kind == SysCoreToolKind.PICKAXE) {
+                            addTag(itemTags, "c:tools/mining_tool", toolRef);
+                        }
+                    }
+                }
+            }
+
             saveTagGroup(cache, blockTags, "block", futures);
             saveTagGroup(cache, itemTags, "item", futures);
             saveTagGroup(cache, fluidTags, "fluid", futures);
@@ -953,6 +996,16 @@ public final class SysCoreDataGenerators {
             List<CompletableFuture<?>> futures = new ArrayList<>();
 
             // Container & Wrench & New Tier-1 Machine crafting recipes (100% deadlock-free Survival bootstrap)
+            // 25 elemental tools: head = element ingot, handle = tier-specific rod/stick
+            for (SysCoreToolTier tier : SysCoreToolTier.values()) {
+                for (SysCoreToolKind kind : SysCoreToolKind.values()) {
+                    String toolId = kind.formatRegistryId(tier.id());
+                    futures.add(saveShaped(cache, toolId, kind.craftingPattern(),
+                            Map.of("M", tier.headItemId(), "H", tier.handleItemId()),
+                            "syscore:" + toolId, 1));
+                }
+            }
+
             futures.add(saveShaped(cache, "power_cable_230v", List.of("III", "CCC", "III"),
                     Map.of("I", "minecraft:iron_nugget", "C", "minecraft:copper_ingot"),
                     "syscore:power_cable_230v", 6));
@@ -1729,6 +1782,14 @@ public final class SysCoreDataGenerators {
             putBlock(de, en, "nuclear_cell", "Kernbrut- & Aufbereitungszelle (Tier 1)", "Nuclear Breeder & Reprocessing Cell (Tier 1)");
             putBlock(de, en, "extended_workbench", "Erweiterte Werkbank", "Extended Workbench");
             putBlock(de, en, "autocrafter", "Autocrafter", "Autocrafter");
+
+            // 25 Vanilla+ / Industrial-Precision elemental tools
+            for (SysCoreToolTier tier : SysCoreToolTier.values()) {
+                for (SysCoreToolKind kind : SysCoreToolKind.values()) {
+                    put(de, en, "item.syscore." + kind.formatRegistryId(tier.id()),
+                            tier.prefixDe() + "-" + kind.nameDe(), tier.prefixEn() + " " + kind.nameEn());
+                }
+            }
 
             put(de, en, "item.syscore.wrench", "Industrie-Schraubenschlüssel", "Industrial Engineer's Wrench");
             put(de, en, "item.syscore.ar_goggles", "AR-Industriebrille", "AR Industrial Goggles");

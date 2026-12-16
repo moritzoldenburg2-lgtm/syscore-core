@@ -7745,6 +7745,28 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:cobalt_axe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:cobalt_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_axe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:cobalt_block_from_ingots",
       "item_inputs": [
         {
@@ -7756,6 +7778,28 @@
         {
           "amount": 1,
           "id": "syscore:cobalt_block"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:cobalt_hoe",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:cobalt_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_hoe"
         }
       ],
       "kind": "CRAFTING",
@@ -7814,6 +7858,72 @@
       ],
       "kind": "CRAFTING",
       "sub_process": "crafting_shapeless",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:cobalt_pickaxe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:cobalt_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_pickaxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:cobalt_shovel",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_shovel"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:cobalt_sword",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:cobalt_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:cobalt_sword"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
       "workstation": "syscore:extended_workbench"
     },
     {
@@ -8649,6 +8759,28 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:osmium_axe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:osmium_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:carbon_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:osmium_axe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:osmium_block_from_ingots",
       "item_inputs": [
         {
@@ -8660,6 +8792,28 @@
         {
           "amount": 1,
           "id": "syscore:osmium_block"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:osmium_hoe",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:osmium_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:carbon_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:osmium_hoe"
         }
       ],
       "kind": "CRAFTING",
@@ -8718,6 +8872,72 @@
       ],
       "kind": "CRAFTING",
       "sub_process": "crafting_shapeless",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:osmium_pickaxe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:osmium_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:carbon_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:osmium_pickaxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:osmium_shovel",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:osmium_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:carbon_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:osmium_shovel"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:osmium_sword",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:osmium_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:carbon_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:osmium_sword"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
       "workstation": "syscore:extended_workbench"
     },
     {
@@ -9139,6 +9359,28 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:silver_axe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:silver_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "minecraft:stick"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_axe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:silver_block_from_ingots",
       "item_inputs": [
         {
@@ -9150,6 +9392,28 @@
         {
           "amount": 1,
           "id": "syscore:silver_block"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:silver_hoe",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:silver_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "minecraft:stick"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_hoe"
         }
       ],
       "kind": "CRAFTING",
@@ -9208,6 +9472,72 @@
       ],
       "kind": "CRAFTING",
       "sub_process": "crafting_shapeless",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:silver_pickaxe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:silver_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "minecraft:stick"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_pickaxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:silver_shovel",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "minecraft:stick"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_shovel"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:silver_sword",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:silver_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "minecraft:stick"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:silver_sword"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
       "workstation": "syscore:extended_workbench"
     },
     {
@@ -9493,6 +9823,28 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:titanium_axe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:titanium_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_axe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:titanium_block_from_ingots",
       "item_inputs": [
         {
@@ -9504,6 +9856,28 @@
         {
           "amount": 1,
           "id": "syscore:titanium_block"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:titanium_hoe",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:titanium_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_hoe"
         }
       ],
       "kind": "CRAFTING",
@@ -9565,6 +9939,94 @@
       "workstation": "syscore:extended_workbench"
     },
     {
+      "id": "syscore:titanium_pickaxe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:titanium_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_pickaxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:titanium_shovel",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_shovel"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:titanium_sword",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:titanium_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:iron_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:titanium_sword"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:tungsten_axe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:tungsten_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:tungsten_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_axe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
       "id": "syscore:tungsten_block_from_ingots",
       "item_inputs": [
         {
@@ -9576,6 +10038,28 @@
         {
           "amount": 1,
           "id": "syscore:tungsten_block"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:tungsten_hoe",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:tungsten_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:tungsten_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_hoe"
         }
       ],
       "kind": "CRAFTING",
@@ -9634,6 +10118,72 @@
       ],
       "kind": "CRAFTING",
       "sub_process": "crafting_shapeless",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:tungsten_pickaxe",
+      "item_inputs": [
+        {
+          "amount": 3,
+          "id": "syscore:tungsten_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:tungsten_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_pickaxe"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:tungsten_shovel",
+      "item_inputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_ingot"
+        },
+        {
+          "amount": 2,
+          "id": "syscore:tungsten_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_shovel"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
+      "workstation": "syscore:extended_workbench"
+    },
+    {
+      "id": "syscore:tungsten_sword",
+      "item_inputs": [
+        {
+          "amount": 2,
+          "id": "syscore:tungsten_ingot"
+        },
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "amount": 1,
+          "id": "syscore:tungsten_sword"
+        }
+      ],
+      "kind": "CRAFTING",
+      "sub_process": "crafting_shaped",
       "workstation": "syscore:extended_workbench"
     },
     {

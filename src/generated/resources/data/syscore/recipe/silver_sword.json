@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "minecraft:stick",
+    "M": "syscore:silver_ingot"
+  },
+  "pattern": [
+    " M ",
+    " M ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:silver_sword"
+  }
+}

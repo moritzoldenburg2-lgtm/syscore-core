@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "syscore:iron_rod",
+    "M": "syscore:titanium_ingot"
+  },
+  "pattern": [
+    " M ",
+    " M ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:titanium_sword"
+  }
+}

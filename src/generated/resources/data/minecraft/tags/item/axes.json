@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silver_axe",
+    "syscore:cobalt_axe",
+    "syscore:titanium_axe",
+    "syscore:tungsten_axe",
+    "syscore:osmium_axe"
+  ]
+}

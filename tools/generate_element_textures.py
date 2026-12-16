@@ -1164,6 +1164,154 @@ def compute_jappa_ramp(element_id: str, base_hex: int, matte: bool = False) -> l
     return [step1, step2, step3, step4, step5]
 
 
+TOOL_TEMPLATES_DIR = TEMPLATES_DIR / "tools"
+
+# 3-Layer Tool Template Encoding (saved into tools/templates/tools/<tool>.png, zero #000000, zero AA):
+#   Zone 1 (Head / Blade):      '1'..'5' -> Neutral grayscale (exact 5-step JAPPA element ramp)
+#   Zone 2 (Handle / Shaft):    'a'..'c' -> Warm Walnut-Tinted Indexed Colors (shadow -> base -> light)
+#   Zone 3 (Collar / Pommel):   'x'..'z' -> Cool Slate-Blue Indexed Colors (base -> ring -> highlight/accent)
+TOOL_TEMPLATE_INDEX_RGBA = {
+    ".": (0, 0, 0, 0),
+    # Zone 1 — Blade / Head (5-step element JAPPA ramp)
+    "1": (48, 48, 48, 255),
+    "2": (92, 92, 92, 255),
+    "3": (142, 142, 142, 255),
+    "4": (196, 196, 196, 255),
+    "5": (245, 245, 245, 255),
+    # Zone 2 — Handle / Grip (3-step handle material ramp)
+    "a": (90, 62, 38, 255),
+    "b": (140, 102, 66, 255),
+    "c": (192, 146, 100, 255),
+    # Zone 3 — Collar / Binding / Pommel (3-step mechanical collar & endgame accent inlay)
+    "x": (39, 48, 62, 255),
+    "y": (65, 78, 97, 255),
+    "z": (110, 145, 196, 255),
+}
+RGBA_TO_TOOL_TOKEN = {rgba: tok for tok, rgba in TOOL_TEMPLATE_INDEX_RGBA.items() if tok != "."}
+
+# Vanilla+ / Industrial-Precision 16x16 Tool Master Templates (Section 4.A):
+# Diagonal bottom-left to top-right handheld orientation, sharper cutting edges, reinforced collar/socket, crisp pommel.
+TOOL_TEMPLATE_GRIDS = {
+    # pickaxe.png: Flatter, sharper dynamic head arc with 1px honed cutting edge (4/5) & reinforced metal collar socket
+    "pickaxe": [
+        "................",
+        "....1111111.....",
+        "..11455443311...",
+        ".1543321124541..",
+        ".13111...1yx341.",
+        "..........1zy341",
+        ".........acxy241",
+        "........acb11241",
+        ".......acba..151",
+        "......acba...131",
+        ".....acba.....11",
+        "....acba........",
+        "...acba.........",
+        "..acba..........",
+        ".ayza...........",
+        ".axx............",
+    ],
+    # sword.png: Slender tapered blade with continuous 1px central fuller/glint ridge, micro-chamfered angular crossguard & metal pommel
+    "sword": [
+        ".............111",
+        "............1451",
+        "...........14531",
+        "..........14531.",
+        ".........14531..",
+        "...11...14531...",
+        "..1431.14531....",
+        "..144314531.....",
+        "...13zy531......",
+        "....1xyz31......",
+        "...acbx1341.....",
+        "..acba..1341....",
+        ".zyba....111....",
+        "xzxa............",
+        "xxa.............",
+        "................",
+    ],
+    # axe.png: Sharper slightly downward-swept bearded axe edge with bright 1px honed bevel & reinforced rear hammer poll
+    "axe": [
+        ".......1111.....",
+        ".....1145431....",
+        "....155443211...",
+        "...154433yx231..",
+        "...154332zy1321.",
+        "...15432acxy11..",
+        "...15421acb1....",
+        "...1531acba.....",
+        "....141cba......",
+        ".....1acba......",
+        ".....acba.......",
+        "....acba........",
+        "...acba.........",
+        "..acba..........",
+        ".ayza...........",
+        ".axx............",
+    ],
+    # shovel.png: Angular pointed spade blade with straighter precision flanks & reinforced socket ferrule at shaft transition
+    "shovel": [
+        "...........1111.",
+        "..........145541",
+        ".........1454331",
+        "........14433321",
+        "........1433221.",
+        "........1zy321..",
+        ".......acxy11...",
+        "......acbax.....",
+        ".....acba.......",
+        "....acba........",
+        "...acba.........",
+        "..acba..........",
+        ".acba...........",
+        ".zya............",
+        "xxa.............",
+        "................",
+    ],
+    # hoe.png: Sleeker, more aggressively angled blade with sharp 1px point & clean mechanical head collar
+    "hoe": [
+        "......111111....",
+        "....114554431...",
+        "...1554322yx31..",
+        "..15421..1zy21..",
+        "..131...acxy1...",
+        ".......acb11....",
+        "......acba......",
+        ".....acba.......",
+        "....acba........",
+        "...acba.........",
+        "..acba..........",
+        ".acba...........",
+        ".zya............",
+        "xxa.............",
+        "................",
+        "................",
+    ],
+}
+
+# Handle & Collar palettes per Section 4.B (zero #000000, top-left lighting)
+TOOL_HANDLE_PALETTES = {
+    "wood":  [0x2E2014, 0x735334, 0x9E754D],  # Warm Walnut (SILVER)
+    "iron":  [0x27303E, 0x65768F, 0x93A6C0],  # Cool Industrial Iron/Steel Rod (COBALT, TITANIUM)
+    "slate": [0x191F28, 0x333D4D, 0x5B6B85],  # Dark Industrial-Slate / Carbon-Tungsten Rod (TUNGSTEN, OSMIUM)
+}
+
+TOOL_COLLAR_PALETTES = {
+    "standard": [0x27303E, 0x414E61, 0x65768F],  # Dark contrast mechanical collar (SILVER, COBALT, TITANIUM)
+    "tungsten": [0x191F28, 0x27303E, 0xE0A82E],  # Reinforced dark slate binding + 1px warm-metallic highlight (#E0A82E)
+    "osmium":   [0x191F28, 0x262E3B, 0x3B8DF8],  # Slate binding + 1-2px ACCENT_CORE (#3B8DF8) endgame inlay
+}
+
+TOOL_MATERIAL_CONFIGS = [
+    # (material_id, handle_key, collar_key)
+    ("silver",   "wood",  "standard"),
+    ("cobalt",   "iron",  "standard"),
+    ("titanium", "iron",  "standard"),
+    ("tungsten", "slate", "tungsten"),
+    ("osmium",   "slate", "osmium"),
+]
+
+
 def write_templates() -> None:
     TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
     for name, rows in TEMPLATE_GRIDS.items():
@@ -1174,6 +1322,16 @@ def write_templates() -> None:
             for x, ch in enumerate(row):
                 img.putpixel((x, y), INDEX_GRAY[ch])
         img.save(TEMPLATES_DIR / f"{name}.png")
+
+    TOOL_TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+    for tool_name, rows in TOOL_TEMPLATE_GRIDS.items():
+        assert len(rows) == 16, f"Tool template {tool_name} does not have 16 rows"
+        img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y, row in enumerate(rows):
+            assert len(row) == 16, f"Tool template {tool_name} row {y} length != 16 ({row})"
+            for x, ch in enumerate(row):
+                img.putpixel((x, y), TOOL_TEMPLATE_INDEX_RGBA[ch])
+        img.save(TOOL_TEMPLATES_DIR / f"{tool_name}.png")
 
 
 def apply_ramp_to_template(template_name: str, ramp: list[tuple[int, int, int]]) -> Image.Image:
@@ -1186,6 +1344,32 @@ def apply_ramp_to_template(template_name: str, ramp: list[tuple[int, int, int]])
                 step = GRAY_TO_STEP[r]
                 cr, cg, cb = ramp[step]
                 out.putpixel((x, y), (cr, cg, cb, 255))
+    return out
+
+
+def render_tool_from_template(
+    tool_kind: str,
+    head_ramp: list[tuple[int, int, int]],
+    handle_hex3: list[int],
+    collar_hex3: list[int],
+) -> Image.Image:
+    tpl = Image.open(TOOL_TEMPLATES_DIR / f"{tool_kind}.png").convert("RGBA")
+    handle_rgb = [hex_to_rgb(c) for c in handle_hex3]
+    collar_rgb = [hex_to_rgb(c) for c in collar_hex3]
+    out = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            rgba = tpl.getpixel((x, y))
+            if rgba[3] == 0:
+                continue
+            tok = RGBA_TO_TOOL_TOKEN[rgba]
+            if tok in "12345":
+                cr, cg, cb = head_ramp[int(tok) - 1]
+            elif tok in "abc":
+                cr, cg, cb = handle_rgb["abc".index(tok)]
+            else:
+                cr, cg, cb = collar_rgb["xyz".index(tok)]
+            out.putpixel((x, y), (cr, cg, cb, 255))
     return out
 
 
@@ -1527,7 +1711,24 @@ def generate_all() -> None:
                 img.save(GEN_ITEM_DIR / f"{reg_id}.png")
                 item_count += 1
 
-    print(f"Generated {len(TEMPLATE_GRIDS) + 1} master templates, {block_count} block PNGs, and {item_count} item PNGs.")
+    # 4. All 25 Vanilla+ / Industrial-Precision Handheld Tools (5 Materials x 5 Tool Kinds)
+    el_by_id = {el["id"]: el for el in elements}
+    tool_count = 0
+    for mat_id, handle_key, collar_key in TOOL_MATERIAL_CONFIGS:
+        el_info = el_by_id[mat_id]
+        head_ramp = compute_jappa_ramp(mat_id, el_info["base_hex"], matte=False)
+        handle_hex3 = TOOL_HANDLE_PALETTES[handle_key]
+        collar_hex3 = TOOL_COLLAR_PALETTES[collar_key]
+        for tool_kind in TOOL_TEMPLATE_GRIDS.keys():
+            tool_img = render_tool_from_template(tool_kind, head_ramp, handle_hex3, collar_hex3)
+            tool_img.save(GEN_ITEM_DIR / f"{mat_id}_{tool_kind}.png")
+            tool_count += 1
+            item_count += 1
+
+    print(
+        f"Generated {len(TEMPLATE_GRIDS) + 1} element templates + {len(TOOL_TEMPLATE_GRIDS)} tool templates, "
+        f"{block_count} block PNGs, and {item_count} item PNGs (including {tool_count} Vanilla+ tools)."
+    )
 
 
 if __name__ == "__main__":

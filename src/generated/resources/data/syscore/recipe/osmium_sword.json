@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "syscore:carbon_rod",
+    "M": "syscore:osmium_ingot"
+  },
+  "pattern": [
+    " M ",
+    " M ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:osmium_sword"
+  }
+}

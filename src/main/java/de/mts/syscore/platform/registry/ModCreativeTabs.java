@@ -96,6 +96,13 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.EMPTY_AMPOULE.get());
                         output.accept(ModItems.GAS_CANISTER.get());
 
+                        // 1b. 25 Vanilla+ / Industrial-Precision Elemental Handheld Tools (Silver -> Cobalt -> Titanium -> Tungsten -> Osmium)
+                        for (de.mts.syscore.registry.tool.SysCoreToolTier tier : de.mts.syscore.registry.tool.SysCoreToolTier.values()) {
+                            for (de.mts.syscore.registry.tool.SysCoreToolKind kind : de.mts.syscore.registry.tool.SysCoreToolKind.values()) {
+                                output.accept(de.mts.syscore.registry.tool.ToolRegistry.getTool(tier, kind).get());
+                            }
+                        }
+
                         // Auxiliary Non-Elemental Items & Process Fluid Buckets
                         for (de.mts.syscore.registry.mineral.AuxiliaryItem aux : de.mts.syscore.registry.mineral.AuxiliaryItem.values()) {
                             output.accept(de.mts.syscore.registry.mineral.MineralRegistry.getAuxItem(aux).get());

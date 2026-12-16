@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silver_sword",
+    "syscore:silver_axe",
+    "syscore:cobalt_sword",
+    "syscore:cobalt_axe",
+    "syscore:titanium_sword",
+    "syscore:titanium_axe",
+    "syscore:tungsten_sword",
+    "syscore:tungsten_axe",
+    "syscore:osmium_sword",
+    "syscore:osmium_axe"
+  ]
+}

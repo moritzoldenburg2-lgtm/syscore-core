@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silver_pickaxe",
+    "syscore:cobalt_pickaxe",
+    "syscore:titanium_pickaxe",
+    "syscore:tungsten_pickaxe",
+    "syscore:osmium_pickaxe"
+  ]
+}

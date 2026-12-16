@@ -9,7 +9,7 @@ Die CI gilt nicht überall gleich starr. Halte dich exakt an diese Trennung:
 | Bereich | Verbindlichkeit | Regel |
 | :--- | :--- | :--- |
 | **GUIs, Menüs & HUDs** | **100 % Strikt** | Exakte Industrial-Slate-Palette, 1px-Micro-Fase, festes Pixel-Raster. Keine Abweichungen. |
-| **Standard-Rohstoffe** | **Strikt (Form)** | Barren, Nuggets, Stäube, Platten, Erze und klassische Handwerkzeuge nutzen exakte Vanilla-Silhouetten. |
+| **Standard-Rohstoffe & Werkzeuge** | **Strikt / Vanilla+** | Rohstoffe nutzen exakte 1:1-Vanilla-Silhouetten; Werkzeuge & Scheren nutzen präzise, geschärfte Vanilla+-Silhouetten (`minecraft:item/handheld`). |
 | **Spezial-Items & Technik** | **Freie Form** | Eigenständige, sofort erkennbare 16x16-Silhouetten ohne erzwungenes Vanilla-Vorbild. |
 | **Blöcke & Werkbänke** | **Hybrid** | Materielle/funktionale Erkennbarkeit (z. B. Holzplatte mit Raster) hat Vorrang vor einheitlichem Grau. CI greift über Rahmen, Beschläge, Ports und LEDs. |
 
@@ -23,9 +23,9 @@ Die CI gilt nicht überall gleich starr. Halte dich exakt an diese Trennung:
 - **JAPPA-Shading:** Schatten niemals mit reinem Schwarz (`#000000`) abdunkeln; Farbton bei Schatten leicht ins Kühle verschieben, bei Highlights aufhellen.
 
 ### B. Items – Das 2-Klassen-Modell
-1. **Klasse 1 – Vanilla-Äquivalente (Formtreue):**
-   - Gilt ausschließlich für Items mit direktem Vanilla-Gegenstück: Barren, Nuggets, Stäube, Kristalle, Zahnräder/Platten auf Standardbasis, klassische Werkzeuge (Spitzhacke, Axt, Schaufel, Schwert).
-   - Diese übernehmen die bekannte Vanilla-Pixelmaske für maximale Inventar-Lesbarkeit.
+1. **Klasse 1 – Vanilla-Äquivalente (Formtreue & Vanilla+):**
+   - **Rohstoffe (1:1-Maske):** Barren, Nuggets, Stäube, Kristalle und Roh-Erze übernehmen exakt die bekannte Vanilla-Pixelmaske für maximale Inventar-Lesbarkeit.
+   - **Werkzeuge & Scheren (Vanilla+ / Geschärfte Silhouette):** Orientieren sich klar an der diagonalen Vanilla-Grundform und -Größe (16x16), nutzen aber präzisere, schärfere und kantigere Klingen-, Spitzen- und Griff-Silhouetten (Industrial-Precision: schlankere Schneiden, definierte Metall-Zwinge/Kopfaufnahme, klarer Knauf) statt der rundlich-klobigen Vanilla-Konturen.
 2. **Klasse 2 – Eigenständige Items (Design-Freiheit):**
    - Gilt für alle neuen, technischen oder funktionalen Items **ohne** direktes Vanilla-Gegenstück (z. B. Brillen/AR-Visiere, Messgeräte, Netzwerktester, Handhelds, Schraubenschlüssel, Platinen, Kabel, Module).
    - **Verbot von erzwungenem Vanilla-Mapping:** Wandle solche Items **niemals** in artfremde Vanilla-Formen um.

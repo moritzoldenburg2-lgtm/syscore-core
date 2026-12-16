@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "syscore:iron_rod",
+    "M": "syscore:cobalt_ingot"
+  },
+  "pattern": [
+    " M ",
+    " H ",
+    " H "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:cobalt_shovel"
+  }
+}
