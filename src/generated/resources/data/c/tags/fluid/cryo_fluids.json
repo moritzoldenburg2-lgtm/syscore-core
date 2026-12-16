@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:liquid_hydrogen",
+    "syscore:liquid_nitrogen",
+    "syscore:liquid_oxygen",
+    "syscore:liquid_chlorine",
+    "syscore:liquid_fluorine",
+    "syscore:liquid_helium",
+    "syscore:liquid_argon",
+    "syscore:liquid_neon",
+    "syscore:liquid_krypton",
+    "syscore:liquid_xenon"
+  ]
+}

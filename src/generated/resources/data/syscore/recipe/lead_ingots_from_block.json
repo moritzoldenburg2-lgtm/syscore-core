@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:lead_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "syscore:lead_ingot"
+  }
+}

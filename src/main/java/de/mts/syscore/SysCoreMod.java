@@ -4,15 +4,20 @@ import de.mts.syscore.core.api.NodePos;
 import de.mts.syscore.core.multiblock.MultiblockPattern;
 import de.mts.syscore.core.multiblock.MultiblockRegistry;
 import de.mts.syscore.core.multiblock.PatternRequirement;
+import de.mts.syscore.datagen.SysCoreDataGenerators;
 import de.mts.syscore.platform.manual.ManualReloadListener;
 import de.mts.syscore.platform.registry.ModBlockEntities;
 import de.mts.syscore.platform.registry.ModBlocks;
 import de.mts.syscore.platform.registry.ModCapabilities;
 import de.mts.syscore.platform.registry.ModCreativeTabs;
+import de.mts.syscore.platform.registry.ModDataComponents;
+import de.mts.syscore.platform.registry.ModFluids;
 import de.mts.syscore.platform.registry.ModItems;
 import de.mts.syscore.platform.registry.ModMenus;
 import de.mts.syscore.platform.registry.ModPayloads;
+import de.mts.syscore.platform.registry.ModRecipes;
 import de.mts.syscore.platform.registry.ModSounds;
+import de.mts.syscore.registry.element.ElementRegistry;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -30,15 +35,23 @@ import java.util.Set;
 public class SysCoreMod {
 
     public SysCoreMod(IEventBus modEventBus) {
+        ElementRegistry.bootstrap();
+
+        ModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        ModFluids.FLUID_TYPES.register(modEventBus);
+        ModFluids.FLUIDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
+        ModRecipes.RECIPE_TYPES.register(modEventBus);
+        ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModCreativeTabs.CREATIVE_TABS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
 
         modEventBus.addListener(ModPayloads::onRegisterPayloads);
         modEventBus.addListener(ModCapabilities::onRegisterCapabilities);
+        modEventBus.addListener(SysCoreDataGenerators::onGatherClientData);
 
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(this::onBlockPlaced);

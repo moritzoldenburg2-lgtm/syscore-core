@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:uranium_ingot",
+    "syscore:uranium_nugget",
+    "syscore:uranium_dust",
+    "syscore:uranium_block",
+    "syscore:uranium_plate",
+    "syscore:uranium_rod",
+    "syscore:uranium_pellet",
+    "syscore:molten_uranium_bucket",
+    "syscore:thorium_ingot",
+    "syscore:thorium_nugget",
+    "syscore:thorium_dust",
+    "syscore:thorium_block",
+    "syscore:thorium_pellet",
+    "syscore:molten_thorium_bucket",
+    "syscore:plutonium_ingot",
+    "syscore:plutonium_nugget",
+    "syscore:plutonium_dust",
+    "syscore:plutonium_block",
+    "syscore:plutonium_pellet",
+    "syscore:molten_plutonium_bucket"
+  ]
+}

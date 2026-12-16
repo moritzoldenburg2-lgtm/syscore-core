@@ -1,0 +1,20 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3600,
+  "fluid_outputs": [
+    {
+      "amount": 780,
+      "id": "syscore:nitrogen_gas"
+    },
+    {
+      "amount": 210,
+      "id": "syscore:oxygen_gas"
+    },
+    {
+      "amount": 10,
+      "id": "syscore:argon_gas"
+    }
+  ],
+  "machine": "air_separator",
+  "ticks": 100
+}

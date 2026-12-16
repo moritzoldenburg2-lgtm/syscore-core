@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:raw_iron",
+    "minecraft:raw_copper",
+    "syscore:raw_silver",
+    "minecraft:raw_gold",
+    "syscore:raw_platinum",
+    "syscore:raw_osmium",
+    "syscore:raw_bismuth",
+    "syscore:raw_antimony"
+  ]
+}

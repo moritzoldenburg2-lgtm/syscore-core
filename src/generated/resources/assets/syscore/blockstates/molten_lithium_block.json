@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "syscore:block/molten_lithium_block"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6400,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "id": "syscore:liquid_argon"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 180,
+      "id": "syscore:neon_gas"
+    },
+    {
+      "amount": 50,
+      "id": "syscore:helium_gas"
+    },
+    {
+      "amount": 15,
+      "id": "syscore:krypton_gas"
+    },
+    {
+      "amount": 5,
+      "id": "syscore:xenon_gas"
+    }
+  ],
+  "machine": "air_separator",
+  "ticks": 160
+}

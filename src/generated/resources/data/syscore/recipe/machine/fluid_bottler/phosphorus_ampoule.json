@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 600,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "id": "syscore:molten_phosphorus"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:empty_ampoule"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:phosphorus_ampoule"
+    }
+  ],
+  "machine": "fluid_bottler",
+  "ticks": 30
+}

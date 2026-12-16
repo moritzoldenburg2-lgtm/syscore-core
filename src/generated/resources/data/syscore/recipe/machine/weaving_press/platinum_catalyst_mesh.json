@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2000,
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:platinum_wire"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:platinum_catalyst_mesh"
+    }
+  ],
+  "machine": "weaving_press",
+  "ticks": 80
+}

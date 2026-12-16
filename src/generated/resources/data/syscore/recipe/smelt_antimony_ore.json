@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "ingredient": "syscore:antimony_ore",
+  "result": {
+    "id": "syscore:antimony_ingot"
+  }
+}

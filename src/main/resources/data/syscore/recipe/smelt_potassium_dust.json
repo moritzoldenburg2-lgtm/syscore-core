@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:potassium_dust",
-  "result": {
-    "id": "syscore:potassium_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

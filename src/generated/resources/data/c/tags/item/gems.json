@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:graphite",
+    "syscore:sulfur",
+    "syscore:iodine"
+  ]
+}

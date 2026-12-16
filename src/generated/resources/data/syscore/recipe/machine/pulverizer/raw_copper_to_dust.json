@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2000,
+  "item_inputs": [
+    {
+      "amount": 3,
+      "id": "minecraft:raw_copper"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:copper_dust"
+    }
+  ],
+  "machine": "pulverizer",
+  "ticks": 100
+}

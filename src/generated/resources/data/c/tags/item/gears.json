@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_gear",
+    "syscore:aluminum_gear",
+    "syscore:titanium_gear",
+    "syscore:cobalt_gear"
+  ]
+}

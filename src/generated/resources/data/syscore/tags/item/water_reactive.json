@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:lithium_electrode",
+    "syscore:lithium_pellet",
+    "syscore:lithium_ampoule",
+    "syscore:molten_lithium_bucket",
+    "syscore:sodium_ampoule",
+    "syscore:molten_sodium_bucket",
+    "syscore:potassium_ampoule",
+    "syscore:molten_potassium_bucket"
+  ]
+}

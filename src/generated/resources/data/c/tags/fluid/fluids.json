@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:liquid_mercury",
+    "syscore:liquid_bromine"
+  ]
+}

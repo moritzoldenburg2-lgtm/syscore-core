@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1200,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "id": "syscore:liquid_hydrogen"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "syscore:hydrogen_gas"
+    }
+  ],
+  "machine": "cryo_condenser",
+  "ticks": 40
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.7,
+  "ingredient": "syscore:lead_dust",
+  "result": {
+    "id": "syscore:lead_ingot"
+  }
+}

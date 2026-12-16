@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:promethium_ore",
-  "result": {
-    "id": "syscore:promethium_ingot"
-  },
-  "experience": 0.7,
-  "cookingtime": 200
-}

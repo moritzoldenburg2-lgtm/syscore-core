@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:molten_lithium",
+    "syscore:molten_sodium",
+    "syscore:sodium_gas",
+    "syscore:molten_potassium"
+  ]
+}

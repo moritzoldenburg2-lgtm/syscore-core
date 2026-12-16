@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silver_ore",
+    "syscore:deepslate_silver_ore",
+    "syscore:bismuth_ore",
+    "syscore:deepslate_bismuth_ore",
+    "syscore:antimony_ore",
+    "syscore:deepslate_antimony_ore",
+    "syscore:deepslate_platinum_ore",
+    "syscore:deepslate_osmium_ore",
+    "syscore:graphite_ore",
+    "syscore:deepslate_graphite_ore",
+    "syscore:sulfur_ore",
+    "syscore:deepslate_sulfur_ore"
+  ]
+}

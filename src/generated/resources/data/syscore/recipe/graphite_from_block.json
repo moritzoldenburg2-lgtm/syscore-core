@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:graphite_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "syscore:graphite"
+  }
+}

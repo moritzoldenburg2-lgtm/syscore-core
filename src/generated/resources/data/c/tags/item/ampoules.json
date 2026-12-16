@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:lithium_ampoule",
+    "syscore:sodium_ampoule",
+    "syscore:potassium_ampoule",
+    "syscore:phosphorus_ampoule",
+    "syscore:mercury_ampoule",
+    "syscore:bromine_ampoule"
+  ]
+}

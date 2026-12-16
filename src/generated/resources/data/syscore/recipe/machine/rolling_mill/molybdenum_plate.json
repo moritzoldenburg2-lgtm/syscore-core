@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1600,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:molybdenum_ingot"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:molybdenum_plate"
+    }
+  ],
+  "machine": "rolling_mill",
+  "ticks": 80
+}

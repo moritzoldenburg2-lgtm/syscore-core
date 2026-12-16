@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "syscore:item/liquid_bucket_base",
-    "layer1": "syscore:item/liquid_bucket_overlay"
-  }
-}

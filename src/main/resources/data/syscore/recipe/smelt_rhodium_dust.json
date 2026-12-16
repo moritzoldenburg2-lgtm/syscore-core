@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:rhodium_dust",
-  "result": {
-    "id": "syscore:rhodium_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

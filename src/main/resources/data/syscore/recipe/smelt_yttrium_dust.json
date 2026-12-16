@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:yttrium_dust",
-  "result": {
-    "id": "syscore:yttrium_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

@@ -47,7 +47,7 @@ class Tier1MachineLogicTest {
         Map<String, Integer> meltIn = new HashMap<>(Map.of("syscore:titanium_ingot", 1, "minecraft:bucket", 1));
         Map<String, Integer> meltOut = new HashMap<>();
         assertTrue(furnace.advanceWork(120.0, meltIn, meltOut, recipes));
-        assertEquals(1, meltOut.get("syscore:titanium_bucket"));
+        assertEquals(1, meltOut.get("syscore:molten_titanium_bucket"));
     }
 
     @Test

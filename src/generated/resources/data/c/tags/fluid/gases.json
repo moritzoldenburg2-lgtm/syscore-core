@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:zinc_gas",
+    "syscore:sodium_gas",
+    "syscore:sulfur_gas",
+    "syscore:iodine_gas",
+    "syscore:mercury_gas",
+    "syscore:bromine_gas",
+    "syscore:hydrogen_gas",
+    "syscore:nitrogen_gas",
+    "syscore:oxygen_gas",
+    "syscore:chlorine_gas",
+    "syscore:fluorine_gas",
+    "syscore:helium_gas",
+    "syscore:argon_gas",
+    "syscore:neon_gas",
+    "syscore:krypton_gas",
+    "syscore:xenon_gas"
+  ]
+}

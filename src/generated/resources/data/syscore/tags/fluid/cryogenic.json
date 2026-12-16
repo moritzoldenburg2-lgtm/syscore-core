@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:liquid_hydrogen",
+    "syscore:hydrogen_gas",
+    "syscore:liquid_nitrogen",
+    "syscore:nitrogen_gas",
+    "syscore:liquid_oxygen",
+    "syscore:oxygen_gas",
+    "syscore:liquid_chlorine",
+    "syscore:chlorine_gas",
+    "syscore:liquid_fluorine",
+    "syscore:fluorine_gas",
+    "syscore:liquid_helium",
+    "syscore:helium_gas",
+    "syscore:liquid_argon",
+    "syscore:argon_gas",
+    "syscore:liquid_neon",
+    "syscore:neon_gas",
+    "syscore:liquid_krypton",
+    "syscore:krypton_gas",
+    "syscore:liquid_xenon",
+    "syscore:xenon_gas"
+  ]
+}

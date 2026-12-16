@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:indium_dust",
-  "result": {
-    "id": "syscore:indium_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

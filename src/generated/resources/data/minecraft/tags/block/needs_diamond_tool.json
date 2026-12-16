@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:deepslate_platinum_ore",
+    "syscore:deepslate_osmium_ore",
+    "syscore:titanium_block",
+    "syscore:chromium_block",
+    "syscore:platinum_block",
+    "syscore:raw_platinum_block",
+    "syscore:tungsten_block",
+    "syscore:osmium_block",
+    "syscore:raw_osmium_block",
+    "syscore:iridium_block",
+    "syscore:niobium_block",
+    "syscore:tantalum_block",
+    "syscore:molybdenum_block",
+    "syscore:zirconium_block",
+    "syscore:thorium_block",
+    "syscore:plutonium_block"
+  ]
+}

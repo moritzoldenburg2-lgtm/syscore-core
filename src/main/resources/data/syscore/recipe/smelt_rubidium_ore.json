@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:rubidium_ore",
-  "result": {
-    "id": "syscore:rubidium_ingot"
-  },
-  "experience": 0.7,
-  "cookingtime": 200
-}

@@ -443,6 +443,23 @@ public class PeriodicTableScreen extends Screen {
     }
 
     private static ItemStack resolveRegisteredMaterialItem(MaterialDefinition el, MaterialForm form) {
+        if (form == MaterialForm.GAS) {
+            var chemOpt = de.mts.syscore.registry.element.ChemicalElement.byId(el.id());
+            if (chemOpt.isPresent()) {
+                var fluidEntry = de.mts.syscore.registry.element.ElementRegistry.getFluidEntry(
+                        chemOpt.get(),
+                        de.mts.syscore.registry.element.ElementForm.GAS
+                );
+                if (fluidEntry.isPresent()) {
+                    return de.mts.syscore.platform.item.GasCanisterItem.createFilled(
+                            de.mts.syscore.platform.registry.ModItems.GAS_CANISTER.get(),
+                            fluidEntry.get().source().get(),
+                            de.mts.syscore.registry.element.FluidUnits.BUCKET_MB
+                    );
+                }
+            }
+            return ItemStack.EMPTY;
+        }
         String fullId = MaterialRegistry.resolveItemId(el.id(), form);
         Identifier id = Identifier.parse(fullId);
         Item item = BuiltInRegistries.ITEM.getValue(id);

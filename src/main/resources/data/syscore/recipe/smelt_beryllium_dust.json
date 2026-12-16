@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:beryllium_dust",
-  "result": {
-    "id": "syscore:beryllium_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:bohrium_dust",
-  "result": {
-    "id": "syscore:bohrium_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

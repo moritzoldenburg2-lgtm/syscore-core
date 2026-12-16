@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4256,
+  "fluid_outputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_zirconium"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:zirconium_dust"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 80
+}

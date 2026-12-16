@@ -9,14 +9,17 @@ import de.mts.syscore.platform.client.screen.PeriodicTableScreen;
 import de.mts.syscore.platform.client.screen.SysCoreManualScreen;
 import de.mts.syscore.platform.client.screen.Tier1MachineScreen;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
-import de.mts.syscore.platform.item.MaterialItem;
+import de.mts.syscore.platform.item.GasCanisterItem;
 import de.mts.syscore.platform.item.SysCoreManualItem;
 import de.mts.syscore.platform.registry.ModBlockEntities;
 import de.mts.syscore.platform.registry.ModMenus;
+import de.mts.syscore.registry.element.ElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,30 +31,29 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.client.fluid.FluidTintSources;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Physical client-only initialization for SysCore Core (Industrial Slate screens, ExtendedWorkbench 3D BER,
- * MaterialItem tint source, Industrial Slate tooltip renderer, manual hook, and AR Vision HUD).
+ * GasCanister window tint source, NeoForge FluidModels, Industrial Slate tooltip renderer, manual hook, and AR Vision HUD).
  */
 @Mod(value = SysCoreConstants.MOD_ID, dist = Dist.CLIENT)
 public class SysCoreClient {
 
-    public static final class MaterialTintSource implements ItemTintSource {
-        public static final MaterialTintSource INSTANCE = new MaterialTintSource();
-        public static final MapCodec<MaterialTintSource> MAP_CODEC = MapCodec.unit(INSTANCE);
+    public static final class GasCanisterTintSource implements ItemTintSource {
+        public static final GasCanisterTintSource INSTANCE = new GasCanisterTintSource();
+        public static final MapCodec<GasCanisterTintSource> MAP_CODEC = MapCodec.unit(INSTANCE);
 
         @Override
         public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity) {
-            if (stack.getItem() instanceof MaterialItem materialItem) {
-                return materialItem.getTintColor();
-            }
-            return 0xFFFFFFFF;
+            return GasCanisterItem.getWindowTintColor(stack);
         }
 
         @Override
@@ -63,6 +65,7 @@ public class SysCoreClient {
     public SysCoreClient(IEventBus modEventBus) {
         modEventBus.addListener(this::onRegisterMenuScreens);
         modEventBus.addListener(this::onRegisterItemTintSources);
+        modEventBus.addListener(this::onRegisterFluidModels);
         modEventBus.addListener(this::onRegisterRenderers);
 
         NeoForge.EVENT_BUS.addListener(this::onClientTickPost);
@@ -88,9 +91,25 @@ public class SysCoreClient {
 
     private void onRegisterItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
         event.register(
-                Identifier.fromNamespaceAndPath(SysCoreConstants.MOD_ID, "material_tint"),
-                MaterialTintSource.MAP_CODEC
+                Identifier.fromNamespaceAndPath(SysCoreConstants.MOD_ID, "gas_canister_tint"),
+                GasCanisterTintSource.MAP_CODEC
         );
+    }
+
+    private void onRegisterFluidModels(RegisterFluidModelsEvent event) {
+        Material waterStill = new Material(Identifier.withDefaultNamespace("block/water_still"));
+        Material waterFlow = new Material(Identifier.withDefaultNamespace("block/water_flow"));
+
+        for (ElementRegistry.FluidEntry entry : ElementRegistry.getAllFluidEntries().values()) {
+            int argb = 0xFF000000 | entry.element().baseHex();
+            FluidModel.Unbaked model = new FluidModel.Unbaked(
+                    waterStill,
+                    waterFlow,
+                    null,
+                    FluidTintSources.constant(argb)
+            );
+            event.register(model, entry.source(), entry.flowing());
+        }
     }
 
     private void onClientTickPost(ClientTickEvent.Post event) {
@@ -122,7 +141,6 @@ public class SysCoreClient {
             return;
         }
 
-        // Technical widgets & machine blocks receive ACCENT_CORE (#3B8DF8) border; standard items receive BEVEL_HIGHLIGHT (#5B6B85)
         boolean technicalAccent = stack.isEmpty() || (isSysCoreItem && stack.getItem() instanceof BlockItem);
         SysCoreUiTheme.drawIndustrialTooltip(
                 event.getGraphics(),

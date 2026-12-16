@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 5438,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:iridium_pellet"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:carbon_electrode"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:iridium_ingot"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 160
+}

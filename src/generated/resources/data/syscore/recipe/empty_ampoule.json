@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass_pane"
+  },
+  "pattern": [
+    " G ",
+    "G G",
+    " G "
+  ],
+  "result": {
+    "count": 4,
+    "id": "syscore:empty_ampoule"
+  }
+}

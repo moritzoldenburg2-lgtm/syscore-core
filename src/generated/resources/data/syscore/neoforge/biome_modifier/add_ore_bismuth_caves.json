@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:lush_caves",
+    "minecraft:dripstone_caves"
+  ],
+  "features": "syscore:ore_bismuth_caves",
+  "step": "underground_ores"
+}

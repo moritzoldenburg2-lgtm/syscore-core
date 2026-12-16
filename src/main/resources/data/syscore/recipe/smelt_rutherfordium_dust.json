@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:rutherfordium_dust",
-  "result": {
-    "id": "syscore:rutherfordium_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

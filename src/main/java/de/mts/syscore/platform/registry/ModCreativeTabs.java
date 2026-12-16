@@ -1,6 +1,13 @@
 package de.mts.syscore.platform.registry;
 
 import de.mts.syscore.SysCoreConstants;
+import de.mts.syscore.platform.item.GasCanisterItem;
+import de.mts.syscore.registry.element.ChemicalElement;
+import de.mts.syscore.registry.element.ElementCategory;
+import de.mts.syscore.registry.element.ElementForm;
+import de.mts.syscore.registry.element.ElementRegistry;
+import de.mts.syscore.registry.element.FluidUnits;
+import de.mts.syscore.registry.element.OreMaterial;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -8,20 +15,154 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
 /**
- * CreativeModeTab registration displaying all SysCore Core items with AR Goggles as icon.
+ * Cleanly structured CreativeModeTabs:
+ * 1. {@link #SYSCORE_ORES}: Native Elemental Ores grouped strictly as
+ *    Ores (Stone + Deepslate) -> Raw Materials -> Ingots/Crystals -> Nuggets -> Dusts -> Storage & Raw Blocks.
+ * 2. {@link #SYSCORE_CORE}: Core machines/tools/containers + all 51 technical elements sorted by
+ *    Category & Atomic Number Z (Element -> Forms), with zero duplicate Vanilla items.
  */
 public final class ModCreativeTabs {
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SysCoreConstants.MOD_ID);
 
+    private static final List<ElementForm> DISPLAY_FORM_ORDER = List.of(
+            ElementForm.RAW,
+            ElementForm.CRYSTAL,
+            ElementForm.INGOT,
+            ElementForm.NUGGET,
+            ElementForm.DUST,
+            ElementForm.STORAGE_BLOCK,
+            ElementForm.RAW_BLOCK,
+            ElementForm.PLATE,
+            ElementForm.FOIL,
+            ElementForm.ROD,
+            ElementForm.GEAR,
+            ElementForm.BOLT,
+            ElementForm.SPRING,
+            ElementForm.WIRE,
+            ElementForm.SPECIAL_WIRE,
+            ElementForm.COIL,
+            ElementForm.MESH,
+            ElementForm.BOULE,
+            ElementForm.WAFER,
+            ElementForm.ELECTRODE,
+            ElementForm.CATALYST,
+            ElementForm.PELLET,
+            ElementForm.FIBER,
+            ElementForm.AMPOULE,
+            ElementForm.MOLTEN,
+            ElementForm.LIQUID_RT,
+            ElementForm.CRYO_LIQUID,
+            ElementForm.GAS
+    );
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SYSCORE_CORE =
             CREATIVE_TABS.register("syscore_core", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.syscore.core"))
                     .icon(() -> new ItemStack(ModItems.AR_GOGGLES.get()))
-                    .displayItems((params, output) -> ModItems.ITEMS.getEntries()
-                            .forEach(entry -> output.accept(entry.get())))
+                    .displayItems((params, output) -> {
+                        // 1. Core Machines, Conduits, Tools & Reusable Containers
+                        output.accept(ModItems.UNIVERSAL_CABLE_400V.get());
+                        output.accept(ModItems.COPPER_DATA_CABLE.get());
+                        output.accept(ModItems.BASIC_FLUID_PIPE.get());
+                        output.accept(ModItems.BASIC_NETWORK_SWITCH.get());
+                        output.accept(ModItems.FE_CONVERTER.get());
+                        output.accept(ModItems.CRUSHER.get());
+                        output.accept(ModItems.PLATE_BENDER.get());
+                        output.accept(ModItems.WIREMILL.get());
+                        output.accept(ModItems.ELECTRIC_FURNACE.get());
+                        output.accept(ModItems.ASSEMBLER.get());
+                        output.accept(ModItems.EXTENDED_WORKBENCH.get());
+                        output.accept(ModItems.AUTOCRAFTER.get());
+                        output.accept(ModItems.AR_GOGGLES.get());
+                        output.accept(ModItems.SYSCORE_MANUAL.get());
+                        output.accept(ModItems.NETWORK_TESTER.get());
+                        output.accept(ModItems.EMPTY_AMPOULE.get());
+                        output.accept(ModItems.GAS_CANISTER.get());
+
+                        // 2. All 51 Elements sorted by ElementCategory then Atomic Number Z (Element -> Forms, zero Vanilla duplicates)
+                        List<ChemicalElement> sorted = Arrays.stream(ChemicalElement.values())
+                                .sorted(Comparator.comparing(ChemicalElement::category)
+                                        .thenComparingInt(ChemicalElement::atomicNumber))
+                                .toList();
+
+                        for (ChemicalElement el : sorted) {
+                            for (ElementForm form : DISPLAY_FORM_ORDER) {
+                                if (!el.registeredForms().contains(form) || el.isVanillaOverride(form)) {
+                                    continue;
+                                }
+                                if (form == ElementForm.GAS) {
+                                    ElementRegistry.getFluidEntry(el, ElementForm.GAS).ifPresent(fe ->
+                                            output.accept(GasCanisterItem.createFilled(
+                                                    ModItems.GAS_CANISTER.get(),
+                                                    fe.source().get(),
+                                                    FluidUnits.BUCKET_MB
+                                            )));
+                                } else {
+                                    output.accept(ElementRegistry.getItem(el, form));
+                                }
+                            }
+                        }
+                    })
+                    .build());
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SYSCORE_ORES =
+            CREATIVE_TABS.register("syscore_ores", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.syscore.ores"))
+                    .icon(() -> ElementRegistry.getStoneOreItem(OreMaterial.SILVER)
+                            .map(di -> new ItemStack(di.get()))
+                            .orElseGet(() -> new ItemStack(ModItems.CRUSHER.get())))
+                    .displayItems((params, output) -> {
+                        // 1. All 12 Ore Blocks (Stone -> Deepslate per OreMaterial)
+                        for (OreMaterial ore : OreMaterial.values()) {
+                            ElementRegistry.getStoneOreItem(ore).ifPresent(output::accept);
+                            ElementRegistry.getDeepslateOreItem(ore).ifPresent(output::accept);
+                        }
+                        // 2. Raw Materials (raw_silver .. raw_osmium)
+                        for (OreMaterial ore : OreMaterial.values()) {
+                            if (ore.element().registeredForms().contains(ElementForm.RAW)) {
+                                output.accept(ElementRegistry.getItem(ore.element(), ElementForm.RAW));
+                            }
+                        }
+                        // 3. Ingots & Crystals (silver_ingot .. osmium_ingot, graphite, sulfur)
+                        for (OreMaterial ore : OreMaterial.values()) {
+                            ChemicalElement el = ore.element();
+                            if (el.registeredForms().contains(ElementForm.INGOT)) {
+                                output.accept(ElementRegistry.getItem(el, ElementForm.INGOT));
+                            }
+                            if (el.registeredForms().contains(ElementForm.CRYSTAL)) {
+                                output.accept(ElementRegistry.getItem(el, ElementForm.CRYSTAL));
+                            }
+                        }
+                        // 4. Nuggets
+                        for (OreMaterial ore : OreMaterial.values()) {
+                            if (ore.element().registeredForms().contains(ElementForm.NUGGET)) {
+                                output.accept(ElementRegistry.getItem(ore.element(), ElementForm.NUGGET));
+                            }
+                        }
+                        // 5. Dusts
+                        for (OreMaterial ore : OreMaterial.values()) {
+                            if (ore.element().registeredForms().contains(ElementForm.DUST)) {
+                                output.accept(ElementRegistry.getItem(ore.element(), ElementForm.DUST));
+                            }
+                        }
+                        // 6. Storage Blocks & Raw Storage Blocks
+                        for (OreMaterial ore : OreMaterial.values()) {
+                            ChemicalElement el = ore.element();
+                            if (el.registeredForms().contains(ElementForm.STORAGE_BLOCK)) {
+                                output.accept(ElementRegistry.getItem(el, ElementForm.STORAGE_BLOCK));
+                            }
+                            if (el.registeredForms().contains(ElementForm.RAW_BLOCK)) {
+                                output.accept(ElementRegistry.getItem(el, ElementForm.RAW_BLOCK));
+                            }
+                        }
+                    })
                     .build());
 
     private ModCreativeTabs() {

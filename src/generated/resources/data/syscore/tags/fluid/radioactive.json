@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:molten_uranium",
+    "syscore:molten_thorium",
+    "syscore:molten_plutonium"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1800,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:plutonium_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:plutonium_pellet"
+    }
+  ],
+  "machine": "compactor",
+  "ticks": 90
+}

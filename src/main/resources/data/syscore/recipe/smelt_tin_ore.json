@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:tin_ore",
-  "result": {
-    "id": "syscore:tin_ingot"
-  },
-  "experience": 0.7,
-  "cookingtime": 200
-}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silver_ore",
+    "syscore:bismuth_ore",
+    "syscore:antimony_ore",
+    "syscore:graphite_ore",
+    "syscore:sulfur_ore"
+  ]
+}

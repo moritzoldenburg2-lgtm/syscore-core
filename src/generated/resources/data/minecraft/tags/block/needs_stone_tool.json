@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:universal_cable_400v",
+    "syscore:copper_data_cable",
+    "syscore:basic_fluid_pipe",
+    "syscore:basic_network_switch",
+    "syscore:fe_converter",
+    "syscore:crusher",
+    "syscore:plate_bender",
+    "syscore:wiremill",
+    "syscore:electric_furnace",
+    "syscore:assembler",
+    "syscore:extended_workbench",
+    "syscore:autocrafter",
+    "syscore:graphite_ore",
+    "syscore:deepslate_graphite_ore",
+    "syscore:sulfur_ore",
+    "syscore:deepslate_sulfur_ore",
+    "syscore:graphite_block",
+    "syscore:sulfur_block"
+  ]
+}

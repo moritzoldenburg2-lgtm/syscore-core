@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_badlands",
+  "features": "syscore:ore_sulfur_geothermal",
+  "step": "underground_ores"
+}

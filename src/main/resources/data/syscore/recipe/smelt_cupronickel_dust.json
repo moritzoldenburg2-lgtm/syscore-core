@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:cupronickel_dust",
-  "result": {
-    "id": "syscore:cupronickel_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

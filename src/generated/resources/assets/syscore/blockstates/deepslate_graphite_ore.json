@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "syscore:block/deepslate_graphite_ore"
+    }
+  }
+}

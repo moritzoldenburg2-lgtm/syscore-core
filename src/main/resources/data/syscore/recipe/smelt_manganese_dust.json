@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:manganese_dust",
-  "result": {
-    "id": "syscore:manganese_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

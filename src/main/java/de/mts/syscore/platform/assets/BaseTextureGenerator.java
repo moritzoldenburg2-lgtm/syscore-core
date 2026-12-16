@@ -619,21 +619,21 @@ public final class BaseTextureGenerator {
                 "................"
         }, METAL_GRAY_PALETTE));
 
-        // 7. ar_goggles.png — True AR Safety Goggles / Visor with folding temple arms, nose-bridge arch & tinted Signal-Blau lenses
+        // 7. ar_goggles.png — Sleek AR Safety Glasses / Goggles with symmetric angled temple arms, slim titanium brow bar, open nose-bridge arch & tinted Signal-Blau HUD lenses
         out.put("ar_goggles.png", renderGrid(new String[]{
                 "................",
-                "................",
-                "....111.........",
-                "...143211...111.",
-                "..1431..11114321",
-                ".145544444444321",
-                "143ddddddddddG21",
-                "14dqBBqqbdqBBb21",
-                "13dBBBBbbdqBBb21",
-                "13dbBBbb11bBBb21",
-                ".12dddd1..1ddd21",
-                "..11111....1111.",
-                "................",
+                "...1111..1111...",
+                "..14541..14321..",
+                ".1431......1321.",
+                "1431........1321",
+                "1451111111111321",
+                "1554444444444321",
+                "14ddddd43dddddG1",
+                "13dwqBb32dwqBbd1",
+                "13dqBBB11dqBBBd1",
+                ".1dbBBb..dbBBb1.",
+                "..12321..12221..",
+                "...111....111...",
                 "................",
                 "................",
                 "................"

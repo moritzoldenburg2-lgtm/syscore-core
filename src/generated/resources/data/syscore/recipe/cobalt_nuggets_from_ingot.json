@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:cobalt_ingot"
+  ],
+  "result": {
+    "count": 9,
+    "id": "syscore:cobalt_nugget"
+  }
+}

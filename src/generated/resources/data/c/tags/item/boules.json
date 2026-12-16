@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silicon_boule",
+    "syscore:germanium_boule"
+  ]
+}

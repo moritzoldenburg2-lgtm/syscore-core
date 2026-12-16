@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 16000,
+  "fluid_inputs": [
+    {
+      "amount": 576,
+      "id": "syscore:molten_silicon"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:silicon_boule"
+    }
+  ],
+  "machine": "crystal_grower",
+  "ticks": 400
+}

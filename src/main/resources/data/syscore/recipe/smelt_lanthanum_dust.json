@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:lanthanum_dust",
-  "result": {
-    "id": "syscore:lanthanum_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

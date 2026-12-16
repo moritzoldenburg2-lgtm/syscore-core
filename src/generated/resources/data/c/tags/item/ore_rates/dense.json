@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:graphite_ore",
+    "syscore:deepslate_graphite_ore",
+    "syscore:sulfur_ore",
+    "syscore:deepslate_sulfur_ore"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "syscore:block/liquid_bromine_block"
+    }
+  }
+}

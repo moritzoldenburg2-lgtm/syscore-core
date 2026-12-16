@@ -9,13 +9,15 @@ import de.mts.syscore.platform.block.CableConduitBlock;
 import de.mts.syscore.platform.block.ExtendedWorkbenchBlock;
 import de.mts.syscore.platform.block.FeConverterBlock;
 import de.mts.syscore.platform.block.Tier1MachineBlock;
+import de.mts.syscore.registry.element.ElementRegistry;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * DeferredRegister for all 12 SysCore Core blocks.
+ * DeferredRegister for all 12 SysCore Core machine/conduit blocks plus all data-driven
+ * Native Elemental Ore blocks, Storage/Raw blocks, and LiquidBlocks from {@link ElementRegistry}.
  */
 public final class ModBlocks {
 
@@ -68,6 +70,10 @@ public final class ModBlocks {
             props -> new AutocrafterBlock(props, ModBlockEntities.AUTOCRAFTER, ModMenus.AUTOCRAFTER),
             ModBlocks::machineProperties
     );
+
+    static {
+        ElementRegistry.bootstrap();
+    }
 
     private ModBlocks() {
     }

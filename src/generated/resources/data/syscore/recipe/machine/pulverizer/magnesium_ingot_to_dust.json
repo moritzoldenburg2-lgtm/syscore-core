@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1200,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:magnesium_ingot"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:magnesium_dust"
+    }
+  ],
+  "machine": "pulverizer",
+  "ticks": 60
+}

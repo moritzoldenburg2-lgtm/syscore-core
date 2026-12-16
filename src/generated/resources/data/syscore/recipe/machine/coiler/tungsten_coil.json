@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2000,
+  "item_inputs": [
+    {
+      "amount": 8,
+      "id": "syscore:tungsten_wire"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:iron_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:tungsten_coil"
+    }
+  ],
+  "machine": "coiler",
+  "ticks": 100
+}

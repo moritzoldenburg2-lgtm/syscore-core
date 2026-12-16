@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:neodymium_ingot",
+    "syscore:neodymium_nugget",
+    "syscore:neodymium_dust",
+    "syscore:neodymium_block",
+    "syscore:neodymium_rod",
+    "syscore:neodymium_pellet",
+    "syscore:molten_neodymium_bucket"
+  ]
+}

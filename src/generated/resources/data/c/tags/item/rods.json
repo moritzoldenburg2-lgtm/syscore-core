@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_rod",
+    "syscore:copper_rod",
+    "syscore:aluminum_rod",
+    "syscore:titanium_rod",
+    "syscore:cobalt_rod",
+    "syscore:tungsten_rod",
+    "syscore:molybdenum_rod",
+    "syscore:zirconium_rod",
+    "syscore:neodymium_rod",
+    "syscore:uranium_rod",
+    "syscore:carbon_rod"
+  ]
+}

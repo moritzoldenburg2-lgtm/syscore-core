@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:brass_dust",
-  "result": {
-    "id": "syscore:brass_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

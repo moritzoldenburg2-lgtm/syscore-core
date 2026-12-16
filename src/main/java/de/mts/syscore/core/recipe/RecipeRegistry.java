@@ -1,9 +1,10 @@
 package de.mts.syscore.core.recipe;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.material.MaterialDefinition;
-import de.mts.syscore.core.material.MaterialForm;
-import de.mts.syscore.core.material.MaterialRegistry;
+import de.mts.syscore.registry.element.ChemicalElement;
+import de.mts.syscore.registry.element.ElementForm;
+import de.mts.syscore.registry.element.OreMaterial;
+import de.mts.syscore.registry.element.SmeltingTier;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,9 +16,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Registry of primary and add-on alternative blueprint recipes for all SysCore machine types.
- * Automatically resolves Iron, Copper, and Gold Ingots & Raw Ores to Vanilla Minecraft items
- * and generates default processing & melting chains across all active Periodic Table metals.
+ * Pure-Java registry of primary and add-on alternative blueprint recipes for SysCore Tier-1 machines,
+ * dynamically populated from {@link ChemicalElement} and {@link OreMaterial}.
  */
 public class RecipeRegistry {
 
@@ -87,24 +87,18 @@ public class RecipeRegistry {
     }
 
     public void loadCoreTier1Defaults() {
-        // Core non-metal & Vanilla resource conversion recipes
         register(new BlueprintRecipe(
-                "syscore:crusher/coal_to_carbon_dust", "crusher", SysCoreConstants.MOD_ID, 0,
-                Map.of("minecraft:coal", 1), Map.of("syscore:carbon_dust", 1), 80, 1000.0
+                "syscore:crusher/iron_ore_to_dust", "crusher", SysCoreConstants.MOD_ID, 0,
+                Map.of("minecraft:raw_iron", 1), Map.of("syscore:iron_dust", 2), 100, 1200.0
         ));
         register(new BlueprintRecipe(
-                "syscore:crusher/quartz_to_silicon_dust", "crusher", SysCoreConstants.MOD_ID, 0,
-                Map.of("minecraft:quartz", 1), Map.of("syscore:silicon_dust", 1), 80, 1200.0
+                "syscore:crusher/coal_to_graphite_dust", "crusher", SysCoreConstants.MOD_ID, 0,
+                Map.of("minecraft:coal", 1), Map.of("syscore:graphite_dust", 1), 80, 1000.0
         ));
         register(new BlueprintRecipe(
-                "syscore:plate_bender/carbon_plate", "plate_bender", SysCoreConstants.MOD_ID, 0,
-                Map.of("syscore:carbon_dust", 2), Map.of("syscore:carbon_plate", 1), 100, 1800.0
-        ));
-
-        // Multi-ingredient alloying & semiconductor recipes
-        register(new BlueprintRecipe(
-                "syscore:electric_furnace/steel_ingot_alloy", "electric_furnace", SysCoreConstants.MOD_ID, 1,
-                Map.of("minecraft:iron_ingot", 1, "syscore:carbon_dust", 1), Map.of("syscore:steel_ingot", 1), 160, 2400.0
+                "syscore:electric_furnace/quartz_carbothermic_silicon", "electric_furnace", SysCoreConstants.MOD_ID, 2,
+                Map.of("minecraft:quartz", 2, "syscore:graphite_dust", 1),
+                Map.of("syscore:silicon_dust", 2), 120, 2400.0
         ));
         register(new BlueprintRecipe(
                 "syscore:assembler/universal_cable_400v", "assembler", SysCoreConstants.MOD_ID, 0,
@@ -113,79 +107,132 @@ public class RecipeRegistry {
         ));
         register(new BlueprintRecipe(
                 "syscore:assembler/copper_data_cable", "assembler", SysCoreConstants.MOD_ID, 0,
-                Map.of("syscore:copper_wire", 4, "syscore:silicon_ingot", 1),
+                Map.of("syscore:copper_wire", 4, "syscore:silicon_dust", 1),
                 Map.of("syscore:copper_data_cable", 4), 100, 2000.0
         ));
-        register(new BlueprintRecipe(
-                "syscore:assembler/silicon_wafer", "assembler", SysCoreConstants.MOD_ID, 0,
-                Map.of("syscore:silicon_ingot", 1), Map.of("syscore:silicon_wafer", 2), 120, 2000.0
-        ));
-        register(new BlueprintRecipe(
-                "syscore:assembler/bronze_dust", "assembler", SysCoreConstants.MOD_ID, 0,
-                Map.of("syscore:copper_dust", 3, "syscore:tin_dust", 1), Map.of("syscore:bronze_dust", 4), 100, 1800.0
-        ));
-        register(new BlueprintRecipe(
-                "syscore:assembler/brass_dust", "assembler", SysCoreConstants.MOD_ID, 0,
-                Map.of("syscore:copper_dust", 3, "syscore:zinc_dust", 1), Map.of("syscore:brass_dust", 4), 100, 1800.0
-        ));
-        register(new BlueprintRecipe(
-                "syscore:assembler/cupronickel_dust", "assembler", SysCoreConstants.MOD_ID, 0,
-                Map.of("syscore:copper_dust", 1, "syscore:nickel_dust", 1), Map.of("syscore:cupronickel_dust", 2), 100, 1800.0
-        ));
 
-        // Dynamically generate Crusher, Electric Furnace, Plate Bender, Wiremill, and Bucket-Melting chains
-        // across all active materials (resolving Iron, Copper, and Gold ORE & INGOT to Vanilla items).
-        for (MaterialDefinition mat : MaterialRegistry.getInstance().getActiveMaterials()) {
-            String id = mat.id();
-            var forms = mat.forms();
-
-            if (forms.contains(MaterialForm.ORE) && forms.contains(MaterialForm.DUST)) {
-                String oreItem = MaterialRegistry.resolveItemId(id, MaterialForm.ORE);
-                String dustItem = MaterialRegistry.resolveItemId(id, MaterialForm.DUST);
-                int ticks = "sulfur".equals(id) ? 80 : 100;
-                double watts = "sulfur".equals(id) ? 1000.0 : 1200.0;
+        for (OreMaterial ore : OreMaterial.values()) {
+            if (!ore.element().has(ElementForm.DUST)) {
+                continue;
+            }
+            String dustId = ore.element().resolveItemId(ElementForm.DUST);
+            if (ore.hasStoneOre()) {
                 register(new BlueprintRecipe(
-                        "syscore:crusher/" + id + "_ore_to_dust", "crusher", SysCoreConstants.MOD_ID, 0,
-                        Map.of(oreItem, 1), Map.of(dustItem, 2), ticks, watts
+                        "syscore:crusher/" + ore.stoneBlockId() + "_to_dust", "crusher", SysCoreConstants.MOD_ID, 0,
+                        Map.of("syscore:" + ore.stoneBlockId(), 1), Map.of(dustId, 2), 100, 1200.0
+                ));
+            }
+            if (ore.hasDeepslateOre()) {
+                register(new BlueprintRecipe(
+                        "syscore:crusher/" + ore.deepslateBlockId() + "_to_dust", "crusher", SysCoreConstants.MOD_ID, 0,
+                        Map.of("syscore:" + ore.deepslateBlockId(), 1), Map.of(dustId, 2), 100, 1200.0
+                ));
+            }
+        }
+
+        for (ChemicalElement el : ChemicalElement.values()) {
+            String eid = el.id();
+
+            if (el.has(ElementForm.DUST)) {
+                String dustId = el.resolveItemId(ElementForm.DUST);
+                if (el.has(ElementForm.RAW)) {
+                    String rawId = el.resolveItemId(ElementForm.RAW);
+                    register(new BlueprintRecipe(
+                            "syscore:crusher/raw_" + eid + "_3to4_dust", "crusher", SysCoreConstants.MOD_ID, -1,
+                            Map.of(rawId, 3), Map.of(dustId, 4), 100, 1200.0
+                    ));
+                }
+                if (el.has(ElementForm.CRYSTAL)) {
+                    String crystalId = el.resolveItemId(ElementForm.CRYSTAL);
+                    register(new BlueprintRecipe(
+                            "syscore:crusher/" + eid + "_crystal_to_dust", "crusher", SysCoreConstants.MOD_ID, 0,
+                            Map.of(crystalId, 1), Map.of(dustId, 1), 60, 1200.0
+                    ));
+                }
+            }
+
+            if (el.has(ElementForm.DUST) && el.has(ElementForm.INGOT)) {
+                boolean canSmelt = el.smeltingTier() == SmeltingTier.FURNACE
+                        || el.smeltingTier() == SmeltingTier.BLAST_ONLY
+                        || (el.smeltingTier() == SmeltingTier.ARC_FURNACE && !ChemicalElement.requireArcFurnaceForRefractories);
+                if (canSmelt) {
+                    register(new BlueprintRecipe(
+                            "syscore:electric_furnace/" + eid + "_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0,
+                            Map.of(el.resolveItemId(ElementForm.DUST), 1),
+                            Map.of(el.resolveItemId(ElementForm.INGOT), 1), 100, 2400.0
+                    ));
+                }
+            }
+
+            if (el.smeltingTier() == SmeltingTier.ARC_FURNACE && el.has(ElementForm.PELLET) && el.has(ElementForm.INGOT)) {
+                register(new BlueprintRecipe(
+                        "syscore:electric_furnace/sinter_" + eid + "_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 2,
+                        Map.of(el.resolveItemId(ElementForm.PELLET), 2, "syscore:carbon_electrode", 1),
+                        Map.of(el.resolveItemId(ElementForm.INGOT), 1), 160, 2400.0
                 ));
             }
 
-            if (forms.contains(MaterialForm.DUST) && forms.contains(MaterialForm.INGOT)) {
-                String dustItem = MaterialRegistry.resolveItemId(id, MaterialForm.DUST);
-                String ingotItem = MaterialRegistry.resolveItemId(id, MaterialForm.INGOT);
+            if (el.has(ElementForm.INGOT) && el.has(ElementForm.MOLTEN)) {
                 register(new BlueprintRecipe(
-                        "syscore:electric_furnace/" + id + "_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0,
-                        Map.of(dustItem, 1), Map.of(ingotItem, 1), 100, 2400.0
+                        "syscore:electric_furnace/melt_" + eid + "_bucket", "electric_furnace", SysCoreConstants.MOD_ID, 1,
+                        Map.of(el.resolveItemId(ElementForm.INGOT), 1, "minecraft:bucket", 1),
+                        Map.of(el.resolveItemId(ElementForm.MOLTEN), 1), 120, 2400.0
                 ));
             }
 
-            if (forms.contains(MaterialForm.INGOT) && forms.contains(MaterialForm.PLATE)) {
-                String ingotItem = MaterialRegistry.resolveItemId(id, MaterialForm.INGOT);
-                String plateItem = MaterialRegistry.resolveItemId(id, MaterialForm.PLATE);
-                int ticks = "steel".equals(id) ? 120 : (mat.atomicNumber() == 0 ? 90 : 80);
+            if (el.has(ElementForm.INGOT) && el.has(ElementForm.PLATE)) {
                 register(new BlueprintRecipe(
-                        "syscore:plate_bender/" + id + "_plate", "plate_bender", SysCoreConstants.MOD_ID, 0,
-                        Map.of(ingotItem, 1), Map.of(plateItem, 1), ticks, 1600.0
+                        "syscore:plate_bender/" + eid + "_plate", "plate_bender", SysCoreConstants.MOD_ID, 0,
+                        Map.of(el.resolveItemId(ElementForm.INGOT), 1),
+                        Map.of(el.resolveItemId(ElementForm.PLATE), 1), 80, 1600.0
+                ));
+            }
+            if (el.has(ElementForm.PLATE) && el.has(ElementForm.FOIL)) {
+                register(new BlueprintRecipe(
+                        "syscore:plate_bender/" + eid + "_foil", "plate_bender", SysCoreConstants.MOD_ID, 0,
+                        Map.of(el.resolveItemId(ElementForm.PLATE), 1),
+                        Map.of(el.resolveItemId(ElementForm.FOIL), 4), 60, 1200.0
                 ));
             }
 
-            if (forms.contains(MaterialForm.INGOT) && forms.contains(MaterialForm.WIRE)) {
-                String ingotItem = MaterialRegistry.resolveItemId(id, MaterialForm.INGOT);
-                String wireItem = MaterialRegistry.resolveItemId(id, MaterialForm.WIRE);
-                int ticks = "steel".equals(id) ? 90 : 80;
-                double watts = "steel".equals(id) ? 1600.0 : 1400.0;
+            var wf = el.wireForm();
+            if (el.has(ElementForm.INGOT) && wf.isPresent()) {
                 register(new BlueprintRecipe(
-                        "syscore:wiremill/" + id + "_wire", "wiremill", SysCoreConstants.MOD_ID, 0,
-                        Map.of(ingotItem, 1), Map.of(wireItem, 2), ticks, watts
+                        "syscore:wiremill/" + eid + "_wire", "wiremill", SysCoreConstants.MOD_ID, 0,
+                        Map.of(el.resolveItemId(ElementForm.INGOT), 1),
+                        Map.of(el.resolveItemId(wf.get()), 2), 80, 1600.0
                 ));
             }
 
-            if (forms.contains(MaterialForm.INGOT) && forms.contains(MaterialForm.FLUID)) {
-                String ingotItem = MaterialRegistry.resolveItemId(id, MaterialForm.INGOT);
-                String bucketItem = MaterialRegistry.resolveItemId(id, MaterialForm.FLUID);
+            if (el.has(ElementForm.PLATE) && el.has(ElementForm.ROD) && el.has(ElementForm.GEAR)) {
                 register(new BlueprintRecipe(
-                        "syscore:electric_furnace/melt_" + id + "_bucket", "electric_furnace", SysCoreConstants.MOD_ID, 1,
-                        Map.of(ingotItem, 1, "minecraft:bucket", 1), Map.of(bucketItem, 1), 120, 2400.0
+                        "syscore:assembler/" + eid + "_gear", "assembler", SysCoreConstants.MOD_ID, 1,
+                        Map.of(
+                                el.resolveItemId(ElementForm.PLATE), 4,
+                                el.resolveItemId(ElementForm.ROD), 1
+                        ),
+                        Map.of(el.resolveItemId(ElementForm.GEAR), 1), 100, 2400.0
+                ));
+            }
+            if (wf.isPresent() && el.has(ElementForm.COIL)) {
+                register(new BlueprintRecipe(
+                        "syscore:assembler/" + eid + "_coil", "assembler", SysCoreConstants.MOD_ID, 1,
+                        Map.of(el.resolveItemId(wf.get()), 8, "syscore:iron_rod", 1),
+                        Map.of(el.resolveItemId(ElementForm.COIL), 1), 100, 2000.0
+                ));
+            }
+            if (el.has(ElementForm.BOULE) && el.has(ElementForm.WAFER)) {
+                register(new BlueprintRecipe(
+                        "syscore:assembler/" + eid + "_wafer", "assembler", SysCoreConstants.MOD_ID, 0,
+                        Map.of(el.resolveItemId(ElementForm.BOULE), 1),
+                        Map.of(el.resolveItemId(ElementForm.WAFER), 8), 160, 2000.0
+                ));
+            }
+            if (el.has(ElementForm.DUST) && el.has(ElementForm.ELECTRODE)) {
+                register(new BlueprintRecipe(
+                        "syscore:assembler/" + eid + "_electrode", "assembler", SysCoreConstants.MOD_ID, 0,
+                        Map.of(el.resolveItemId(ElementForm.DUST), 4),
+                        Map.of(el.resolveItemId(ElementForm.ELECTRODE), 1), 120, 2000.0
                 ));
             }
         }

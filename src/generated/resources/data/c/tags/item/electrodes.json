@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:lead_electrode",
+    "syscore:zinc_electrode",
+    "syscore:nickel_electrode",
+    "syscore:chromium_electrode",
+    "syscore:platinum_electrode",
+    "syscore:tungsten_electrode",
+    "syscore:lithium_electrode",
+    "syscore:carbon_electrode"
+  ]
+}

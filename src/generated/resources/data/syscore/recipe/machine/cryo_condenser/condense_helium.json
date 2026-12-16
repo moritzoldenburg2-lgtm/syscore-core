@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4800,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "id": "syscore:helium_gas"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 100,
+      "id": "syscore:liquid_helium"
+    }
+  ],
+  "machine": "cryo_condenser",
+  "ticks": 100
+}

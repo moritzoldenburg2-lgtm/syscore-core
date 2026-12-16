@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:tungsten_pellet",
+    "syscore:osmium_pellet",
+    "syscore:iridium_pellet",
+    "syscore:antimony_pellet",
+    "syscore:boron_pellet",
+    "syscore:lithium_pellet",
+    "syscore:neodymium_pellet",
+    "syscore:uranium_pellet",
+    "syscore:thorium_pellet",
+    "syscore:plutonium_pellet",
+    "syscore:phosphorus_pellet"
+  ]
+}

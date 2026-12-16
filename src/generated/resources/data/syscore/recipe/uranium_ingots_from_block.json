@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:uranium_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "syscore:uranium_ingot"
+  }
+}

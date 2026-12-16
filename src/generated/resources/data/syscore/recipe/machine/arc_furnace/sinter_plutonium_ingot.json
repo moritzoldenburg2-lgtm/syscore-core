@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4000,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:plutonium_pellet"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:carbon_electrode"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:plutonium_ingot"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 160
+}

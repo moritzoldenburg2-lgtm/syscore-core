@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3656,
+  "fluid_outputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_palladium"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:palladium_dust"
+    }
+  ],
+  "machine": "induction_smelter",
+  "ticks": 80
+}

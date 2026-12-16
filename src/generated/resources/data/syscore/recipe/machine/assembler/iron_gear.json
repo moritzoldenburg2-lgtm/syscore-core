@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:iron_plate"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:iron_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:iron_gear"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 100
+}

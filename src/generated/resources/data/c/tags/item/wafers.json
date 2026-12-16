@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:silicon_wafer",
+    "syscore:germanium_wafer"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_plate",
+    "syscore:copper_plate",
+    "syscore:aluminum_plate",
+    "syscore:titanium_plate",
+    "syscore:tin_plate",
+    "syscore:lead_plate",
+    "syscore:zinc_plate",
+    "syscore:nickel_plate",
+    "syscore:cobalt_plate",
+    "syscore:magnesium_plate",
+    "syscore:silver_plate",
+    "syscore:gold_plate",
+    "syscore:platinum_plate",
+    "syscore:palladium_plate",
+    "syscore:tungsten_plate",
+    "syscore:niobium_plate",
+    "syscore:tantalum_plate",
+    "syscore:molybdenum_plate",
+    "syscore:zirconium_plate",
+    "syscore:uranium_plate",
+    "syscore:carbon_plate"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.3,
+  "ingredient": "syscore:graphite_ore",
+  "result": {
+    "id": "syscore:graphite"
+  }
+}

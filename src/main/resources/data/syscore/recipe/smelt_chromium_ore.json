@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:chromium_ore",
-  "result": {
-    "id": "syscore:chromium_ingot"
-  },
-  "experience": 0.7,
-  "cookingtime": 200
-}

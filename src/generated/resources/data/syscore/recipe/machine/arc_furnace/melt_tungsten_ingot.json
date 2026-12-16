@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 7390,
+  "fluid_outputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_tungsten"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:tungsten_ingot"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 80
+}

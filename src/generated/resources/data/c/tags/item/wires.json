@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:copper_wire",
+    "syscore:aluminum_wire",
+    "syscore:tin_wire",
+    "syscore:lead_wire",
+    "syscore:nickel_wire",
+    "syscore:silver_wire",
+    "syscore:gold_wire",
+    "syscore:platinum_wire",
+    "syscore:palladium_wire",
+    "syscore:tungsten_wire",
+    "syscore:niobium_wire",
+    "syscore:tantalum_wire",
+    "syscore:molybdenum_wire",
+    "syscore:bismuth_wire"
+  ]
+}

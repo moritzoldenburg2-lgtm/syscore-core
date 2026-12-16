@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:copper_foil",
+    "syscore:aluminum_foil",
+    "syscore:tin_foil",
+    "syscore:magnesium_foil",
+    "syscore:silver_foil",
+    "syscore:gold_foil",
+    "syscore:platinum_foil",
+    "syscore:palladium_foil",
+    "syscore:tantalum_foil"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:boron_fiber",
+    "syscore:carbon_fiber"
+  ]
+}

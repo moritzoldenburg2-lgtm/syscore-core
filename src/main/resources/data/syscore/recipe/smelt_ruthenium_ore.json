@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:ruthenium_ore",
-  "result": {
-    "id": "syscore:ruthenium_ingot"
-  },
-  "experience": 0.7,
-  "cookingtime": 200
-}

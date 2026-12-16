@@ -294,8 +294,9 @@ class SysCoreEndToEndTest {
     @Test
     void addonExtensibilitySmokeTest() throws IOException {
         MaterialRegistry materials = new MaterialRegistry();
-        assertTrue(materials.enableMaterial("germanium", Set.of(MaterialForm.WAFER)));
-        assertTrue(materials.getByAtomicNumber(32).orElseThrow().forms().contains(MaterialForm.WAFER));
+        assertFalse(materials.isMaterialActive("gallium"));
+        assertTrue(materials.enableMaterial("gallium", Set.of(MaterialForm.WAFER)));
+        assertTrue(materials.getByAtomicNumber(31).orElseThrow().forms().contains(MaterialForm.WAFER));
 
         Tier1MachineLogic machine = new Tier1MachineLogic("asm_1", Tier1MachineType.ASSEMBLER);
         machine.setProcessModifier(new ProcessModifier(1.5, 0.85));

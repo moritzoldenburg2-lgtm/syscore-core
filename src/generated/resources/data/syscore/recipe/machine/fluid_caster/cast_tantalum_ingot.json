@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 800,
+  "fluid_inputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_tantalum"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:tantalum_ingot"
+    }
+  ],
+  "machine": "fluid_caster",
+  "ticks": 40
+}

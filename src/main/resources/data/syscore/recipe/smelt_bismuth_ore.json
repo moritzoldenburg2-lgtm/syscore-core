@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:bismuth_ore",
-  "result": {
-    "id": "syscore:bismuth_ingot"
-  },
-  "experience": 0.7,
-  "cookingtime": 200
-}

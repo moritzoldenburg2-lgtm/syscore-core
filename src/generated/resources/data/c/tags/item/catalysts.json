@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:nickel_catalyst_mesh",
+    "syscore:platinum_catalyst_mesh",
+    "syscore:palladium_catalyst_mesh"
+  ]
+}

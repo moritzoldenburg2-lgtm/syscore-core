@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "minecraft:stony_peaks",
+  "features": "syscore:ore_platinum_deep",
+  "step": "underground_ores"
+}

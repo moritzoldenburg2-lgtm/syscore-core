@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:copper_coil",
+    "syscore:nickel_coil",
+    "syscore:silver_coil",
+    "syscore:gold_coil",
+    "syscore:tungsten_coil",
+    "syscore:niobium_coil"
+  ]
+}

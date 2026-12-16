@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:smelting",
-  "ingredient": "syscore:americium_dust",
-  "result": {
-    "id": "syscore:americium_ingot"
-  },
-  "experience": 0.5,
-  "cookingtime": 200
-}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_mesh",
+    "syscore:copper_mesh"
+  ]
+}

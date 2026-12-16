@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1826,
+  "fluid_outputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_plutonium"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:plutonium_ingot"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 80
+}

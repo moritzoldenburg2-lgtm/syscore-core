@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:boron_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:boron_fiber"
+    }
+  ],
+  "machine": "extruder",
+  "ticks": 100
+}
