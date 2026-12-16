@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_jungle",
+  "biomes": "#syscore:has_ore/ore_coltan_jungle",
   "features": "syscore:ore_coltan_jungle",
   "step": "underground_ores"
 }

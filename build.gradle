@@ -175,3 +175,19 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// Automatically remove duplicate manual JEI / mezz_config jars from run/mods (already supplied via localRuntime)
+def cleanDuplicateRunMods = tasks.register('cleanDuplicateRunMods', Delete) {
+    delete fileTree(layout.projectDirectory.dir('run/mods')) {
+        include 'jei-*.jar', 'mezz_config-*.jar'
+    }
+}
+
+tasks.matching { it.name in ['runClient', 'runServer', 'runGameTestServer', 'runData'] }.configureEach {
+    dependsOn(cleanDuplicateRunMods)
+}
+
+tasks.matching { it.name in ['test', 'processResources'] }.configureEach {
+    mustRunAfter(tasks.matching { it.name == 'runData' })
+}
+

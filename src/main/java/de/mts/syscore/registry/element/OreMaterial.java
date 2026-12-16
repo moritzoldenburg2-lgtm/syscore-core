@@ -26,7 +26,7 @@ public enum OreMaterial {
             0.7f,
             new int[]{0x4A5568, 0x7A889E, 0xB0BED1, 0xDCE6F2, 0xF7FAFF},
             new WorldgenRule("ore_silver", 7, 6, 0.2f, "trapezoid", -40, 48),
-            List.of(new BiomeBoostRule("ore_silver_mountain", List.of("#minecraft:is_mountain", "minecraft:meadow"), 8, 4, 0.2f, "trapezoid", 16, 112))
+            List.of(new BiomeBoostRule("ore_silver_mountain", List.of("#minecraft:is_mountain"), 8, 4, 0.2f, "trapezoid", 16, 112))
     ),
 
     BISMUTH(

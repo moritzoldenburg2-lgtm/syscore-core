@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_ocean",
-  "features": "syscore:ore_monazite_placer",
-  "step": "underground_ores"
-}

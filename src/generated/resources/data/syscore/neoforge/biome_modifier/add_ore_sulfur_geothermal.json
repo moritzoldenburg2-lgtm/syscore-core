@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "minecraft:dripstone_caves",
+  "biomes": "#syscore:has_ore/ore_sulfur_geothermal",
   "features": "syscore:ore_sulfur_geothermal",
   "step": "underground_ores"
 }

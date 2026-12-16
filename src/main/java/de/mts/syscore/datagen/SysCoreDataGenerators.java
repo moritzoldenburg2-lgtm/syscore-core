@@ -32,6 +32,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -278,24 +279,28 @@ public final class SysCoreDataGenerators {
         @Override
         public CompletableFuture<?> run(CachedOutput cache) {
             List<CompletableFuture<?>> futures = new ArrayList<>();
-            JsonArray overworldFeatures = new JsonArray();
+            Set<String> registeredModifierFeatures = new LinkedHashSet<>();
+            Set<String> sortedNativeFeatures = new TreeSet<>();
 
             for (OreMaterial ore : OreMaterial.values()) {
                 OreMaterial.WorldgenRule base = ore.baseWorldgen();
                 futures.add(saveConfiguredOreFeature(cache, base.featureId(), ore, base.veinSize(), base.airDiscardChance()));
                 futures.add(savePlacedOreFeature(cache, base.featureId(), base.countPerChunk(), base.distribution(), base.minY(), base.maxY()));
-                overworldFeatures.add("syscore:" + base.featureId());
+                String baseId = "syscore:" + base.featureId();
+                registerUniqueModifierFeature(registeredModifierFeatures, baseId);
+                sortedNativeFeatures.add(baseId);
 
                 for (OreMaterial.BiomeBoostRule boost : ore.biomeBoosts()) {
                     futures.add(saveConfiguredOreFeature(cache, boost.featureId(), ore, boost.veinSize(), boost.airDiscardChance()));
                     futures.add(savePlacedOreFeature(cache, boost.featureId(), boost.countPerChunk(), boost.distribution(), boost.minY(), boost.maxY()));
-
-                    // Split #tag selectors vs direct biome IDs so every HolderSet JSON is 100% valid
-                    emitBoostBiomeModifiers(cache, futures, boost);
+                    registerUniqueModifierFeature(registeredModifierFeatures, "syscore:" + boost.featureId());
+                    emitBoostBiomeModifierAndTag(cache, futures, boost);
                 }
             }
 
-            // Master Overworld BiomeModifier for all 7 Native Elemental Ores
+            // Master Overworld BiomeModifier for all 7 Native Elemental Ores (deterministically sorted)
+            JsonArray overworldFeatures = new JsonArray();
+            sortedNativeFeatures.forEach(overworldFeatures::add);
             JsonObject overworldBm = new JsonObject();
             overworldBm.addProperty("type", "neoforge:add_features");
             overworldBm.addProperty("biomes", "#minecraft:is_overworld");
@@ -305,20 +310,25 @@ public final class SysCoreDataGenerators {
                     root.resolve("data/syscore/neoforge/biome_modifier/add_native_overworld_ores.json")));
 
             // Pillar 1: All 13 Compound Mineral Ores + 1 Evaporite Deposit + Biome Boosts
-            JsonArray compoundOverworldFeatures = new JsonArray();
+            Set<String> sortedCompoundFeatures = new TreeSet<>();
             for (CompoundMineral min : CompoundMineral.values()) {
                 OreMaterial.WorldgenRule base = min.baseWorldgen();
                 futures.add(saveConfiguredCompoundFeature(cache, base.featureId(), min, base.veinSize(), base.airDiscardChance()));
                 futures.add(savePlacedOreFeature(cache, base.featureId(), base.countPerChunk(), base.distribution(), base.minY(), base.maxY()));
-                compoundOverworldFeatures.add("syscore:" + base.featureId());
+                String baseId = "syscore:" + base.featureId();
+                registerUniqueModifierFeature(registeredModifierFeatures, baseId);
+                sortedCompoundFeatures.add(baseId);
 
                 for (OreMaterial.BiomeBoostRule boost : min.biomeBoosts()) {
                     futures.add(saveConfiguredCompoundFeature(cache, boost.featureId(), min, boost.veinSize(), boost.airDiscardChance()));
                     futures.add(savePlacedOreFeature(cache, boost.featureId(), boost.countPerChunk(), boost.distribution(), boost.minY(), boost.maxY()));
-                    emitBoostBiomeModifiers(cache, futures, boost);
+                    registerUniqueModifierFeature(registeredModifierFeatures, "syscore:" + boost.featureId());
+                    emitBoostBiomeModifierAndTag(cache, futures, boost);
                 }
             }
 
+            JsonArray compoundOverworldFeatures = new JsonArray();
+            sortedCompoundFeatures.forEach(compoundOverworldFeatures::add);
             JsonObject compoundBm = new JsonObject();
             compoundBm.addProperty("type", "neoforge:add_features");
             compoundBm.addProperty("biomes", "#minecraft:is_overworld");
@@ -330,40 +340,37 @@ public final class SysCoreDataGenerators {
             return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
         }
 
-        private void emitBoostBiomeModifiers(
+        private static void registerUniqueModifierFeature(Set<String> seen, String placedFeatureId) {
+            if (!seen.add(placedFeatureId)) {
+                throw new IllegalStateException("Duplicate PlacedFeature reference across BiomeModifiers (would cause FeatureSorter cycle): " + placedFeatureId);
+            }
+        }
+
+        /**
+         * Emits a deduplicated biome tag {@code #syscore:has_ore/<featureId>} and strictly ONE
+         * {@code neoforge:add_features} modifier referencing that tag. This guarantees that even when
+         * multiple selectors overlap on a Vanilla or modded biome (e.g. {@code #minecraft:is_mountain}
+         * and {@code minecraft:meadow}), the {@code PlacedFeature} is injected at most once per biome.
+         */
+        private void emitBoostBiomeModifierAndTag(
                 CachedOutput cache, List<CompletableFuture<?>> futures, OreMaterial.BiomeBoostRule boost
         ) {
-            List<String> tagSelectors = boost.biomeSelectors().stream().filter(s -> s.startsWith("#")).toList();
-            List<String> directBiomes = boost.biomeSelectors().stream().filter(s -> !s.startsWith("#")).toList();
+            Set<String> sortedSelectors = new TreeSet<>(boost.biomeSelectors());
+            JsonArray tagValues = new JsonArray();
+            sortedSelectors.forEach(tagValues::add);
 
-            int tagIdx = 0;
-            for (String tagSel : tagSelectors) {
-                String suffix = tagSelectors.size() > 1 ? "_tag" + (++tagIdx) : (directBiomes.isEmpty() ? "" : "_tag");
-                JsonObject bm = new JsonObject();
-                bm.addProperty("type", "neoforge:add_features");
-                bm.addProperty("biomes", tagSel);
-                bm.addProperty("features", "syscore:" + boost.featureId());
-                bm.addProperty("step", "underground_ores");
-                futures.add(DataProvider.saveStable(cache, bm,
-                        root.resolve("data/syscore/neoforge/biome_modifier/add_" + boost.featureId() + suffix + ".json")));
-            }
+            JsonObject biomeTag = new JsonObject();
+            biomeTag.add("values", tagValues);
+            futures.add(DataProvider.saveStable(cache, biomeTag,
+                    root.resolve("data/syscore/tags/worldgen/biome/has_ore/" + boost.featureId() + ".json")));
 
-            if (!directBiomes.isEmpty()) {
-                String suffix = tagSelectors.isEmpty() ? "" : "_biomes";
-                JsonObject bm = new JsonObject();
-                bm.addProperty("type", "neoforge:add_features");
-                if (directBiomes.size() == 1) {
-                    bm.addProperty("biomes", directBiomes.get(0));
-                } else {
-                    JsonArray arr = new JsonArray();
-                    directBiomes.forEach(arr::add);
-                    bm.add("biomes", arr);
-                }
-                bm.addProperty("features", "syscore:" + boost.featureId());
-                bm.addProperty("step", "underground_ores");
-                futures.add(DataProvider.saveStable(cache, bm,
-                        root.resolve("data/syscore/neoforge/biome_modifier/add_" + boost.featureId() + suffix + ".json")));
-            }
+            JsonObject bm = new JsonObject();
+            bm.addProperty("type", "neoforge:add_features");
+            bm.addProperty("biomes", "#syscore:has_ore/" + boost.featureId());
+            bm.addProperty("features", "syscore:" + boost.featureId());
+            bm.addProperty("step", "underground_ores");
+            futures.add(DataProvider.saveStable(cache, bm,
+                    root.resolve("data/syscore/neoforge/biome_modifier/add_" + boost.featureId() + ".json")));
         }
 
         private CompletableFuture<?> saveConfiguredOreFeature(

@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "minecraft:dripstone_caves",
+  "biomes": "#syscore:has_ore/ore_cinnabar_hydrothermal",
   "features": "syscore:ore_cinnabar_hydrothermal",
   "step": "underground_ores"
 }

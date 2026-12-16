@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_badlands",
+  "biomes": "#syscore:has_ore/ore_monazite_placer",
   "features": "syscore:ore_monazite_placer",
   "step": "underground_ores"
 }

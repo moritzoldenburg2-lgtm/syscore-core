@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_mountain",
+  "biomes": "#syscore:has_ore/ore_graphite_mountain",
   "features": "syscore:ore_graphite_mountain",
   "step": "underground_ores"
 }

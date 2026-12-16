@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_beach",
+  "biomes": "#syscore:has_ore/ore_ilmenite_coastal",
   "features": "syscore:ore_ilmenite_coastal",
   "step": "underground_ores"
 }

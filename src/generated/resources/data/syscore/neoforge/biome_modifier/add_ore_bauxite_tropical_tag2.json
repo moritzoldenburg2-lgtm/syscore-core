@@ -1,6 +1,0 @@
-{
-  "type": "neoforge:add_features",
-  "biomes": "#minecraft:is_savanna",
-  "features": "syscore:ore_bauxite_tropical",
-  "step": "underground_ores"
-}
