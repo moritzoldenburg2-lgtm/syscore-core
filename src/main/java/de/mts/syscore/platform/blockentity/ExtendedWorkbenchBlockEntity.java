@@ -125,6 +125,54 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         return amount - remaining;
     }
 
+    public static final int PRESET_COUNT = 8;
+    private final String[][] savedPresets = new String[PRESET_COUNT][GRID_SIZE];
+
+    public void savePreset(int presetIndex) {
+        if (presetIndex < 0 || presetIndex >= PRESET_COUNT) {
+            return;
+        }
+        for (int i = 0; i < GRID_SIZE; i++) {
+            ItemResource res = craftingGrid.getResource(i);
+            int amt = (int) craftingGrid.getAmountAsLong(i);
+            if (!res.isEmpty() && amt > 0) {
+                savedPresets[presetIndex][i] = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(res.getItem()).toString();
+            } else {
+                savedPresets[presetIndex][i] = "";
+            }
+        }
+        setChanged();
+    }
+
+    public String[] getPreset(int presetIndex) {
+        if (presetIndex < 0 || presetIndex >= PRESET_COUNT) {
+            return new String[GRID_SIZE];
+        }
+        return savedPresets[presetIndex];
+    }
+
+    public boolean hasPreset(int presetIndex) {
+        if (presetIndex < 0 || presetIndex >= PRESET_COUNT) {
+            return false;
+        }
+        for (String id : savedPresets[presetIndex]) {
+            if (id != null && !id.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int getPresetMask() {
+        int mask = 0;
+        for (int i = 0; i < PRESET_COUNT; i++) {
+            if (hasPreset(i)) {
+                mask |= (1 << i);
+            }
+        }
+        return mask;
+    }
+
     @Override
     public Component getDisplayName() {
         return Component.translatable("block.syscore.extended_workbench");
@@ -142,11 +190,27 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         craftingGrid.serialize(output.child("CraftingGrid"));
+        for (int p = 0; p < PRESET_COUNT; p++) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < GRID_SIZE; i++) {
+                if (i > 0) sb.append(',');
+                sb.append(savedPresets[p][i] == null ? "" : savedPresets[p][i]);
+            }
+            output.putString("Preset_" + p, sb.toString());
+        }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         input.child("CraftingGrid").ifPresent(craftingGrid::deserialize);
+        for (int p = 0; p < PRESET_COUNT; p++) {
+            String raw = input.getStringOr("Preset_" + p, "");
+            String[] parts = raw.split(",", -1);
+            for (int i = 0; i < GRID_SIZE; i++) {
+                savedPresets[p][i] = i < parts.length ? parts[i] : "";
+            }
+        }
     }
 }
+

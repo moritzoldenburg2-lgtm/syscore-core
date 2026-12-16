@@ -57,10 +57,12 @@ class AssetIntegrityTest {
             JsonObject bs = parseJson(bsPath);
             assertTrue(bs.has("variants"), "Blockstate missing variants: " + blockId);
             JsonObject variants = bs.getAsJsonObject("variants");
-            assertTrue(variants.has("active=false,locked=false"));
-            assertTrue(variants.has("active=true,locked=false"));
-            assertTrue(variants.has("active=false,locked=true"));
-            assertTrue(variants.has("active=true,locked=true"));
+            for (String facing : List.of("north", "east", "south", "west")) {
+                assertTrue(variants.has("active=false,facing=" + facing + ",locked=false"));
+                assertTrue(variants.has("active=true,facing=" + facing + ",locked=false"));
+                assertTrue(variants.has("active=false,facing=" + facing + ",locked=true"));
+                assertTrue(variants.has("active=true,facing=" + facing + ",locked=true"));
+            }
         }
     }
 

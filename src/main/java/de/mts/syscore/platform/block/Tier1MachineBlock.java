@@ -52,6 +52,22 @@ public class Tier1MachineBlock extends AbstractSysCoreBlock {
     }
 
     @Override
+    public @Nullable <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+            Level level,
+            BlockState state,
+            BlockEntityType<T> type
+    ) {
+        if (level.isClientSide() || type != blockEntityType.get()) {
+            return null;
+        }
+        return (lvl, pos, st, be) -> {
+            if (be instanceof Tier1MachineBlockEntity machineBe) {
+                machineBe.serverTick();
+            }
+        };
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof Tier1MachineBlockEntity machineBe) {
             player.openMenu(machineBe);
@@ -59,3 +75,4 @@ public class Tier1MachineBlock extends AbstractSysCoreBlock {
         return InteractionResult.SUCCESS;
     }
 }
+

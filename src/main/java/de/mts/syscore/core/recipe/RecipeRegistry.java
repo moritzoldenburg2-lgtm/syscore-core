@@ -149,5 +149,44 @@ public class RecipeRegistry {
                 Map.of("syscore:copper_wire", 4, "syscore:silicon_ingot", 1),
                 Map.of("syscore:copper_data_cable", 4), 100, 2000.0
         ));
+
+        // Additional Tier-1 material processing chains (SysCore + Vanilla inputs)
+        register(new BlueprintRecipe("syscore:crusher/raw_iron_to_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("minecraft:raw_iron", 1), Map.of("syscore:iron_dust", 2), 100, 1200.0));
+        register(new BlueprintRecipe("syscore:crusher/raw_copper_to_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("minecraft:raw_copper", 1), Map.of("syscore:copper_dust", 2), 100, 1200.0));
+        register(new BlueprintRecipe("syscore:crusher/raw_gold_to_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("minecraft:raw_gold", 1), Map.of("syscore:gold_dust", 2), 100, 1200.0));
+        register(new BlueprintRecipe("syscore:crusher/gold_ore_to_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("syscore:gold_ore", 1), Map.of("syscore:gold_dust", 2), 100, 1200.0));
+        register(new BlueprintRecipe("syscore:crusher/zinc_ore_to_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("syscore:zinc_ore", 1), Map.of("syscore:zinc_dust", 2), 100, 1200.0));
+        register(new BlueprintRecipe("syscore:crusher/aluminum_ore_to_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("syscore:aluminum_ore", 1), Map.of("syscore:aluminum_dust", 2), 100, 1200.0));
+        register(new BlueprintRecipe("syscore:crusher/sulfur_ore_to_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("syscore:sulfur_ore", 1), Map.of("syscore:sulfur_dust", 2), 80, 1000.0));
+        register(new BlueprintRecipe("syscore:crusher/coal_to_carbon_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("minecraft:coal", 1), Map.of("syscore:carbon_dust", 1), 80, 1000.0));
+        register(new BlueprintRecipe("syscore:crusher/quartz_to_silicon_dust", "crusher", SysCoreConstants.MOD_ID, 0, Map.of("minecraft:quartz", 1), Map.of("syscore:silicon_dust", 1), 80, 1200.0));
+
+        register(new BlueprintRecipe("syscore:plate_bender/vanilla_iron_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("minecraft:iron_ingot", 1), Map.of("syscore:iron_plate", 1), 80, 1600.0));
+        register(new BlueprintRecipe("syscore:plate_bender/vanilla_copper_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("minecraft:copper_ingot", 1), Map.of("syscore:copper_plate", 1), 80, 1600.0));
+        register(new BlueprintRecipe("syscore:plate_bender/gold_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("syscore:gold_ingot", 1), Map.of("syscore:gold_plate", 1), 80, 1600.0));
+        register(new BlueprintRecipe("syscore:plate_bender/aluminum_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("syscore:aluminum_ingot", 1), Map.of("syscore:aluminum_plate", 1), 80, 1600.0));
+        register(new BlueprintRecipe("syscore:plate_bender/tin_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("syscore:tin_ingot", 1), Map.of("syscore:tin_plate", 1), 80, 1600.0));
+        register(new BlueprintRecipe("syscore:plate_bender/zinc_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("syscore:zinc_ingot", 1), Map.of("syscore:zinc_plate", 1), 80, 1600.0));
+        register(new BlueprintRecipe("syscore:plate_bender/bronze_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("syscore:bronze_ingot", 1), Map.of("syscore:bronze_plate", 1), 90, 1600.0));
+        register(new BlueprintRecipe("syscore:plate_bender/brass_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("syscore:brass_ingot", 1), Map.of("syscore:brass_plate", 1), 90, 1600.0));
+        register(new BlueprintRecipe("syscore:plate_bender/carbon_plate", "plate_bender", SysCoreConstants.MOD_ID, 0, Map.of("syscore:carbon_dust", 2), Map.of("syscore:carbon_plate", 1), 100, 1800.0));
+
+        register(new BlueprintRecipe("syscore:wiremill/vanilla_copper_wire", "wiremill", SysCoreConstants.MOD_ID, 0, Map.of("minecraft:copper_ingot", 1), Map.of("syscore:copper_wire", 2), 80, 1400.0));
+        register(new BlueprintRecipe("syscore:wiremill/iron_wire", "wiremill", SysCoreConstants.MOD_ID, 0, Map.of("syscore:iron_ingot", 1), Map.of("syscore:iron_wire", 2), 80, 1400.0));
+        register(new BlueprintRecipe("syscore:wiremill/tin_wire", "wiremill", SysCoreConstants.MOD_ID, 0, Map.of("syscore:tin_ingot", 1), Map.of("syscore:tin_wire", 2), 80, 1400.0));
+        register(new BlueprintRecipe("syscore:wiremill/steel_wire", "wiremill", SysCoreConstants.MOD_ID, 0, Map.of("syscore:steel_ingot", 1), Map.of("syscore:steel_wire", 2), 90, 1600.0));
+
+        register(new BlueprintRecipe("syscore:electric_furnace/gold_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0, Map.of("syscore:gold_dust", 1), Map.of("syscore:gold_ingot", 1), 100, 2400.0));
+        register(new BlueprintRecipe("syscore:electric_furnace/tin_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0, Map.of("syscore:tin_dust", 1), Map.of("syscore:tin_ingot", 1), 100, 2400.0));
+        register(new BlueprintRecipe("syscore:electric_furnace/zinc_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0, Map.of("syscore:zinc_dust", 1), Map.of("syscore:zinc_ingot", 1), 100, 2400.0));
+        register(new BlueprintRecipe("syscore:electric_furnace/aluminum_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0, Map.of("syscore:aluminum_dust", 1), Map.of("syscore:aluminum_ingot", 1), 100, 2400.0));
+        register(new BlueprintRecipe("syscore:electric_furnace/silicon_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0, Map.of("syscore:silicon_dust", 1), Map.of("syscore:silicon_ingot", 1), 100, 2400.0));
+        register(new BlueprintRecipe("syscore:electric_furnace/bronze_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0, Map.of("syscore:bronze_dust", 1), Map.of("syscore:bronze_ingot", 1), 100, 2400.0));
+        register(new BlueprintRecipe("syscore:electric_furnace/brass_ingot", "electric_furnace", SysCoreConstants.MOD_ID, 0, Map.of("syscore:brass_dust", 1), Map.of("syscore:brass_ingot", 1), 100, 2400.0));
+
+        register(new BlueprintRecipe("syscore:assembler/silicon_wafer", "assembler", SysCoreConstants.MOD_ID, 0, Map.of("syscore:silicon_ingot", 1), Map.of("syscore:silicon_wafer", 2), 120, 2000.0));
+        register(new BlueprintRecipe("syscore:assembler/bronze_dust", "assembler", SysCoreConstants.MOD_ID, 0, Map.of("syscore:copper_dust", 3, "syscore:tin_dust", 1), Map.of("syscore:bronze_dust", 4), 100, 1800.0));
+        register(new BlueprintRecipe("syscore:assembler/brass_dust", "assembler", SysCoreConstants.MOD_ID, 0, Map.of("syscore:copper_dust", 3, "syscore:zinc_dust", 1), Map.of("syscore:brass_dust", 4), 100, 1800.0));
     }
 }
+

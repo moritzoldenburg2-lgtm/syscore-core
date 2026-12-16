@@ -154,6 +154,73 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     }
 
     @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (blockEntity == null) {
+            return false;
+        }
+        // Buttons 0..7 = Load preset 1..8 (pulls ingredients from adjacent chests or player inventory)
+        if (id >= 0 && id < ExtendedWorkbenchBlockEntity.PRESET_COUNT) {
+            loadPresetIntoGrid(player, id);
+            return true;
+        }
+        // Buttons 8..15 = Save current grid to preset 1..8
+        if (id >= 8 && id < 8 + ExtendedWorkbenchBlockEntity.PRESET_COUNT) {
+            blockEntity.savePreset(id - 8);
+            return true;
+        }
+        return false;
+    }
+
+    private void loadPresetIntoGrid(Player player, int presetIndex) {
+        String[] pattern = blockEntity.getPreset(presetIndex);
+        // Return existing grid items to player inventory first
+        for (int i = 0; i < GRID_SLOTS; i++) {
+            ItemResource existing = craftingGrid.getResource(i);
+            int amt = (int) craftingGrid.getAmountAsLong(i);
+            if (!existing.isEmpty() && amt > 0) {
+                ItemStack stack = existing.toStack(amt);
+                if (!player.getInventory().add(stack)) {
+                    player.drop(stack, false);
+                }
+                craftingGrid.set(i, ItemResource.EMPTY, 0);
+            }
+        }
+        // Pull 1 item per pattern slot from adjacent inventories first, then player inventory
+        for (int i = 0; i < GRID_SLOTS; i++) {
+            String itemId = pattern[i];
+            if (itemId == null || itemId.isEmpty()) {
+                continue;
+            }
+            net.minecraft.resources.Identifier parsed = net.minecraft.resources.Identifier.tryParse(itemId);
+            if (parsed == null) {
+                continue;
+            }
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(parsed);
+            if (item == net.minecraft.world.item.Items.AIR) {
+                continue;
+            }
+            ItemResource wanted = ItemResource.of(item);
+            boolean acquired = blockEntity.pullFromAdjacent(wanted, 1) == 1;
+            if (!acquired) {
+                // Fallback to player inventory
+                for (int pSlot = 0; pSlot < player.getInventory().getContainerSize(); pSlot++) {
+                    ItemStack pStack = player.getInventory().getItem(pSlot);
+                    if (!pStack.isEmpty() && pStack.getItem() == item) {
+                        pStack.shrink(1);
+                        acquired = true;
+                        break;
+                    }
+                }
+            }
+            if (acquired) {
+                craftingGrid.set(i, wanted, 1);
+            }
+        }
+        blockEntity.setChanged();
+        updateCraftingResult();
+    }
+
+    @Override
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack result = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
@@ -192,4 +259,5 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         return true;
     }
 }
+
 

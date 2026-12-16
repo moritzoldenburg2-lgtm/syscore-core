@@ -142,6 +142,129 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity implemen
         setChanged();
     }
 
+    /**
+     * Advances active Tier-1 recipe processing on the server using Tier1MachineLogic.advanceWork()
+     * with cached Zero-Tick frequency speed/efficiency factors.
+     */
+    public void serverTick() {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        if (lastVoltageV < 360.0 || lockoutReason != LockoutReason.NONE || !logic.isEnabled()) {
+            return;
+        }
+        java.util.Map<String, Integer> inputs = collectInputCounts();
+        java.util.Map<String, Integer> outputs = new java.util.LinkedHashMap<>();
+        MachineState prev = logic.getMachineState();
+
+        boolean completed = logic.advanceWork(1.0, inputs, outputs, de.mts.syscore.core.recipe.RecipeRegistry.getInstance());
+        this.machineState = logic.getMachineState();
+
+        if (completed && !outputs.isEmpty()) {
+            java.util.Optional<de.mts.syscore.core.recipe.BlueprintRecipe> finished =
+                    de.mts.syscore.core.recipe.RecipeRegistry.getInstance().findBestMatch(
+                            machineType.getId(),
+                            collectInputCounts(),
+                            logic.getAssignedRecipeId()
+                    );
+            if (finished.isPresent() && canFitOutputs(finished.get())) {
+                consumeRecipeInputs(finished.get());
+                insertRecipeOutputs(finished.get());
+                setChanged();
+            }
+        }
+        if (prev != this.machineState) {
+            updateBlockStateFlags(this.machineState == MachineState.RUNNING, this.lockoutReason != LockoutReason.NONE);
+            setChanged();
+        }
+    }
+
+    private java.util.Map<String, Integer> collectInputCounts() {
+        java.util.Map<String, Integer> map = new java.util.HashMap<>();
+        for (int i = 0; i < 2; i++) {
+            ItemResource res = inventory.getResource(i);
+            int amt = (int) inventory.getAmountAsLong(i);
+            if (!res.isEmpty() && amt > 0) {
+                String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(res.getItem()).toString();
+                map.merge(id, amt, Integer::sum);
+            }
+        }
+        return map;
+    }
+
+    private boolean canFitOutputs(de.mts.syscore.core.recipe.BlueprintRecipe recipe) {
+        for (var entry : recipe.itemOutputs().entrySet()) {
+            net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(entry.getKey());
+            if (id == null) {
+                return false;
+            }
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(id);
+            if (item == net.minecraft.world.item.Items.AIR) {
+                return false;
+            }
+            int needed = entry.getValue();
+            boolean fits = false;
+            for (int slot = 2; slot < SLOT_COUNT; slot++) {
+                ItemResource existing = inventory.getResource(slot);
+                int count = (int) inventory.getAmountAsLong(slot);
+                if (existing.isEmpty() || (existing.getItem() == item && count + needed <= 64)) {
+                    fits = true;
+                    break;
+                }
+            }
+            if (!fits) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void consumeRecipeInputs(de.mts.syscore.core.recipe.BlueprintRecipe recipe) {
+        for (var entry : recipe.itemInputs().entrySet()) {
+            int remaining = entry.getValue();
+            for (int i = 0; i < 2 && remaining > 0; i++) {
+                ItemResource res = inventory.getResource(i);
+                int amt = (int) inventory.getAmountAsLong(i);
+                if (!res.isEmpty() && amt > 0) {
+                    String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(res.getItem()).toString();
+                    if (id.equals(entry.getKey())) {
+                        int take = Math.min(amt, remaining);
+                        int next = amt - take;
+                        inventory.set(i, next > 0 ? res : ItemResource.EMPTY, next);
+                        remaining -= take;
+                    }
+                }
+            }
+        }
+    }
+
+    private void insertRecipeOutputs(de.mts.syscore.core.recipe.BlueprintRecipe recipe) {
+        for (var entry : recipe.itemOutputs().entrySet()) {
+            net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(entry.getKey());
+            if (id == null) {
+                continue;
+            }
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(id);
+            if (item == net.minecraft.world.item.Items.AIR) {
+                continue;
+            }
+            ItemResource outRes = ItemResource.of(item);
+            int remaining = entry.getValue();
+            for (int slot = 2; slot < SLOT_COUNT && remaining > 0; slot++) {
+                ItemResource existing = inventory.getResource(slot);
+                int count = (int) inventory.getAmountAsLong(slot);
+                if (existing.isEmpty()) {
+                    inventory.set(slot, outRes, remaining);
+                    remaining = 0;
+                } else if (existing.getItem() == item && count < 64) {
+                    int add = Math.min(64 - count, remaining);
+                    inventory.set(slot, outRes, count + add);
+                    remaining -= add;
+                }
+            }
+        }
+    }
+
     @Override
     public Component getDisplayName() {
         return Component.translatable("block.syscore." + machineType.getId());

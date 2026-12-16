@@ -58,6 +58,7 @@ public final class ArVisionClientRenderer {
 
         HitResult hit = mc.hitResult;
         if (!(hit instanceof BlockHitResult blockHit) || hit.getType() != HitResult.Type.BLOCK) {
+            clearState();
             return;
         }
 
@@ -66,6 +67,7 @@ public final class ArVisionClientRenderer {
 
         MultiblockPattern matchedPattern = findPatternForController(hitBlockId);
         if (matchedPattern == null) {
+            clearState();
             return;
         }
 
@@ -92,6 +94,12 @@ public final class ArVisionClientRenderer {
         }
     }
 
+    private static void clearState() {
+        lastValidationResult = null;
+        lastControllerPos = null;
+        lastPatternId = null;
+    }
+
     /**
      * Renders a compact SysCore CI AR HUD panel while wearing AR Goggles and aiming at a Multiblock Controller.
      */
@@ -104,19 +112,7 @@ public final class ArVisionClientRenderer {
             return;
         }
         var font = mc.font;
-        int x = 10;
-        int y = 10;
-        int w = 188;
-        int h = lastValidationResult.valid() ? 48 : 62;
-
-        de.mts.syscore.platform.client.ui.SysCoreUiTheme.drawIndustrialFrame(gui, x, y, w, h);
-        gui.text(font, "AR VISION // " + lastPatternId, x + 8, y + 8, de.mts.syscore.platform.client.ui.SysCoreUiTheme.ACCENT_CYAN, false);
-
-        int statusColor = lastValidationResult.valid()
-                ? de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_OK
-                : (!lastValidationResult.wrongBlockPositions().isEmpty()
-                        ? de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_LOCKOUT
-                        : de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_WARN);
+        String header = "AR VISION // " + lastPatternId;
         String statusText = lastValidationResult.valid()
                 ? "STATUS: STRUCTURE VALID"
                 : String.format(
@@ -126,14 +122,34 @@ public final class ArVisionClientRenderer {
                         lastValidationResult.missingPositions().size(),
                         lastValidationResult.wrongBlockPositions().size()
                 );
+        net.minecraft.network.chat.Component hint = net.minecraft.network.chat.Component.translatable("ui.syscore.ar.autobuild_hint");
+
+        int maxTextW = Math.max(font.width(header), font.width(statusText));
+        if (!lastValidationResult.valid()) {
+            maxTextW = Math.max(maxTextW, font.width(hint));
+        }
+
+        int x = 10;
+        int y = 10;
+        int w = Math.max(196, maxTextW + 18);
+        int h = lastValidationResult.valid() ? 42 : 56;
+
+        de.mts.syscore.platform.client.ui.SysCoreUiTheme.drawIndustrialFrame(gui, x, y, w, h);
+        gui.text(font, header, x + 8, y + 8, de.mts.syscore.platform.client.ui.SysCoreUiTheme.ACCENT_CYAN, false);
+
+        int statusColor = lastValidationResult.valid()
+                ? de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_OK
+                : (!lastValidationResult.wrongBlockPositions().isEmpty()
+                        ? de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_LOCKOUT
+                        : de.mts.syscore.platform.client.ui.SysCoreUiTheme.LED_WARN);
         gui.text(font, statusText, x + 8, y + 22, statusColor, false);
 
         if (!lastValidationResult.valid()) {
             gui.text(
                     font,
-                    net.minecraft.network.chat.Component.translatable("ui.syscore.ar.autobuild_hint"),
+                    hint,
                     x + 8,
-                    y + 38,
+                    y + 36,
                     de.mts.syscore.platform.client.ui.SysCoreUiTheme.TEXT_MUTED,
                     false
             );
