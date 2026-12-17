@@ -43,7 +43,7 @@ public class ManualReloadListener implements ResourceManagerReloadListener {
                 while ((read = reader.read(buf)) != -1) {
                     sb.append(buf, 0, read);
                 }
-                registry.loadFromJson(langCode, sb.toString());
+                registry.loadFromJson(langCode, sb.toString(), id.getNamespace());
             } catch (IOException | RuntimeException ignored) {
                 // Ignore malformed optional manual chapter so reload stays resilient
             }

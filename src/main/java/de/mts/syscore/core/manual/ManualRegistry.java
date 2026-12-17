@@ -51,6 +51,14 @@ public class ManualRegistry {
     }
 
     public void loadFromJson(String langCode, String jsonContent) {
+        loadFromJson(langCode, jsonContent, "syscore");
+    }
+
+    /**
+     * Loads a chapter; {@code defaultNamespace} (the resource-pack namespace of the file) is used when the
+     * JSON has no explicit {@code namespace}, so add-on chapters never collide with core chapter ids.
+     */
+    public void loadFromJson(String langCode, String jsonContent, String defaultNamespace) {
         Objects.requireNonNull(langCode, "langCode");
         Objects.requireNonNull(jsonContent, "jsonContent");
         JsonObject root = GSON.fromJson(jsonContent, JsonObject.class);
@@ -58,7 +66,7 @@ public class ManualRegistry {
             throw new IllegalArgumentException("Invalid empty manual JSON");
         }
         String chapterId = requireString(root, "chapterId");
-        String namespace = root.has("namespace") ? root.get("namespace").getAsString() : "syscore";
+        String namespace = root.has("namespace") ? root.get("namespace").getAsString() : defaultNamespace;
         int sortOrder = root.has("sortOrder") ? root.get("sortOrder").getAsInt() : 0;
         String title = requireString(root, "title");
         String category = root.has("category") ? root.get("category").getAsString() : "general";

@@ -51,6 +51,17 @@ public class WrenchItem extends CraftingToolItem {
         Player player = context.getPlayer();
         BlockState state = level.getBlockState(pos);
 
+        if (player != null) {
+            de.mts.syscore.api.tool.ToolAction action = player.isShiftKeyDown()
+                    ? de.mts.syscore.api.tool.ToolAction.WRENCH_DISMANTLE
+                    : de.mts.syscore.api.tool.ToolAction.CONFIGURE;
+            InteractionResult dispatched = de.mts.syscore.api.platform.ToolInteractions.dispatch(
+                    new de.mts.syscore.api.tool.ToolContext(level, pos, context.getClickedFace(), player,
+                            context.getItemInHand(), action));
+            if (dispatched != InteractionResult.PASS) {
+                return dispatched;
+            }
+        }
         if (!(state.getBlock() instanceof AbstractSysCoreBlock)) {
             return InteractionResult.PASS;
         }

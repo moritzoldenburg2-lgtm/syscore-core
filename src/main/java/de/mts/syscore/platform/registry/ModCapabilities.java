@@ -126,6 +126,18 @@ public final class ModCapabilities {
                 (be, side) -> be
         );
 
+        // Stable add-on capabilities (POWER_ENDPOINT / POWER_SOURCE / TELEMETRY_PROVIDER)
+        de.mts.syscore.platform.power.PowerCapabilityAdapters.registerSource(event,
+                ModBlockEntities.COAL_ALTERNATOR_230V.get(), de.mts.syscore.api.power.SourcePriority.BASE_GENERATION);
+        de.mts.syscore.platform.power.PowerCapabilityAdapters.registerSource(event,
+                ModBlockEntities.CREATIVE_POWER_SOURCE.get(), de.mts.syscore.api.power.SourcePriority.BASE_GENERATION);
+        de.mts.syscore.platform.power.PowerCapabilityAdapters.registerSource(event,
+                ModBlockEntities.FE_AC_INVERTER.get(), de.mts.syscore.api.power.SourcePriority.FE_INFEED);
+        de.mts.syscore.platform.power.PowerCapabilityAdapters.registerEndpoint(event, ModBlockEntities.WATER_PUMP.get());
+        de.mts.syscore.platform.power.PowerCapabilityAdapters.registerEndpoint(event, ModBlockEntities.TIER1_MACHINE.get());
+        de.mts.syscore.platform.power.PowerCapabilityAdapters.registerEndpoint(event, ModBlockEntities.PROCESS_MACHINE.get());
+        de.mts.syscore.platform.power.PowerCapabilityAdapters.registerEndpoint(event, ModBlockEntities.AUTOCRAFTER.get());
+
         // DATA_NODE (1 Gbps P2P Copper, Cable Tray, 4-Port Switch, Machine Endpoints)
         event.registerBlockEntity(
                 SysCoreCapabilities.DATA_NODE,

@@ -263,7 +263,9 @@ public class CableTrayBlock extends AbstractSysCoreBlock {
             return InteractionResult.SUCCESS;
         }
 
-        CableMedia media = stack.is(ModItems.POWER_CABLE_230V.get())
+        net.minecraft.resources.Identifier stackId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        boolean registeredCable = de.mts.syscore.api.conduit.CableTrayRegistry.isPowerCable(stackId);
+        CableMedia media = (stack.is(ModItems.POWER_CABLE_230V.get()) || registeredCable)
                 ? CableMedia.POWER_230V
                 : (stack.is(ModItems.COPPER_DATA_CABLE.get()) ? CableMedia.DATA_COPPER : CableMedia.NONE);
         if (media == CableMedia.NONE) {
@@ -311,6 +313,13 @@ public class CableTrayBlock extends AbstractSysCoreBlock {
                 player.sendOverlayMessage(Component.translatable("diagnostic.syscore.cable_tray.full"));
                 return InteractionResult.SUCCESS;
             }
+            if (media == CableMedia.POWER_230V && lane >= 0) {
+                for (BlockPos tp : path) {
+                    if (level.getBlockEntity(tp) instanceof CableTrayBlockEntity tbe && tbe.getStrand(lane).isPower()) {
+                        tbe.setCableItem(lane, registeredCable ? stackId : null);
+                    }
+                }
+            }
             if (!player.getAbilities().instabuild) {
                 consumeItemsFromHandAndInventory(player, hand, cableItem, needed);
             }
@@ -327,6 +336,9 @@ public class CableTrayBlock extends AbstractSysCoreBlock {
         PENDING_PULLS.remove(player.getUUID());
         int slot = trayBe.placeSingleStrand(media, hitResult.getDirection());
         if (slot >= 0) {
+            if (media == CableMedia.POWER_230V) {
+                trayBe.setCableItem(slot, registeredCable ? stackId : null);
+            }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

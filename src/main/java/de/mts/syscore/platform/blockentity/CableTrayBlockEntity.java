@@ -62,6 +62,8 @@ public class CableTrayBlockEntity extends AbstractSysCoreBlockEntity
     private static final PowerSpec SINGLE_STRAND_POWER_SPEC = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
 
     private final CableBundleNode bundle = new CableBundleNode();
+    /** Item id of the registered power cable per lane (null = default 230 V cable). */
+    private final String[] cableItemIds = new String[CableBundleNode.MAX_SLOTS];
     private int disconnectedSidesMask = 0;
 
     private double lastVoltageV = 0.0;
@@ -78,6 +80,37 @@ public class CableTrayBlockEntity extends AbstractSysCoreBlockEntity
 
     public CableTrayBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
+    }
+
+    public void setCableItem(int slot, @Nullable net.minecraft.resources.Identifier itemId) {
+        if (slot >= 0 && slot < cableItemIds.length) {
+            cableItemIds[slot] = itemId == null ? null : itemId.toString();
+            setChanged();
+            syncToClients();
+        }
+    }
+
+    /** Item stack dropped for the power strand in {@code slot} (registered cable or default 230 V cable). */
+    public ItemStack cableDrop(int slot, int count) {
+        String id = slot >= 0 && slot < cableItemIds.length ? cableItemIds[slot] : null;
+        if (id != null) {
+            net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(id);
+            if (rl != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl)) {
+                return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(rl), count);
+            }
+        }
+        return new ItemStack(ModItems.POWER_CABLE_230V.get(), count);
+    }
+
+    /** Jacket colour of the registered cable in {@code slot}; 0 for the default cable. */
+    public int cableRgb(int slot) {
+        String id = slot >= 0 && slot < cableItemIds.length ? cableItemIds[slot] : null;
+        if (id == null) {
+            return 0;
+        }
+        net.minecraft.resources.Identifier rl = net.minecraft.resources.Identifier.tryParse(id);
+        return rl == null ? 0 : de.mts.syscore.api.conduit.CableTrayRegistry.getPowerCable(rl)
+                .map(de.mts.syscore.api.conduit.PowerCableSpec::renderColorRgb).orElse(0);
     }
 
     public CableBundleNode getBundle() {
@@ -561,10 +594,12 @@ public class CableTrayBlockEntity extends AbstractSysCoreBlockEntity
         TrayStrand removed = bundle.getStrand(slot);
         unlinkStrandFromAllNeighbors(slot, removed);
         bundle.setStrand(slot, TrayStrand.EMPTY);
+        ItemStack powerDrop = removed.isPower() ? cableDrop(slot, 1) : ItemStack.EMPTY;
+        cableItemIds[slot] = null;
         notifyStrandsChanged();
 
         ItemStack cable = removed.isPower()
-                ? new ItemStack(ModItems.POWER_CABLE_230V.get())
+                ? powerDrop
                 : new ItemStack(ModItems.COPPER_DATA_CABLE.get());
         ItemStack muffe = removed.hasMuffe()
                 ? new ItemStack(ModItems.POWER_SPLICE_MUFFE.get())
@@ -929,8 +964,10 @@ public class CableTrayBlockEntity extends AbstractSysCoreBlockEntity
                     unlinkStrandFromAllNeighbors(slot, s);
                 }
             }
-            if (p > 0) {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(ModItems.POWER_CABLE_230V.get(), p));
+            for (int slot = 0; slot < CableBundleNode.MAX_SLOTS; slot++) {
+                if (bundle.getStrand(slot).isPower()) {
+                    Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), cableDrop(slot, 1));
+                }
             }
             if (d > 0) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(ModItems.COPPER_DATA_CABLE.get(), d));
@@ -972,6 +1009,9 @@ public class CableTrayBlockEntity extends AbstractSysCoreBlockEntity
             output.putInt("StrandMask_" + i, s.connectionMask() & 0x3F);
             output.putInt("StrandNb_" + i, packNeighborSlots(s));
             output.putBoolean("StrandMuffe_" + i, s.hasMuffe());
+            if (cableItemIds[i] != null) {
+                output.putString("StrandCable_" + i, cableItemIds[i]);
+            }
         }
     }
 
@@ -980,6 +1020,8 @@ public class CableTrayBlockEntity extends AbstractSysCoreBlockEntity
         super.loadAdditional(input);
         this.disconnectedSidesMask = input.getIntOr("DisconnectedSides", 0) & 0x3F;
         for (int i = 0; i < CableBundleNode.MAX_SLOTS; i++) {
+            String cableStr = input.getStringOr("StrandCable_" + i, "");
+            cableItemIds[i] = cableStr.isEmpty() ? null : cableStr;
             String mediaStr = input.getStringOr("StrandMedia_" + i, "");
             if (!mediaStr.isEmpty()) {
                 CableMedia media;

@@ -65,6 +65,19 @@ public class CableTrayBer extends AbstractSysCoreBer<CableTrayBlockEntity, Cable
         CableBundleNode bundle = blockEntity.getBundle();
         for (int i = 0; i < CableBundleNode.MAX_SLOTS; i++) {
             renderState.strands[i] = bundle.getStrand(i);
+            renderState.cableRgb[i] = blockEntity.cableRgb(i);
+        }
+        java.util.Arrays.fill(renderState.dockStubPx, 0);
+        if (blockEntity.getLevel() != null) {
+            for (Direction dir : DIRS) {
+                BlockState nb = blockEntity.getLevel().getBlockState(blockEntity.getBlockPos().relative(dir));
+                if (nb.getBlock() instanceof de.mts.syscore.api.conduit.ICableTrayDockable dockable
+                        && dockable.dockingProfile(nb) == de.mts.syscore.api.conduit.CableTrayDockingProfile.BACK_HALF_BLOCK
+                        && dockable.backDirection(nb) == dir) {
+                    renderState.dockStubPx[dir.get3DDataValue()] =
+                            de.mts.syscore.api.conduit.CableTrayDockingProfile.BACK_HALF_BLOCK.frontGapPx();
+                }
+            }
         }
     }
 
@@ -113,11 +126,31 @@ public class CableTrayBer extends AbstractSysCoreBer<CableTrayBlockEntity, Cable
                         }
                     }
 
+                    // 2b. Docking stubs: cable continues flush into 0.5-block back-half cabinets (front gap = 8 px)
+                    for (Direction d : DIRS) {
+                        int di = d.get3DDataValue();
+                        int stub = renderState.dockStubPx[di];
+                        if (stub > 0 && (externalExitFaceMask & (1 << di)) != 0) {
+                            float len = stub / 16.0f;
+                            float r = 1.6f / 16.0f;
+                            int rgb = faceHasPowerExit[di] ? RGB_POWER_JACKET : RGB_DATA_JACKET;
+                            float a = d.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0f : -len;
+                            float b = a + len;
+                            float c0 = 0.5f - r;
+                            float c1 = 0.5f + r;
+                            switch (d.getAxis()) {
+                                case X -> drawShadedBox(pose, vc, a, c0, c0, b, c1, c1, rgb, 255, light, overlay);
+                                case Y -> drawShadedBox(pose, vc, c0, a, c0, c1, b, c1, rgb, 255, light, overlay);
+                                default -> drawShadedBox(pose, vc, c0, c0, a, c1, c1, b, rgb, 255, light, overlay);
+                            }
+                        }
+                    }
+
                     // 3. Individual isolated strands (lanes 0..7)
                     for (int slot = 0; slot < CableBundleNode.MAX_SLOTS; slot++) {
                         TrayStrand strand = renderState.strands[slot];
                         if (strand != null && !strand.isEmpty()) {
-                            renderBundledStrand(pose, vc, slot, strand, light, overlay);
+                            renderBundledStrand(pose, vc, slot, strand, renderState.cableRgb[slot], light, overlay);
                         }
                     }
                 }
@@ -333,11 +366,12 @@ public class CableTrayBer extends AbstractSysCoreBer<CableTrayBlockEntity, Cable
             VertexConsumer vc,
             int slot,
             TrayStrand strand,
+            int cableRgbOverride,
             int light,
             int overlay
     ) {
         boolean isPower = strand.isPower();
-        int jacketRgb = isPower ? RGB_POWER_JACKET : RGB_DATA_JACKET;
+        int jacketRgb = isPower ? (cableRgbOverride != 0 ? cableRgbOverride : RGB_POWER_JACKET) : RGB_DATA_JACKET;
         float rad = (isPower ? 1.05f : 0.86f) / 16.0f;
 
         float lane = laneCoord(slot);

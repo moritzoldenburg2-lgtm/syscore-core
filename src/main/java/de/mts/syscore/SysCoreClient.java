@@ -70,6 +70,7 @@ public class SysCoreClient {
         modEventBus.addListener(this::onRegisterClientExtensions);
         modEventBus.addListener(this::onRegisterRenderers);
 
+        NeoForge.EVENT_BUS.addListener(de.mts.syscore.platform.client.render.ArGhostGeometryRenderer::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(this::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(this::onRenderGuiLayerPost);
         NeoForge.EVENT_BUS.addListener(this::onRenderTooltipPre);

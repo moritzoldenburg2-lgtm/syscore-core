@@ -3,7 +3,11 @@ package de.mts.syscore.platform.client.render;
 import de.mts.syscore.api.DirectionAxis;
 import de.mts.syscore.api.MachineState;
 import de.mts.syscore.api.NodePos;
+import de.mts.syscore.api.multiblock.ArGhostBlock;
+import de.mts.syscore.api.multiblock.ArGhostState;
+import de.mts.syscore.api.multiblock.IMultiblockBlueprint;
 import de.mts.syscore.api.multiblock.MultiblockPattern;
+import java.util.List;
 import de.mts.syscore.api.multiblock.MultiblockBlueprintRegistry;
 import de.mts.syscore.api.multiblock.MultiblockValidationResult;
 import de.mts.syscore.api.multiblock.StructureIndex;
@@ -38,6 +42,11 @@ public final class ArVisionClientRenderer {
     private static MultiblockValidationResult lastValidationResult = null;
     private static BlockPos lastControllerPos = null;
     private static String lastPatternId = null;
+    private static List<ArGhostBlock> lastGhosts = List.of();
+
+    public static List<ArGhostBlock> getLastGhosts() {
+        return lastGhosts;
+    }
 
     private ArVisionClientRenderer() {
     }
@@ -68,11 +77,12 @@ public final class ArVisionClientRenderer {
         BlockPos targetPos = blockHit.getBlockPos();
         String hitBlockId = BuiltInRegistries.BLOCK.getKey(level.getBlockState(targetPos).getBlock()).toString();
 
-        MultiblockPattern matchedPattern = findPatternForController(hitBlockId);
-        if (matchedPattern == null) {
+        IMultiblockBlueprint blueprint = MultiblockBlueprintRegistry.instance().findByController(hitBlockId).orElse(null);
+        if (blueprint == null) {
             clearState();
             return;
         }
+        MultiblockPattern matchedPattern = blueprint.pattern();
 
         NodePos controllerNode = new NodePos(targetPos.getX(), targetPos.getY(), targetPos.getZ());
         StructureIndex index = new StructureIndex();
@@ -82,7 +92,11 @@ public final class ArVisionClientRenderer {
             return BuiltInRegistries.BLOCK.getKey(level.getBlockState(bp).getBlock()).toString();
         });
         lastControllerPos = targetPos;
-        lastPatternId = matchedPattern.getPatternId();
+        lastPatternId = blueprint.id().toString();
+        lastGhosts = blueprint.arBuildProvider().ghostBlocks(blueprint, controllerNode, DirectionAxis.NORTH, pos -> {
+            BlockPos bp = new BlockPos(pos.x(), pos.y(), pos.z());
+            return BuiltInRegistries.BLOCK.getKey(level.getBlockState(bp).getBlock()).toString();
+        });
 
         if (autoBuildCooldownTicks > 0) {
             autoBuildCooldownTicks--;
@@ -101,6 +115,36 @@ public final class ArVisionClientRenderer {
         lastValidationResult = null;
         lastControllerPos = null;
         lastPatternId = null;
+        lastGhosts = List.of();
+    }
+
+    /** HUD line {@code Ebene X/Y | Fehlend: ...} for the first wrong (else missing) layer, or null when complete. */
+    private static String layerHint() {
+        ArGhostBlock first = null;
+        for (ArGhostBlock g : lastGhosts) {
+            if (g.state() == ArGhostState.WRONG && (first == null || g.layer() < first.layer())) {
+                first = g;
+            }
+        }
+        if (first == null) {
+            for (ArGhostBlock g : lastGhosts) {
+                if (g.state() == ArGhostState.MISSING && (first == null || g.layer() < first.layer())) {
+                    first = g;
+                }
+            }
+        }
+        if (first == null) {
+            return null;
+        }
+        final int layer = first.layer();
+        java.util.Set<String> missing = new java.util.LinkedHashSet<>();
+        for (ArGhostBlock g : lastGhosts) {
+            if (g.layer() == layer && g.state() != ArGhostState.CORRECT) {
+                String id = g.expectedBlockId();
+                missing.add(id.contains(":") ? id.substring(id.indexOf(':') + 1) : id);
+            }
+        }
+        return "Ebene " + (layer + 1) + "/" + first.layerCount() + " | Fehlend: " + String.join(", ", missing);
     }
 
     /**
@@ -136,7 +180,12 @@ public final class ArVisionClientRenderer {
         int x = 10;
         int y = 10;
         int w = Math.max(196, maxTextW + 18);
-        int h = lastValidationResult.valid() ? 38 : 52;
+        String layerHint = lastValidationResult.valid() ? null : layerHint();
+        if (layerHint != null) {
+            maxTextW = Math.max(maxTextW, font.width(layerHint));
+            w = Math.max(w, maxTextW + 18);
+        }
+        int h = lastValidationResult.valid() ? 38 : (layerHint != null ? 64 : 52);
 
         MachineState hudLedState = lastValidationResult.valid()
                 ? MachineState.RUNNING
@@ -155,11 +204,9 @@ public final class ArVisionClientRenderer {
 
         if (!lastValidationResult.valid()) {
             gui.text(font, hint, x + 8, y + 36, SysCoreUiTheme.TEXT_SECONDARY, false);
+            if (layerHint != null) {
+                gui.text(font, layerHint, x + 8, y + 48, SysCoreUiTheme.ACCENT_GLOW, false);
+            }
         }
-    }
-
-    private static MultiblockPattern findPatternForController(String blockId) {
-        return MultiblockBlueprintRegistry.instance().findByController(blockId)
-                .map(bp -> bp.pattern()).orElse(null);
     }
 }
