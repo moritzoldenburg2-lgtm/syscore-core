@@ -1,32 +1,32 @@
-[17Dec2026 11:30:21.632] [Test worker/INFO] [net.neoforged.fml.startup.InstrumentationHelper/]: Using our own agent
-[17Dec2026 11:30:21.650] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 11.0.15 (DEDICATED_SERVER in DEV)
-[17Dec2026 11:30:21.651] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: 
-[17Dec2026 11:30:21.710] [Test worker/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 0 early service jars (out of 0) in 6ms
-[17Dec2026 11:30:21.717] [Test worker/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Not loading early display in headless mode.
-[17Dec2026 11:30:21.806] [Test worker/INFO] [net.neoforged.fml.loading.moddiscovery.locators.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
-[17Dec2026 11:30:22.015] [Test worker/INFO] [net.neoforged.fml.loading.moddiscovery.locators.InDevFolderLocator/CORE]: Got mod coordinates syscore%%/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/classes/java/main:syscore%%/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/resources/main:syscore%%/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/classes/java/test:syscore%%/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/resources/test from env
-[17Dec2026 11:30:22.268] [Test worker/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
-[17Dec2026 11:30:22.272] [Test worker/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+[17Dec2026 11:54:45.748] [Test worker/INFO] [net.neoforged.fml.startup.InstrumentationHelper/]: Using our own agent
+[17Dec2026 11:54:45.764] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 11.0.15 (DEDICATED_SERVER in DEV)
+[17Dec2026 11:54:45.765] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: 
+[17Dec2026 11:54:45.827] [Test worker/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 0 early service jars (out of 0) in 5ms
+[17Dec2026 11:54:45.832] [Test worker/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Not loading early display in headless mode.
+[17Dec2026 11:54:45.904] [Test worker/INFO] [net.neoforged.fml.loading.moddiscovery.locators.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[17Dec2026 11:54:46.187] [Test worker/INFO] [net.neoforged.fml.loading.moddiscovery.locators.InDevFolderLocator/CORE]: Got mod coordinates syscore%%/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/classes/java/main:syscore%%/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/resources/main:syscore%%/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/classes/java/test:syscore%%/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/resources/test from env
+[17Dec2026 11:54:46.598] [Test worker/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[17Dec2026 11:54:46.604] [Test worker/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
      Mod List:
 		Name Version (Mod Id)
 
 		Minecraft 26.1.2 (minecraft)
 		NeoForge 26.1.2.130 (neoforge)
 		SysCore Core 1.0.0 (syscore)
-[17Dec2026 11:30:22.916] [Test worker/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/antigravity/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=FML Env=SERVER
-[17Dec2026 11:30:22.940] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
-[17Dec2026 11:30:22.942] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/antigravity/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.1.2.130/2034b9c8374dc350601bb7f482f38aaad5dffe95/neoforge-26.1.2.130-universal.jar > net.neoforged.neoforge-coremods-26.1.2.130.jar
-[17Dec2026 11:30:23.041] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Building game content classloader:
+[17Dec2026 11:54:47.426] [Test worker/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/antigravity/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=FML Env=SERVER
+[17Dec2026 11:54:47.456] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
+[17Dec2026 11:54:47.459] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/antigravity/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.1.2.130/2034b9c8374dc350601bb7f482f38aaad5dffe95/neoforge-26.1.2.130-universal.jar > net.neoforged.neoforge-coremods-26.1.2.130.jar
+[17Dec2026 11:54:47.610] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Building game content classloader:
  - minecraft (composite(filtered(jar(/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/moddev/artifacts/minecraft-patched-26.1.2.130.jar)), filtered(jar(/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/moddev/artifacts/minecraft-patched-26.1.2.130.jar))))
  - mixinextras.neoforge (jar(/home/antigravity/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.1.2.130/2034b9c8374dc350601bb7f482f38aaad5dffe95/neoforge-26.1.2.130-universal.jar > mixinextras-neoforge-0.5.5.jar))
  - neoforge (composite(filtered(jar(/home/antigravity/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.1.2.130/2034b9c8374dc350601bb7f482f38aaad5dffe95/neoforge-26.1.2.130-universal.jar))))
  - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
  - syscore (composite(folder(/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/classes/java/main), folder(/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/resources/main), folder(/home/antigravity/moritzoldenburg2-lgtm/syscore-core/build/classes/java/test)))
-[17Dec2026 11:30:23.059] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Built game content classloader in 28ms
-[17Dec2026 11:30:23.123] [Test worker/INFO] [net.neoforged.fml.junit.JUnitService/]: Starting FML took 1822ms
-[17Dec2026 11:30:23.630] [Test worker/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[17Dec2026 11:30:31.666] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.1.2.130, for MC 26.1.2
-[17Dec2026 11:30:32.514] [Test worker/INFO] [net.neoforged.fml.junit.JUnitService/]: Running game bootstrapper net.neoforged.neoforge.junit.JUnitMain took 9148ms
-[17Dec2026 11:30:32.529] [Test worker/INFO] [net.neoforged.fml.junit.JUnitService/]: Active FML loader 1cb54a84
-[17Dec2026 11:30:34.286] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Closing FML Loader 1cb54a84
-[17Dec2026 11:30:34.287] [Test worker/INFO] [net.neoforged.fml.ModLoader/]: Clearing ModLoader
+[17Dec2026 11:54:47.648] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Built game content classloader in 54ms
+[17Dec2026 11:54:47.752] [Test worker/INFO] [net.neoforged.fml.junit.JUnitService/]: Starting FML took 2337ms
+[17Dec2026 11:54:48.382] [Test worker/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[17Dec2026 11:54:56.447] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.1.2.130, for MC 26.1.2
+[17Dec2026 11:54:57.465] [Test worker/INFO] [net.neoforged.fml.junit.JUnitService/]: Running game bootstrapper net.neoforged.neoforge.junit.JUnitMain took 9321ms
+[17Dec2026 11:54:57.484] [Test worker/INFO] [net.neoforged.fml.junit.JUnitService/]: Active FML loader 639d2bb
+[17Dec2026 11:54:59.367] [Test worker/INFO] [net.neoforged.fml.loading.FMLLoader/]: Closing FML Loader 639d2bb
+[17Dec2026 11:54:59.369] [Test worker/INFO] [net.neoforged.fml.ModLoader/]: Clearing ModLoader

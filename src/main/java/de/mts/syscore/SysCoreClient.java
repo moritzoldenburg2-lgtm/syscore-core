@@ -65,6 +65,7 @@ public class SysCoreClient {
     public SysCoreClient(IEventBus modEventBus) {
         modEventBus.addListener(this::onRegisterMenuScreens);
         modEventBus.addListener(this::onRegisterItemTintSources);
+        modEventBus.addListener(this::onRegisterBlockTintSources);
         modEventBus.addListener(this::onRegisterFluidModels);
         modEventBus.addListener(this::onRegisterClientExtensions);
         modEventBus.addListener(this::onRegisterRenderers);
@@ -101,6 +102,14 @@ public class SysCoreClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CABLE_CONDUIT.get(), de.mts.syscore.platform.client.render.ConduitBer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CABLE_TRAY.get(), de.mts.syscore.platform.client.render.CableTrayBer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BASIC_FLUID_TANK.get(), de.mts.syscore.platform.client.render.BasicFluidTankBer::new);
+    }
+
+    /** Rubber leaves are grayscale textures tinted by the biome foliage colour (like vanilla oak/jungle leaves). */
+    private void onRegisterBlockTintSources(RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(
+                java.util.List.of(net.minecraft.client.color.block.BlockTintSources.foliage()),
+                de.mts.syscore.registry.rubber.RubberRegistry.RUBBER_LEAVES.get()
+        );
     }
 
     private void onRegisterItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {

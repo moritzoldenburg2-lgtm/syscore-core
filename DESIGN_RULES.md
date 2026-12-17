@@ -41,6 +41,11 @@ Die CI gilt nicht überall gleich starr. Halte dich exakt an diese Trennung:
 - **Reine Industrie-Maschinen:** Gehäuse-Grundkörper nutzen die Industrial-Slate- oder Stahl-Palette mit 1px-Außenrahmen (optische Micro-Fase an den Ecken). Inaktive Seiten bleiben ruhig und kontrastarm; die Funktionsfront trägt Displays, Ports, Kupfer-/Messingkontakte und `2x2px` Status-LEDs.
 - **Freigegebene Materialfarben:** Für Blöcke und Items sind natürliche und technische Materialpaletten (z. B. Eichen-/Dunkelholz, Kupfer, Messing, Gold, Keramik, getöntes Glas/Linsen, Sicherheitsgelb bei Messgeräten) ausdrücklich erlaubt, solange sie im JAPPA-5-Stufen-Stil ohne `#000000`-Outlines umgesetzt werden.
 
+### D. Naturblöcke (Holz, Rinde, Planks, Laub – Strikt Vanilla-JAPPA)
+- **Kein hartes Kanten-Beveling & kein zufälliges 1px-Rauschen:** Organische Blöcke nutzen weiche, zusammenhängende Pixel-Strukturen (2–5 px lange Fasern, sanfte Kontrastsprünge von max. 15–22 % zwischen Nachbarstufen, keine dunkel-harten Fugen).
+- **Planks-Struktur:** Exakt 4 horizontale Dielen pro 16x16-Textur (je 4 px Höhe, Fugen auf `y = 3, 7, 11, 15`), versetzte 1px-Vertikalfugen pro Reihe, weiche horizontale Maserung **ohne** durchgehenden Top-to-Bottom-Schattenverlauf.
+- **Laub-Pflicht (Biome-Tinting):** Laub-Texturen sind zwingend **Graustufen-Texturen** mit echten organischen Blatt-Clustern und Alpha-Durchbrüchen (`cutout_mipped`), die zur Laufzeit über `RegisterColorHandlersEvent` (`BiomeColors.getAverageFoliageColor`) eingefärbt werden. Niemals festes Grün in die PNG backen.
+
 ---
 
 ## 3. Master-Farbpalette

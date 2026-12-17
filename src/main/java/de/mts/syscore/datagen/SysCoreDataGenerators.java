@@ -374,9 +374,11 @@ public final class SysCoreDataGenerators {
             variants.add("", def);
             bs.add("variants", variants);
 
+            boolean leaves = "rubber_leaves".equals(blockId);
             JsonObject blockModel = new JsonObject();
-            blockModel.addProperty("parent", "minecraft:block/cube_all");
-            if ("rubber_leaves".equals(blockId)) {
+            // Leaves use the vanilla leaves parent (tintindex 0 on all faces) so the grayscale texture is biome-tinted.
+            blockModel.addProperty("parent", leaves ? "minecraft:block/leaves" : "minecraft:block/cube_all");
+            if (leaves) {
                 blockModel.addProperty("render_type", "minecraft:cutout_mipped");
             }
             JsonObject tex = new JsonObject();
@@ -386,8 +388,24 @@ public final class SysCoreDataGenerators {
             return List.of(
                     DataProvider.saveStable(cache, bs, root.resolve("assets/syscore/blockstates/" + blockId + ".json")),
                     DataProvider.saveStable(cache, blockModel, root.resolve("assets/syscore/models/block/" + blockId + ".json")),
-                    saveSimpleClientItem(cache, blockId, "syscore:block/" + blockId)
+                    leaves ? saveTintedLeavesClientItem(cache, blockId) : saveSimpleClientItem(cache, blockId, "syscore:block/" + blockId)
             );
+        }
+
+        /** Client item for grayscale leaves: constant foliage-green tint (vanilla oak value) so the inventory icon is not gray. */
+        private CompletableFuture<?> saveTintedLeavesClientItem(CachedOutput cache, String blockId) {
+            JsonObject model = new JsonObject();
+            model.addProperty("type", "minecraft:model");
+            model.addProperty("model", "syscore:block/" + blockId);
+            JsonArray tints = new JsonArray();
+            JsonObject tint = new JsonObject();
+            tint.addProperty("type", "minecraft:constant");
+            tint.addProperty("value", -12012264);
+            tints.add(tint);
+            model.add("tints", tints);
+            JsonObject root2 = new JsonObject();
+            root2.add("model", model);
+            return DataProvider.saveStable(cache, root2, root.resolve("assets/syscore/items/" + blockId + ".json"));
         }
 
         private List<CompletableFuture<?>> saveLiquidBlockAssets(CachedOutput cache, String blockId) {
