@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "syscore:motor_mv",
+    "R": "syscore:steel_rod",
+    "S": "syscore:rubber_sheet"
+  },
+  "pattern": [
+    "SSS",
+    "MRM",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:conveyor_mv"
+  }
+}

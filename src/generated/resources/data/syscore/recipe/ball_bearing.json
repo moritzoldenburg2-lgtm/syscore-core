@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:bronze_plate",
+    "F": "#c:tools/files",
+    "G": "syscore:industrial_grease",
+    "N": "syscore:steel_nugget",
+    "R": "syscore:iron_rod"
+  },
+  "pattern": [
+    "NFN",
+    "BRB",
+    "NGN"
+  ],
+  "result": {
+    "count": 2,
+    "id": "syscore:ball_bearing"
+  }
+}

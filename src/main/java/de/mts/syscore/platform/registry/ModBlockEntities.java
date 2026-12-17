@@ -66,7 +66,8 @@ public final class ModBlockEntities {
                     ModBlocks.ELECTROLYZER.get(),
                     ModBlocks.CHEMICAL_REACTOR.get(),
                     ModBlocks.CRYO_SEPARATOR.get(),
-                    ModBlocks.NUCLEAR_CELL.get()
+                    ModBlocks.NUCLEAR_CELL.get(),
+                    ModBlocks.WOOD_EXTRACTOR.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExtendedWorkbenchBlockEntity>> EXTENDED_WORKBENCH =

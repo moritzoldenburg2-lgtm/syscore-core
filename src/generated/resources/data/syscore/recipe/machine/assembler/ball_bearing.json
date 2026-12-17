@@ -1,0 +1,30 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2000,
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:steel_nugget"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:iron_rod"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:bronze_plate"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:industrial_grease"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:ball_bearing"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 80
+}

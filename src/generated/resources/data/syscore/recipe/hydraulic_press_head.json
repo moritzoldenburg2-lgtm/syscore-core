@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:basic_gearbox",
+    "H": "syscore:rubber_hose",
+    "P": "syscore:piston_lv",
+    "S": "syscore:reinforced_steel_plate"
+  },
+  "pattern": [
+    "HGH",
+    "P P",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:hydraulic_press_head"
+  }
+}

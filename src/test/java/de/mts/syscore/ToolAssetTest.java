@@ -87,19 +87,28 @@ class ToolAssetTest {
     }
 
     @Test
-    void recipesUseTierScaledRodTags() throws IOException {
+    void recipesUseTierScaledRodTagsAndForgedPlatesForHighTiers() throws IOException {
         String[][] expected = {
-                {"silver", "#c:rods/wooden"}, {"cobalt", "#c:rods/iron"}, {"titanium", "#c:rods/iron"},
-                {"tungsten", "#c:rods/carbon"}, {"osmium", "#c:rods/tungsten"}
+                {"silver", "#c:rods/wooden", "#c:ingots/silver"},
+                {"cobalt", "#c:rods/iron", "#c:ingots/cobalt"},
+                {"titanium", "#c:rods/iron", "#c:plates/titanium"},
+                {"tungsten", "#c:rods/carbon", "#c:plates/tungsten"},
+                {"osmium", "#c:rods/tungsten", "syscore:osmium_pellet"}
         };
         for (String[] e : expected) {
+            boolean highTier = "titanium".equals(e[0]) || "tungsten".equals(e[0]) || "osmium".equals(e[0]);
             for (String k : KINDS) {
                 JsonObject key = json(GEN.resolve("data/syscore/recipe/" + e[0] + "_" + k + ".json")).getAsJsonObject("key");
                 assertEquals(e[1], key.get("H").getAsString(), e[0] + "_" + k);
-                assertEquals("#c:ingots/" + e[0], key.get("M").getAsString(), e[0] + "_" + k);
+                assertEquals(e[2], key.get("M").getAsString(), e[0] + "_" + k);
+                if (highTier) {
+                    assertEquals("#c:tools/hammers", key.get("T").getAsString(), e[0] + "_" + k);
+                    assertEquals("#c:bolts/titanium", key.get("B").getAsString(), e[0] + "_" + k);
+                }
             }
         }
         JsonObject shears = json(GEN.resolve("data/syscore/recipe/titanium_shears.json")).getAsJsonObject("key");
+        assertEquals("#c:tools/hammers", shears.get("T").getAsString());
         assertEquals("#c:plates/titanium", shears.get("P").getAsString());
         assertEquals("#c:bolts/iron", shears.get("B").getAsString());
     }

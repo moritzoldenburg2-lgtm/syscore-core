@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "#c:tools/hammers",
+    "P": "#c:plates/steel",
+    "R": "#c:rods/steel",
+    "S": "syscore:steel_screw"
+  },
+  "pattern": [
+    "SPS",
+    "PRP",
+    "SHS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:reinforced_steel_plate"
+  }
+}

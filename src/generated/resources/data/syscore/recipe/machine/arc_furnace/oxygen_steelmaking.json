@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3200,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "id": "syscore:oxygen_gas"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 288,
+      "id": "syscore:molten_steel"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "minecraft:iron_ingot"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:graphite_dust"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 100
+}

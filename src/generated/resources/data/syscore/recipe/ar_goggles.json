@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "syscore:circuit_mv",
+    "D": "#c:tools/screwdrivers",
+    "G": "syscore:gold_foil",
+    "O": "syscore:rubber_ring",
+    "P": "syscore:aluminum_plate",
+    "W": "syscore:silicon_wafer"
+  },
+  "pattern": [
+    "OGO",
+    "WCW",
+    "PDP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:ar_goggles"
+  }
+}

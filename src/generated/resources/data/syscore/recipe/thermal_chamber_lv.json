@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:refractory_brick",
+    "C": "syscore:copper_coil",
+    "H": "syscore:heating_unit_lv",
+    "P": "syscore:reinforced_steel_plate"
+  },
+  "pattern": [
+    "BPB",
+    "HCH",
+    "BPB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:thermal_chamber_lv"
+  }
+}

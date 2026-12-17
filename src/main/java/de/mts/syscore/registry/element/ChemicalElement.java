@@ -65,7 +65,7 @@ public enum ChemicalElement {
     PALLADIUM("palladium", 46, "Pd", NOBLE_REFRACTORY, 1828, BLAST_ONLY, 0xB5B2A8, HazardFlag.NONE,
             EnumSet.of(DUST, MOLTEN, INGOT, NUGGET, STORAGE_BLOCK, PLATE, SPECIAL_WIRE, FOIL, CATALYST)),
     TUNGSTEN("tungsten", 74, "W", NOBLE_REFRACTORY, 3695, ARC_FURNACE, 0x3D4552, HazardFlag.NONE,
-            EnumSet.of(DUST, MOLTEN, INGOT, NUGGET, STORAGE_BLOCK, PLATE, SPECIAL_WIRE, ROD, COIL, ELECTRODE, PELLET)),
+            EnumSet.of(DUST, MOLTEN, INGOT, NUGGET, STORAGE_BLOCK, PLATE, SPECIAL_WIRE, ROD, BOLT, COIL, ELECTRODE, PELLET)),
     OSMIUM("osmium", 76, "Os", NOBLE_REFRACTORY, 3306, ARC_FURNACE, 0x3E5C99, HazardFlag.NONE,
             EnumSet.of(RAW, RAW_BLOCK, INGOT, NUGGET, STORAGE_BLOCK, DUST, MOLTEN, PELLET)),
     IRIDIUM("iridium", 77, "Ir", NOBLE_REFRACTORY, 2719, ARC_FURNACE, 0x9FAEC4, HazardFlag.NONE,
@@ -155,7 +155,7 @@ public enum ChemicalElement {
      * Configuration switch per Section 2.B: while a dedicated multiblock Arc Furnace block is not yet required in-world,
      * refractory native ores (such as {@code raw_osmium -> osmium_ingot}) also allow {@code BLAST_ONLY} smelting fallback.
      */
-    public static boolean requireArcFurnaceForRefractories = false;
+    public static boolean requireArcFurnaceForRefractories = true;
 
     private static final Map<String, ChemicalElement> BY_ID = new LinkedHashMap<>();
 

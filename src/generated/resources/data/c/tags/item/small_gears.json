@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_small_gear",
+    "syscore:bronze_small_gear",
+    "syscore:brass_small_gear",
+    "syscore:steel_small_gear",
+    "syscore:cobalt_small_gear",
+    "syscore:titanium_small_gear"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "#c:tools/files",
+    "P": "#c:plates/brass",
+    "R": "#c:rods/brass",
+    "S": "#c:tools/saws"
+  },
+  "pattern": [
+    "SP",
+    "RF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:brass_small_gear"
+  }
+}

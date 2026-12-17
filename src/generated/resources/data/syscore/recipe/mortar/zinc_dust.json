@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:zinc_ingot",
+    "#c:tools/mortars"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:zinc_dust"
+  }
+}

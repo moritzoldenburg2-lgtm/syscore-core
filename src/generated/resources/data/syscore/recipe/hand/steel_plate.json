@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/steel",
+    "#c:ingots/steel",
+    "#c:tools/hammers"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:steel_plate"
+  }
+}

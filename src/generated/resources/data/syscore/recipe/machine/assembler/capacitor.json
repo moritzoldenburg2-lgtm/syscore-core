@@ -1,0 +1,26 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2000,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:aluminum_foil"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:rubber_sheet"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:tin_wire"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:capacitor"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 70
+}

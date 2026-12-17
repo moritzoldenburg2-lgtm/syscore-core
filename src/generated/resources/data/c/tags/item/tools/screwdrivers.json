@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_screwdriver",
+    "syscore:steel_screwdriver"
+  ]
+}

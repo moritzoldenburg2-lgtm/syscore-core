@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": "syscore:electrode_rack_lv",
+    "K": "syscore:cable_harness_lv",
+    "P": "syscore:reinforced_obsidian_steel_plate",
+    "T": "syscore:thermal_chamber_lv"
+  },
+  "pattern": [
+    "ETE",
+    "P P",
+    "KTK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:arc_furnace_core"
+  }
+}

@@ -2,13 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "B": "#c:bolts/titanium",
     "H": "#c:rods/tungsten",
-    "M": "#c:ingots/osmium"
+    "M": "syscore:osmium_pellet",
+    "T": "#c:tools/hammers"
   },
   "pattern": [
-    "MM ",
+    "MMB",
     "MH ",
-    " H "
+    "TH "
   ],
   "result": {
     "count": 1,

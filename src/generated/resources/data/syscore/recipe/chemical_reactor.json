@@ -2,16 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:basic_fluid_tank",
-    "C": "minecraft:copper_ingot",
-    "G": "minecraft:glass",
-    "I": "minecraft:iron_ingot",
-    "T": "syscore:tin_ingot"
+    "C": "syscore:thermal_chamber_lv",
+    "G": "syscore:precision_gearbox",
+    "I": "syscore:control_panel_lv",
+    "P": "syscore:psu_lv",
+    "T": "syscore:heavy_chassis_obsidian",
+    "U": "syscore:pump_lv",
+    "V": "syscore:pressure_vessel_lv"
   },
   "pattern": [
-    "TGT",
-    "ICI",
-    "IBI"
+    "VCV",
+    "UTU",
+    "GPI"
   ],
   "result": {
     "count": 1,

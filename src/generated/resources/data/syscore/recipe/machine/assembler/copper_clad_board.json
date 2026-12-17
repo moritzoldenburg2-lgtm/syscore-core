@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1600,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "id": "syscore:raw_latex"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:phenolic_board"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:copper_foil"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:copper_clad_board"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 60
+}

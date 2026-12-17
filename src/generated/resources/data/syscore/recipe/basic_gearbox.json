@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:brass_small_gear",
+    "G": "syscore:iron_gear",
+    "K": "syscore:ball_bearing",
+    "P": "syscore:reinforced_iron_plate",
+    "R": "syscore:steel_rod",
+    "S": "syscore:iron_screw",
+    "W": "#c:tools/wrenches"
+  },
+  "pattern": [
+    "PSP",
+    "GRB",
+    "KWK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:basic_gearbox"
+  }
+}

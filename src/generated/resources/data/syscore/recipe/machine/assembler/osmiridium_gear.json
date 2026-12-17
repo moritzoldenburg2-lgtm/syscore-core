@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:osmiridium_plate"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:osmiridium_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:osmiridium_gear"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 100
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 400,
+  "experience": 0.8,
+  "ingredient": "syscore:steel_dust",
+  "result": {
+    "id": "syscore:steel_ingot"
+  }
+}

@@ -52,6 +52,17 @@
     "syscore:liquid_argon_bucket",
     "syscore:liquid_neon_bucket",
     "syscore:liquid_krypton_bucket",
-    "syscore:liquid_xenon_bucket"
+    "syscore:liquid_xenon_bucket",
+    "syscore:raw_latex_bucket",
+    "syscore:molten_vulcanized_rubber_bucket",
+    "syscore:molten_silicone_rubber_bucket",
+    "syscore:molten_ptfe_bucket",
+    "syscore:molten_bronze_bucket",
+    "syscore:molten_brass_bucket",
+    "syscore:molten_steel_bucket",
+    "syscore:molten_soldering_alloy_bucket",
+    "syscore:molten_cupronickel_bucket",
+    "syscore:molten_osmiridium_bucket",
+    "syscore:molten_red_alloy_bucket"
   ]
 }

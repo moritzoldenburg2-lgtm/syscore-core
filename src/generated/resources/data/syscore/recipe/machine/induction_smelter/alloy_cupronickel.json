@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3200,
+  "fluid_outputs": [
+    {
+      "amount": 288,
+      "id": "syscore:molten_cupronickel"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:copper_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:nickel_dust"
+    }
+  ],
+  "machine": "induction_smelter",
+  "ticks": 100
+}

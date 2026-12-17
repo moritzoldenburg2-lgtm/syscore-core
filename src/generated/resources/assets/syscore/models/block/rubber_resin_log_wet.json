@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "syscore:block/rubber_resin_log_wet",
+    "side": "syscore:block/rubber_log",
+    "top": "syscore:block/rubber_log_top"
+  }
+}

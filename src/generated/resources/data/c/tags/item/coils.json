@@ -6,6 +6,7 @@
     "syscore:silver_coil",
     "syscore:gold_coil",
     "syscore:tungsten_coil",
-    "syscore:niobium_coil"
+    "syscore:niobium_coil",
+    "syscore:cupronickel_coil"
   ]
 }

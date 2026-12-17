@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "syscore:motor_ev",
+    "O": "syscore:ptfe_ring",
+    "P": "syscore:osmiridium_plate",
+    "R": "syscore:zirconium_rod"
+  },
+  "pattern": [
+    "OPO",
+    "MR ",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:pump_ev"
+  }
+}

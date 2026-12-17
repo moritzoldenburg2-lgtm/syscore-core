@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "#c:ingots/iron",
+    "P": "#c:plates/iron",
+    "S": "#c:rods/wooden"
+  },
+  "pattern": [
+    "P P",
+    " M ",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:iron_wire_cutter"
+  }
+}

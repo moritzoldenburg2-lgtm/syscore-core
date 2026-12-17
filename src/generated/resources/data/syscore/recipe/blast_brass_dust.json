@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.6,
+  "ingredient": "syscore:brass_dust",
+  "result": {
+    "id": "syscore:brass_ingot"
+  }
+}

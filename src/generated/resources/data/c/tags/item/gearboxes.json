@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:basic_gearbox",
+    "syscore:precision_gearbox",
+    "syscore:heavy_gearbox_mv",
+    "syscore:planetary_gearbox_hv"
+  ]
+}

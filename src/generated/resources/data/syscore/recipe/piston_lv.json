@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:iron_gear",
+    "M": "syscore:motor_lv",
+    "P": "syscore:steel_plate",
+    "R": "syscore:steel_rod"
+  },
+  "pattern": [
+    "PPP",
+    "RMR",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:piston_lv"
+  }
+}

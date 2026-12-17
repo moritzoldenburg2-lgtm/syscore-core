@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "syscore:circuit_mv",
+    "D": "syscore:copper_data_cable",
+    "E": "syscore:ender_sync_core",
+    "F": "syscore:machine_frame_mv",
+    "G": "syscore:heavy_gearbox_mv",
+    "V": "syscore:conveyor_mv",
+    "W": "syscore:extended_workbench"
+  },
+  "pattern": [
+    "CEC",
+    "VFW",
+    "GDV"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:autocrafter"
+  }
+}

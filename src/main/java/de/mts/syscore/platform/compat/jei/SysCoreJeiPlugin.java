@@ -59,6 +59,7 @@ public class SysCoreJeiPlugin implements IModPlugin {
             binding("wiremill", ModBlocks.WIREMILL::get, false),
             binding("electric_furnace", ModBlocks.ELECTRIC_FURNACE::get, false),
             binding("assembler", ModBlocks.ASSEMBLER::get, false),
+            binding("wood_extractor", ModBlocks.WOOD_EXTRACTOR::get, true),
             binding("arc_smelter", ModBlocks.ARC_SMELTER::get, true),
             binding("fluid_caster", ModBlocks.FLUID_CASTER::get, true),
             binding("electrolyzer", ModBlocks.ELECTROLYZER::get, true),

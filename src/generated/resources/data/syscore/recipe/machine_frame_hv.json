@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:titanium_bolt",
+    "O": "syscore:silicone_ring",
+    "P": "syscore:reinforced_titanium_plate",
+    "R": "syscore:tungsten_rod"
+  },
+  "pattern": [
+    "PBP",
+    "ROR",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:machine_frame_hv"
+  }
+}

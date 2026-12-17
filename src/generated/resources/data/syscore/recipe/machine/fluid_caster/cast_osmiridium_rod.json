@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 800,
+  "fluid_inputs": [
+    {
+      "amount": 72,
+      "id": "syscore:molten_osmiridium"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:osmiridium_rod"
+    }
+  ],
+  "machine": "fluid_caster",
+  "ticks": 40
+}

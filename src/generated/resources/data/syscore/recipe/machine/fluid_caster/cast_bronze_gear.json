@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 800,
+  "fluid_inputs": [
+    {
+      "amount": 576,
+      "id": "syscore:molten_bronze"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:bronze_gear"
+    }
+  ],
+  "machine": "fluid_caster",
+  "ticks": 40
+}

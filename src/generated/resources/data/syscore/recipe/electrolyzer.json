@@ -3,15 +3,16 @@
   "category": "misc",
   "key": {
     "B": "syscore:basic_fluid_tank",
-    "C": "minecraft:copper_ingot",
-    "E": "syscore:graphite",
-    "G": "minecraft:glass",
-    "I": "minecraft:iron_ingot"
+    "E": "syscore:electrode_rack_lv",
+    "I": "syscore:control_panel_lv",
+    "P": "syscore:psu_lv",
+    "T": "syscore:heavy_chassis_t1b",
+    "U": "syscore:pump_lv"
   },
   "pattern": [
-    "CGC",
-    "IEI",
-    "IBI"
+    "EBE",
+    "UTU",
+    "PIP"
   ],
   "result": {
     "count": 1,

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:tungsten_bolt",
+    "F": "syscore:carbon_fiber",
+    "O": "syscore:ptfe_ring",
+    "P": "syscore:reinforced_osmiridium_plate"
+  },
+  "pattern": [
+    "PBP",
+    "FOF",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:machine_frame_ev"
+  }
+}

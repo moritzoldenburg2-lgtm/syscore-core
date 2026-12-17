@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:circuit_lv_primitive",
+    "C": "syscore:insulated_silver_cable",
+    "D": "#c:tools/screwdrivers",
+    "G": "syscore:glowstone_solder_paste",
+    "L": "syscore:lapis_capacitor",
+    "P": "syscore:simple_processor"
+  },
+  "pattern": [
+    "LPL",
+    "CBC",
+    "GDG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:circuit_lv"
+  }
+}

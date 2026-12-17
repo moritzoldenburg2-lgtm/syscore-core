@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6400,
+  "fluid_inputs": [
+    {
+      "amount": 72,
+      "id": "syscore:molten_silicone_rubber"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:tantalum_foil"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:manganese_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:tantalum_capacitor"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 120
+}

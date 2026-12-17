@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3200,
+  "fluid_outputs": [
+    {
+      "amount": 576,
+      "id": "syscore:molten_vulcanized_rubber"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 3,
+      "id": "syscore:raw_rubber_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:sulfur_dust"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "ticks": 100
+}

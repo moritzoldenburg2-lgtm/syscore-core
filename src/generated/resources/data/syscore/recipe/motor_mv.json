@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "syscore:silver_coil",
+    "K": "syscore:insulated_silver_cable",
+    "N": "syscore:neodymium_pellet",
+    "R": "syscore:steel_rod"
+  },
+  "pattern": [
+    "KC ",
+    "CRC",
+    " NK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:motor_mv"
+  }
+}

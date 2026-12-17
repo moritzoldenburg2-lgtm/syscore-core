@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 800,
+  "fluid_outputs": [
+    {
+      "amount": 150,
+      "id": "syscore:raw_latex"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:rubber_droplet"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:raw_rubber_dust"
+    }
+  ],
+  "machine": "wood_extractor",
+  "ticks": 40
+}

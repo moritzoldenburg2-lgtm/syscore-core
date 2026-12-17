@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:power_cable_230v",
-    "E": "syscore:graphite",
-    "L": "syscore:lead_ingot",
-    "R": "minecraft:redstone_block",
-    "S": "syscore:silver_ingot"
+    "C": "syscore:circuit_ev",
+    "E": "syscore:control_panel_lv",
+    "F": "syscore:machine_frame_ev",
+    "L": "syscore:lead_plate",
+    "P": "syscore:zirconium_plate",
+    "U": "syscore:pump_ev"
   },
   "pattern": [
-    "LSL",
-    "ERE",
-    "LBL"
+    "LLL",
+    "UFP",
+    "CEC"
   ],
   "result": {
     "count": 1,

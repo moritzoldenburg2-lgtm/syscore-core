@@ -9,6 +9,7 @@
     "syscore:gold_foil",
     "syscore:platinum_foil",
     "syscore:palladium_foil",
-    "syscore:tantalum_foil"
+    "syscore:tantalum_foil",
+    "syscore:red_alloy_foil"
   ]
 }

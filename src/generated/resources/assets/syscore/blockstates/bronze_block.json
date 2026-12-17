@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "syscore:block/bronze_block"
+    }
+  }
+}

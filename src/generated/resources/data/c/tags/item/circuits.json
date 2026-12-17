@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:circuit_lv",
+    "syscore:circuit_mv",
+    "syscore:circuit_hv",
+    "syscore:circuit_ev"
+  ]
+}

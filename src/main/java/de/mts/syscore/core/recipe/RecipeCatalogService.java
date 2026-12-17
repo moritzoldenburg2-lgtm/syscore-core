@@ -48,6 +48,7 @@ public final class RecipeCatalogService {
             "syscore:wiremill",
             "syscore:electric_furnace",
             "syscore:assembler",
+            "syscore:wood_extractor",
             "syscore:arc_smelter",
             "syscore:fluid_caster",
             "syscore:electrolyzer",
@@ -149,7 +150,8 @@ public final class RecipeCatalogService {
         keys.add(norm);
         if (norm.endsWith("_bucket") && norm.startsWith("syscore:")) {
             keys.add(norm.substring(0, norm.length() - "_bucket".length()));
-        } else if (norm.startsWith("syscore:") && (norm.contains("molten_") || norm.contains("liquid_") || norm.contains("brine") || norm.contains("acid"))) {
+        } else if (norm.startsWith("syscore:") && (norm.contains("molten_") || norm.contains("liquid_")
+                || norm.contains("brine") || norm.contains("acid") || norm.contains("raw_latex"))) {
             keys.add(norm + "_bucket");
         } else if ("minecraft:water".equals(norm)) {
             keys.add("minecraft:water_bucket");
@@ -520,18 +522,40 @@ public final class RecipeCatalogService {
             return raw;
         }
         String tag = raw.substring(1);
-        if (tag.equals("minecraft:planks")) return "minecraft:oak_planks";
-        if (tag.equals("minecraft:logs")) return "minecraft:oak_log";
-        if (tag.equals("c:cobblestones")) return "minecraft:cobblestone";
+        if (tag.equals("minecraft:planks")) return "syscore:rubber_planks";
+        if (tag.equals("minecraft:logs") || tag.equals("minecraft:logs_that_burn")) return "minecraft:oak_log";
+        if (tag.equals("syscore:rubber_logs")) return "syscore:rubber_log";
+        if (tag.equals("c:cobblestones") || tag.equals("c:stones")) return "minecraft:cobblestone";
         if (tag.equals("c:glass_blocks")) return "minecraft:glass";
+        if (tag.equals("c:glass_panes")) return "minecraft:glass_pane";
+        if (tag.equals("c:rods/wooden")) return "minecraft:stick";
+        if (tag.equals("c:tools/hammers")) return "syscore:iron_forge_hammer";
+        if (tag.equals("c:tools/wire_cutters")) return "syscore:iron_wire_cutter";
+        if (tag.equals("c:tools/files")) return "syscore:iron_metal_file";
+        if (tag.equals("c:tools/mortars")) return "syscore:iron_mortar";
+        if (tag.equals("c:tools/wrenches")) return "syscore:wrench";
+        if (tag.equals("c:tools/screwdrivers")) return "syscore:iron_screwdriver";
+        if (tag.equals("c:tools/saws")) return "syscore:iron_hand_saw";
         if (tag.equals("c:ingots/iron")) return "minecraft:iron_ingot";
         if (tag.equals("c:ingots/copper")) return "minecraft:copper_ingot";
         if (tag.equals("c:ingots/gold")) return "minecraft:gold_ingot";
+        if (tag.equals("c:nuggets/iron")) return "minecraft:iron_nugget";
+        if (tag.equals("c:nuggets/gold")) return "minecraft:gold_nugget";
+        if (tag.equals("c:dusts/carbon")) return "syscore:graphite_dust";
+        if (tag.equals("c:rods/carbon")) return "syscore:carbon_rod";
+        if (tag.startsWith("c:circuits/")) return "syscore:circuit_" + tag.substring("c:circuits/".length());
+        if (tag.startsWith("c:reinforced_plates/")) return "syscore:reinforced_" + tag.substring("c:reinforced_plates/".length()) + "_plate";
         if (tag.startsWith("c:plates/")) return "syscore:" + tag.substring("c:plates/".length()) + "_plate";
+        if (tag.startsWith("c:foils/")) return "syscore:" + tag.substring("c:foils/".length()) + "_foil";
         if (tag.startsWith("c:ingots/")) return "syscore:" + tag.substring("c:ingots/".length()) + "_ingot";
+        if (tag.startsWith("c:nuggets/")) return "syscore:" + tag.substring("c:nuggets/".length()) + "_nugget";
         if (tag.startsWith("c:wires/")) return "syscore:" + tag.substring("c:wires/".length()) + "_wire";
         if (tag.startsWith("c:dusts/")) return "syscore:" + tag.substring("c:dusts/".length()) + "_dust";
         if (tag.startsWith("c:rods/")) return "syscore:" + tag.substring("c:rods/".length()) + "_rod";
+        if (tag.startsWith("c:gears/")) return "syscore:" + tag.substring("c:gears/".length()) + "_gear";
+        if (tag.startsWith("c:small_gears/")) return "syscore:" + tag.substring("c:small_gears/".length()) + "_small_gear";
+        if (tag.startsWith("c:bolts/")) return "syscore:" + tag.substring("c:bolts/".length()) + "_bolt";
+        if (tag.startsWith("c:screws/")) return "syscore:" + tag.substring("c:screws/".length()) + "_screw";
         return "minecraft:iron_ingot";
     }
 
@@ -553,6 +577,23 @@ public final class RecipeCatalogService {
 
     private static List<CatalogEntry> buildWorldgenEntries() {
         List<CatalogEntry> list = new ArrayList<>();
+        // Rubber Tree Botanical Bootstrap
+        list.add(new CatalogEntry(
+                "syscore:worldgen/rubber_tree",
+                "WORLDGEN",
+                "syscore:worldgen",
+                "botany",
+                List.of(new StackEntry("syscore:rubber_resin_log", 1), new StackEntry("syscore:treetap", 1)),
+                List.of(),
+                List.of(
+                        new StackEntry("syscore:rubber_droplet", 2),
+                        new StackEntry("syscore:rubber_log", 1),
+                        new StackEntry("syscore:rubber_sapling", 1)
+                ),
+                List.of(),
+                0,
+                0
+        ));
         // 7 Native Elemental Ores
         for (OreMaterial ore : OreMaterial.values()) {
             String oreBlock = ore.hasStoneOre() ? ("syscore:" + ore.stoneBlockId()) : ("syscore:" + ore.deepslateBlockId());

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/brass",
+    "#c:tools/files"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:brass_rod"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#syscore:rubber_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "syscore:rubber_planks"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:primitive_circuit_board",
+    "syscore:copper_foil",
+    "syscore:copper_foil",
+    "syscore:glowstone_solder_paste"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:etched_bronze_board"
+  }
+}

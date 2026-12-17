@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1600,
+  "fluid_inputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_soldering_alloy"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "minecraft:glowstone_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:raw_rubber_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 6,
+      "id": "syscore:glowstone_solder_paste"
+    }
+  ],
+  "machine": "chemical_mixer",
+  "ticks": 60
+}

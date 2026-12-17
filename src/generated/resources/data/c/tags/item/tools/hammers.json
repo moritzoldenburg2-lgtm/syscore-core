@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_forge_hammer",
+    "syscore:steel_forge_hammer"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "syscore:motor_hv",
+    "O": "syscore:silicone_ring",
+    "P": "syscore:titanium_plate",
+    "R": "syscore:aluminum_rod"
+  },
+  "pattern": [
+    "OPO",
+    "MR ",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:pump_hv"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:reinforced_iron_plate",
+    "syscore:reinforced_bronze_plate",
+    "syscore:reinforced_steel_plate",
+    "syscore:reinforced_obsidian_steel_plate",
+    "syscore:reinforced_aluminum_plate",
+    "syscore:reinforced_titanium_plate",
+    "syscore:reinforced_osmiridium_plate"
+  ]
+}

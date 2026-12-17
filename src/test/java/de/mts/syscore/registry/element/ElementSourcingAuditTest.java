@@ -39,9 +39,10 @@ class ElementSourcingAuditTest {
 
     @Test
     void all51ElementsHaveRegisteredSourcesAndAcyclicBootstrapUnlocksEveryElementAndForm() throws IOException {
-        // 1. Seed strictly with Day-1 Vanilla items/fluids obtainable in Survival without SysCore machines
+        // 1. Seed strictly with Day-1 Vanilla & Rubber Tree items/fluids obtainable in Survival without SysCore machines
         Set<String> unlocked = new LinkedHashSet<>(List.of(
                 "minecraft:water",
+                "minecraft:glass",
                 "minecraft:glass_pane",
                 "minecraft:quartz",
                 "minecraft:clay_ball",
@@ -50,7 +51,13 @@ class ElementSourcingAuditTest {
                 "minecraft:sand",
                 "minecraft:red_sand",
                 "minecraft:coal",
+                "minecraft:charcoal",
+                "minecraft:stick",
+                "#c:rods/wooden",
                 "minecraft:bucket",
+                "syscore:rubber_log",
+                "syscore:rubber_resin_log",
+                "syscore:rubber_droplet",
                 // Vanilla ores & compression products
                 "minecraft:raw_iron", "minecraft:iron_ingot", "minecraft:iron_nugget",
                 "minecraft:iron_block", "minecraft:raw_iron_block",
@@ -90,6 +97,9 @@ class ElementSourcingAuditTest {
         assertTrue(evapDrops.contains("syscore:rock_salt"), "evaporite_deposit must drop syscore:rock_salt");
         assertTrue(evapDrops.contains("syscore:borax_dust"), "evaporite_deposit must drop syscore:borax_dust");
 
+        // Load generated item tags so tag-based recipes (#c:dusts/*, #c:tools/*, #minecraft:planks) propagate deterministically
+        java.util.Map<String, Set<String>> itemTags = loadGeneratedItemTags();
+
         // 3. Parse every generated Crafting, Smelting/Blasting, and Machine recipe in src/generated/resources/data/syscore/recipe
         List<ParsedRecipe> recipes = loadAllGeneratedRecipes();
         assertTrue(recipes.size() >= 350, "Expected >= 350 generated recipes, found " + recipes.size());
@@ -105,13 +115,25 @@ class ElementSourcingAuditTest {
             assertTrue(hasAnySource, "Element has NO registered production source: " + el.id() + " (Z=" + el.atomicNumber() + ")");
         }
 
-        // 4. Iterative Acyclic Bootstrap Solver: fire recipes only when ALL inputs are unlocked!
+        // 4. Iterative Acyclic Bootstrap Solver: fire recipes only when ALL inputs (including #tags) are unlocked!
         boolean progressed = true;
         int rounds = 0;
         while (progressed) {
             progressed = false;
             rounds++;
             assertTrue(rounds <= 50, "Bootstrap graph exceeded 50 rounds");
+            for (var tagEntry : itemTags.entrySet()) {
+                String tagRef = "#" + tagEntry.getKey();
+                if (!unlocked.contains(tagRef)) {
+                    for (String member : tagEntry.getValue()) {
+                        if (unlocked.contains(member)) {
+                            unlocked.add(tagRef);
+                            progressed = true;
+                            break;
+                        }
+                    }
+                }
+            }
             for (ParsedRecipe r : recipes) {
                 if (unlocked.containsAll(r.inputs())) {
                     if (unlocked.addAll(r.outputs())) {
@@ -123,7 +145,7 @@ class ElementSourcingAuditTest {
 
         // Assert critical bootstrap reagents unlocked without deadlock
         assertTrue(unlocked.contains("syscore:tin_ingot"), "Early-game tin_ingot fallback must unlock");
-        assertTrue(unlocked.contains("syscore:empty_ampoule"), "empty_ampoule (tin_nugget + glass_pane) must unlock");
+        assertTrue(unlocked.contains("syscore:empty_ampoule"), "empty_ampoule (rubber_ring + glass_pane) must unlock");
         assertTrue(unlocked.contains("syscore:oxygen_gas"), "Tier-1 oxygen_gas must unlock");
         assertTrue(unlocked.contains("syscore:sulfuric_acid"), "Central sulfuric_acid must unlock without deadlock");
         assertTrue(unlocked.contains("syscore:chlorine_gas"), "Rock-salt chlorine_gas must unlock without deadlock");
@@ -303,6 +325,29 @@ class ElementSourcingAuditTest {
             }
         }
         return list;
+    }
+
+    private static java.util.Map<String, Set<String>> loadGeneratedItemTags() throws IOException {
+        java.util.Map<String, Set<String>> tags = new java.util.LinkedHashMap<>();
+        Path dataDir = GEN_ROOT.resolve("data");
+        try (Stream<Path> namespaces = Files.list(dataDir)) {
+            for (Path nsPath : namespaces.filter(Files::isDirectory).toList()) {
+                String ns = nsPath.getFileName().toString();
+                Path itemTagRoot = nsPath.resolve("tags/item");
+                if (!Files.isDirectory(itemTagRoot)) continue;
+                try (Stream<Path> walk = Files.walk(itemTagRoot)) {
+                    for (Path f : walk.filter(p -> p.toString().endsWith(".json")).toList()) {
+                        String rel = itemTagRoot.relativize(f).toString().replace('\\', '/').replace(".json", "");
+                        Set<String> members = new LinkedHashSet<>();
+                        for (JsonElement el : parseJson(f).getAsJsonArray("values")) {
+                            members.add(el.getAsString());
+                        }
+                        tags.put(ns + ":" + rel, members);
+                    }
+                }
+            }
+        }
+        return tags;
     }
 
     private static JsonObject parseJson(Path path) throws IOException {

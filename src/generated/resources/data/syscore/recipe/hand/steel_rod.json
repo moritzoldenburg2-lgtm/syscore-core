@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/steel",
+    "#c:tools/files"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:steel_rod"
+  }
+}

@@ -3,13 +3,15 @@
   "category": "misc",
   "key": {
     "A": "syscore:tungsten_axe",
+    "B": "#c:bolts/titanium",
     "H": "#c:rods/carbon",
-    "M": "#c:ingots/tungsten",
-    "P": "syscore:tungsten_pickaxe"
+    "M": "#c:plates/tungsten",
+    "P": "syscore:tungsten_pickaxe",
+    "T": "#c:tools/hammers"
   },
   "pattern": [
     "PMA",
-    " H ",
+    "THB",
     " H "
   ],
   "result": {

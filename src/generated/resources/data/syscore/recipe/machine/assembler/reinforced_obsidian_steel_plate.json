@@ -1,0 +1,26 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4000,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:reinforced_steel_plate"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:obsidian_dust"
+    },
+    {
+      "amount": 4,
+      "id": "syscore:steel_screw"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:reinforced_obsidian_steel_plate"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 130
+}

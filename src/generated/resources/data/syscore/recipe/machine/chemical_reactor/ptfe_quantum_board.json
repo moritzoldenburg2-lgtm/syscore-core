@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 12000,
+  "fluid_inputs": [
+    {
+      "amount": 288,
+      "id": "syscore:molten_ptfe"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:multilayer_pcb"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:platinum_foil"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:ptfe_quantum_board"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "ticks": 200
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:rubber_sheet",
+    "syscore:rubber_sheet",
+    "#c:tools/files"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:rubber_hose"
+  }
+}

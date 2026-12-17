@@ -14,6 +14,10 @@
     "syscore:niobium_wire",
     "syscore:tantalum_wire",
     "syscore:molybdenum_wire",
-    "syscore:bismuth_wire"
+    "syscore:bismuth_wire",
+    "syscore:brass_wire",
+    "syscore:soldering_alloy_wire",
+    "syscore:cupronickel_wire",
+    "syscore:red_alloy_wire"
   ]
 }

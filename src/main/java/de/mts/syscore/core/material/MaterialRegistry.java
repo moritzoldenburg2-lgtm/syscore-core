@@ -293,11 +293,14 @@ public class MaterialRegistry {
     }
 
     private void registerCoreAlloys() {
-        EnumSet<MaterialForm> alloyForms = EnumSet.of(MaterialForm.DUST, MaterialForm.INGOT, MaterialForm.PLATE, MaterialForm.WIRE);
-        registerCompound(new MaterialDefinition(0, "steel", "FeC", 0x7E8896, 1780.0, MaterialState.SOLID, alloyForms, false));
-        registerCompound(new MaterialDefinition(0, "bronze", "CuSn", 0xD48C46, 1223.0, MaterialState.SOLID, alloyForms, false));
-        registerCompound(new MaterialDefinition(0, "brass", "CuZn", 0xE8C052, 1190.0, MaterialState.SOLID, alloyForms, false));
-        registerCompound(new MaterialDefinition(0, "cupronickel", "CuNi", 0xCCA692, 1450.0, MaterialState.SOLID, alloyForms, false));
+        EnumSet<MaterialForm> alloyForms = EnumSet.of(MaterialForm.DUST, MaterialForm.INGOT, MaterialForm.PLATE, MaterialForm.WIRE, MaterialForm.FLUID);
+        registerCompound(new MaterialDefinition(0, "steel", "FeC", 0x65768F, 1780.0, MaterialState.SOLID, alloyForms, false));
+        registerCompound(new MaterialDefinition(0, "bronze", "CuSn", 0xC78B46, 1223.0, MaterialState.SOLID, alloyForms, false));
+        registerCompound(new MaterialDefinition(0, "brass", "CuZn", 0xD4B44C, 1203.0, MaterialState.SOLID, alloyForms, false));
+        registerCompound(new MaterialDefinition(0, "soldering_alloy", "SnPbSb", 0x9CAAB5, 460.0, MaterialState.SOLID, alloyForms, false));
+        registerCompound(new MaterialDefinition(0, "cupronickel", "CuNi", 0xC99D85, 1450.0, MaterialState.SOLID, alloyForms, false));
+        registerCompound(new MaterialDefinition(0, "osmiridium", "OsIr", 0x4E74BA, 3100.0, MaterialState.SOLID, alloyForms, false));
+        registerCompound(new MaterialDefinition(0, "red_alloy", "CuRs4", 0xB82E2E, 1150.0, MaterialState.SOLID, alloyForms, false));
     }
 
     private void addElement(int z, String id, String symbol, int colorHex, double meltingPointK,

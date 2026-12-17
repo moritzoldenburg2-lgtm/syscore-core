@@ -1,0 +1,26 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6400,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:osmiridium_plate"
+    },
+    {
+      "amount": 4,
+      "id": "syscore:tungsten_screw"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:osmiridium_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:reinforced_osmiridium_plate"
+    }
+  ],
+  "machine": "plate_bender",
+  "ticks": 180
+}

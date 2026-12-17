@@ -86,6 +86,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CHEMICAL_REACTOR.get());
                         output.accept(ModItems.CRYO_SEPARATOR.get());
                         output.accept(ModItems.NUCLEAR_CELL.get());
+                        output.accept(ModItems.WOOD_EXTRACTOR.get());
                         output.accept(ModItems.EXTENDED_WORKBENCH.get());
                         output.accept(ModItems.AUTOCRAFTER.get());
                         output.accept(ModItems.WRENCH.get());
@@ -94,6 +95,19 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.NETWORK_TESTER.get());
                         output.accept(ModItems.EMPTY_AMPOULE.get());
                         output.accept(ModItems.GAS_CANISTER.get());
+
+                        // 1a. Tier-0 Crafting Hand Tools & Rubber Tree Bootstrap
+                        output.accept(de.mts.syscore.registry.rubber.RubberRegistry.TREETAP.get());
+                        for (de.mts.syscore.registry.progression.T0HandTool t0 : de.mts.syscore.registry.progression.T0HandTool.values()) {
+                            output.accept(de.mts.syscore.registry.progression.MechanicalPartRegistry.getT0Tool(t0).get());
+                        }
+                        output.accept(de.mts.syscore.registry.rubber.RubberRegistry.RUBBER_LOG_ITEM.get());
+                        output.accept(de.mts.syscore.registry.rubber.RubberRegistry.RUBBER_RESIN_LOG_ITEM.get());
+                        output.accept(de.mts.syscore.registry.rubber.RubberRegistry.STRIPPED_RUBBER_LOG_ITEM.get());
+                        output.accept(de.mts.syscore.registry.rubber.RubberRegistry.RUBBER_WOOD_ITEM.get());
+                        output.accept(de.mts.syscore.registry.rubber.RubberRegistry.RUBBER_PLANKS_ITEM.get());
+                        output.accept(de.mts.syscore.registry.rubber.RubberRegistry.RUBBER_LEAVES_ITEM.get());
+                        output.accept(de.mts.syscore.registry.rubber.RubberRegistry.RUBBER_SAPLING_ITEM.get());
 
                         // 1b. Elemental Tools (Silver -> Cobalt -> Titanium -> Tungsten -> Osmium; sword, pickaxe, axe, shovel, hoe, paxe)
                         for (de.mts.syscore.registry.tool.SysCoreToolTier tier : de.mts.syscore.registry.tool.SysCoreToolTier.values()) {
@@ -104,6 +118,28 @@ public final class ModCreativeTabs {
                         // 1c. Industrial Shears (Titanium -> Tungsten)
                         for (de.mts.syscore.registry.tool.SysCoreShears shears : de.mts.syscore.registry.tool.SysCoreShears.values()) {
                             output.accept(de.mts.syscore.registry.tool.ToolRegistry.getShears(shears).get());
+                        }
+
+                        // 1d. Polymer Chain, Insulated Cables, Vanilla Dusts, Process Compounds & Polymer Fluid Buckets
+                        for (de.mts.syscore.registry.rubber.PolymerItem pi : de.mts.syscore.registry.rubber.PolymerItem.values()) {
+                            output.accept(de.mts.syscore.registry.rubber.RubberRegistry.getPolymerItem(pi).get());
+                        }
+                        for (de.mts.syscore.registry.rubber.PolymerFluid pf : de.mts.syscore.registry.rubber.PolymerFluid.values()) {
+                            output.accept(de.mts.syscore.registry.rubber.RubberRegistry.getPolymerFluid(pf).bucketItem().get());
+                        }
+
+                        // 1e. Mechanical Parts, Gearboxes, Tiered Sub-Components, Circuits & 4-Group Process Cores
+                        for (String partId : de.mts.syscore.registry.progression.MechanicalPartRegistry.getAllPartSpecs().keySet()) {
+                            output.accept(de.mts.syscore.registry.progression.MechanicalPartRegistry.getPartItem(partId).get());
+                        }
+
+                        // 1f. 7 Industrial Alloys (Bronze, Brass, Steel, Soldering Alloy, Cupronickel, Osmiridium, Red Alloy)
+                        for (de.mts.syscore.registry.alloy.IndustrialAlloy alloy : de.mts.syscore.registry.alloy.IndustrialAlloy.values()) {
+                            for (ElementForm form : DISPLAY_FORM_ORDER) {
+                                if (alloy.has(form)) {
+                                    output.accept(de.mts.syscore.registry.alloy.AlloyRegistry.getItem(alloy, form));
+                                }
+                            }
                         }
 
                         // Auxiliary Non-Elemental Items & Process Fluid Buckets

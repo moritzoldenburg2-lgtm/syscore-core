@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_metal_file",
+    "syscore:steel_metal_file"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:chest",
+    "C": "minecraft:crafting_table",
+    "P": "syscore:bronze_plate",
+    "R": "syscore:iron_rod",
+    "S": "syscore:iron_plate",
+    "W": "#c:tools/wrenches"
+  },
+  "pattern": [
+    "PSP",
+    "RCR",
+    "BWB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:extended_workbench"
+  }
+}

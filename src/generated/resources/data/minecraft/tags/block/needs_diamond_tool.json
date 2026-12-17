@@ -21,6 +21,7 @@
     "syscore:molybdenum_block",
     "syscore:zirconium_block",
     "syscore:thorium_block",
-    "syscore:plutonium_block"
+    "syscore:plutonium_block",
+    "syscore:osmiridium_block"
   ]
 }

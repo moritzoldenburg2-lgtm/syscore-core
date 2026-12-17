@@ -103,6 +103,40 @@ public class SysCoreMachineJeiCategory implements IRecipeCategory<CatalogEntry> 
         List<StackEntry> itemOuts = recipe.itemOutputs();
         List<StackEntry> fluidOuts = recipe.fluidOutputs();
 
+        if (!showFluidColumns && (itemIns.size() > 2 || !fluidIns.isEmpty())) {
+            // Compact 3x2 item input grid (x=6..60, y=8..44) + up to 2 fluid input slots (x=62) for Assembler & Plate Bender
+            for (int i = 0; i < Math.min(6, itemIns.size()); i++) {
+                StackEntry entry = itemIns.get(i);
+                ItemStack stack = resolveItemStack(entry.id(), entry.amount());
+                if (!stack.isEmpty()) {
+                    int sx = 6 + (i % 3) * 18;
+                    int sy = itemIns.size() > 3 ? (8 + (i / 3) * 18) : 18;
+                    builder.addInputSlot(sx, sy).add(stack);
+                }
+            }
+            for (int i = 0; i < Math.min(2, fluidIns.size()); i++) {
+                StackEntry entry = fluidIns.get(i);
+                Fluid fluid = resolveFluid(entry.id());
+                if (fluid != Fluids.EMPTY) {
+                    long cap = Math.max(1000L, entry.amount());
+                    builder.addInputSlot(62, 8 + i * 18)
+                            .setFluidRenderer(cap, false, 16, 16)
+                            .add(fluid, entry.amount());
+                    addContainerAlias(builder.addInvisibleIngredients(RecipeIngredientRole.INPUT), fluid);
+                }
+            }
+            for (int i = 0; i < Math.min(4, itemOuts.size()); i++) {
+                StackEntry entry = itemOuts.get(i);
+                ItemStack stack = resolveItemStack(entry.id(), entry.amount());
+                if (!stack.isEmpty()) {
+                    int ox = 114 + (i % 2) * 19;
+                    int oy = itemOuts.size() > 2 ? (8 + (i / 2) * 18) : 18;
+                    builder.addOutputSlot(ox, oy).add(stack);
+                }
+            }
+            return;
+        }
+
         // 1. Item Inputs (up to 2 slots)
         for (int i = 0; i < Math.min(2, itemIns.size()); i++) {
             StackEntry entry = itemIns.get(i);
@@ -201,6 +235,23 @@ public class SysCoreMachineJeiCategory implements IRecipeCategory<CatalogEntry> 
                 int fx = 133 + (i % 2) * 18;
                 int fy = 8 + (i / 2) * 20;
                 SysCoreUiTheme.drawOutputSlotFrame(gui, fx, fy, false);
+            }
+        } else if (recipe.itemInputs().size() > 2 || !recipe.fluidInputs().isEmpty()) {
+            int inSlots = Math.min(6, recipe.itemInputs().size());
+            for (int i = 0; i < inSlots; i++) {
+                int sx = 6 + (i % 3) * 18;
+                int sy = recipe.itemInputs().size() > 3 ? (8 + (i / 3) * 18) : 18;
+                SysCoreUiTheme.drawInputSlotFrame(gui, sx, sy);
+            }
+            for (int i = 0; i < Math.min(2, recipe.fluidInputs().size()); i++) {
+                SysCoreUiTheme.drawInputSlotFrame(gui, 62, 8 + i * 18);
+            }
+            SysCoreUiTheme.drawProgressArrow(gui, 84, 19, animatedArrowRatio());
+            int outSlots = Math.max(2, Math.min(4, recipe.itemOutputs().size()));
+            for (int i = 0; i < outSlots; i++) {
+                int ox = 114 + (i % 2) * 19;
+                int oy = recipe.itemOutputs().size() > 2 ? (8 + (i / 2) * 18) : 18;
+                SysCoreUiTheme.drawOutputSlotFrame(gui, ox, oy, false);
             }
         } else {
             int inSlots = Math.max(1, Math.min(2, recipe.itemInputs().size()));

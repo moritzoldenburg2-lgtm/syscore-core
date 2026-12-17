@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:brass_bolt",
+    "C": "syscore:circuit_lv",
+    "D": "#c:tools/screwdrivers",
+    "G": "minecraft:glass_pane",
+    "P": "syscore:reinforced_steel_plate",
+    "R": "syscore:red_alloy_bus",
+    "S": "syscore:glowstone_solder_paste"
+  },
+  "pattern": [
+    "BGB",
+    "RCR",
+    "PSD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:control_panel_lv"
+  }
+}

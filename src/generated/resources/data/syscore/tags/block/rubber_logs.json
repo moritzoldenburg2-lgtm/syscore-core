@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:rubber_log",
+    "syscore:rubber_resin_log",
+    "syscore:stripped_rubber_log",
+    "syscore:rubber_wood"
+  ]
+}

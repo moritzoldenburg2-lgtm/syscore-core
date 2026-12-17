@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 600,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:rubber_sheet"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:rubber_ring"
+    }
+  ],
+  "machine": "plate_bender",
+  "ticks": 30
+}

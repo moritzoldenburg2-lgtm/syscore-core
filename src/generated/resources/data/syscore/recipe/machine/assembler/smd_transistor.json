@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4800,
+  "fluid_inputs": [
+    {
+      "amount": 72,
+      "id": "syscore:molten_silicone_rubber"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:germanium_wafer"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:gold_wire"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:smd_transistor"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 110
+}

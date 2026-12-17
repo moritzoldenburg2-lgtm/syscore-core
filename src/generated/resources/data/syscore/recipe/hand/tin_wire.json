@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:plates/tin",
+    "#c:tools/wire_cutters"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:tin_wire"
+  }
+}

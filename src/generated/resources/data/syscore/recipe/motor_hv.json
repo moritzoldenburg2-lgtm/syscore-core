@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "syscore:gold_coil",
+    "K": "syscore:insulated_aluminum_cable",
+    "N": "syscore:neodymium_rod",
+    "R": "syscore:titanium_rod"
+  },
+  "pattern": [
+    "KC ",
+    "CRC",
+    " NK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:motor_hv"
+  }
+}

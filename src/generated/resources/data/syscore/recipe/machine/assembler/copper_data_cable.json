@@ -1,0 +1,36 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3200,
+  "fluid_inputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_silicone_rubber"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 3,
+      "id": "syscore:insulated_copper_cable"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:red_alloy_foil"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:tin_foil"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:ender_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 8,
+      "id": "syscore:copper_data_cable"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 100
+}

@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1000,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "id": "syscore:raw_latex"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:wood_pulp"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:phenolic_board"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 50
+}

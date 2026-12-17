@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 12000,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "id": "syscore:argon_gas"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 576,
+      "id": "syscore:molten_osmiridium"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 3,
+      "id": "syscore:osmium_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:iridium_dust"
+    }
+  ],
+  "machine": "arc_furnace",
+  "ticks": 200
+}

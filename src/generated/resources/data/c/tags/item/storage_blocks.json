@@ -39,6 +39,10 @@
     "syscore:thorium_block",
     "syscore:plutonium_block",
     "syscore:graphite_block",
-    "syscore:sulfur_block"
+    "syscore:sulfur_block",
+    "syscore:bronze_block",
+    "syscore:brass_block",
+    "syscore:steel_block",
+    "syscore:osmiridium_block"
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "syscore:machine_frame_lv",
+    "P": "syscore:reinforced_iron_plate",
+    "S": "syscore:bronze_screw"
+  },
+  "pattern": [
+    "SPS",
+    "PFP",
+    "SPS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:heavy_chassis_t1a"
+  }
+}

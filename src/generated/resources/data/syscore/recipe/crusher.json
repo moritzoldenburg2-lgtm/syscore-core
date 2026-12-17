@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "syscore:circuit_lv_primitive",
+    "D": "syscore:crushing_drum",
+    "G": "syscore:basic_gearbox",
+    "K": "syscore:cable_harness_lv",
+    "M": "syscore:motor_lv",
+    "P": "syscore:psu_lv",
+    "T": "syscore:heavy_chassis_t1a"
+  },
+  "pattern": [
+    "DMD",
+    "GTG",
+    "CPK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:crusher"
+  }
+}

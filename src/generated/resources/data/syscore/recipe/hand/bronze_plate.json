@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/bronze",
+    "#c:ingots/bronze",
+    "#c:tools/hammers"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:bronze_plate"
+  }
+}

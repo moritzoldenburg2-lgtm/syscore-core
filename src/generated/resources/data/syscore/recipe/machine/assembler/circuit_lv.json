@@ -1,0 +1,36 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 3200,
+  "fluid_inputs": [
+    {
+      "amount": 72,
+      "id": "syscore:molten_soldering_alloy"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:circuit_lv_primitive"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:simple_processor"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:lapis_capacitor"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:insulated_silver_cable"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:circuit_lv"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 100
+}

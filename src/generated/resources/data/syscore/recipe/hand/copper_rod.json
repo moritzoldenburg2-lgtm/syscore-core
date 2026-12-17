@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/copper",
+    "#c:tools/files"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:copper_rod"
+  }
+}

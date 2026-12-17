@@ -134,13 +134,14 @@ class CoreV1CompletionTest {
         assertFalse(catalog.findProducing("syscore:lithium_electrode").isEmpty());
         assertFalse(catalog.findConsuming("syscore:sulfuric_acid").isEmpty());
 
-        // Parallel JEI & EMI bridges must expose all 11 workstations cleanly without hard dependencies
+        // Parallel JEI & EMI bridges must expose all 12 workstations cleanly without hard dependencies
         Map<String, SysCoreJeiBridge.JeiUnifiedCategoryDescriptor> jeiCats =
                 SysCoreJeiBridge.collectAllWorkstationCategories(catalog);
         Map<String, SysCoreEmiBridge.EmiWorkstationCategory> emiCats =
                 SysCoreEmiBridge.collectAllWorkstationCategories(catalog);
-        assertEquals(11, jeiCats.size());
-        assertEquals(11, emiCats.size());
+        assertEquals(12, jeiCats.size());
+        assertEquals(12, emiCats.size());
+        assertFalse(jeiCats.get("syscore:wood_extractor").recipes().isEmpty());
         assertFalse(jeiCats.get("syscore:chemical_reactor").recipes().isEmpty());
         assertFalse(emiCats.get("syscore:cryo_separator").recipes().isEmpty());
     }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:brass_bolt",
+    "C": "syscore:insulated_copper_cable",
+    "O": "syscore:rubber_ring",
+    "R": "syscore:red_alloy_wire"
+  },
+  "pattern": [
+    "CCC",
+    "ROR",
+    "B O"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:cable_harness_lv"
+  }
+}

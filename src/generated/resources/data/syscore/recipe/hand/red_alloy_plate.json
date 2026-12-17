@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/red_alloy",
+    "#c:ingots/red_alloy",
+    "#c:tools/hammers"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:red_alloy_plate"
+  }
+}

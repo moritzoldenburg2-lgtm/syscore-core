@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:rods/bronze",
+    "#c:tools/files"
+  ],
+  "result": {
+    "count": 2,
+    "id": "syscore:bronze_bolt"
+  }
+}

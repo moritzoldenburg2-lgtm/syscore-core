@@ -1,0 +1,38 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4800,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:reinforced_aluminum_plate"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:cobalt_gear"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:steel_small_gear"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:aluminum_gear"
+    },
+    {
+      "amount": 4,
+      "id": "syscore:ball_bearing"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:industrial_grease"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:heavy_gearbox_mv"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 160
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/soldering_alloy",
+    "#c:tools/wire_cutters"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:soldering_alloy_wire"
+  }
+}

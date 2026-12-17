@@ -1,0 +1,26 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:titanium_plate"
+    },
+    {
+      "amount": 4,
+      "id": "syscore:titanium_screw"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:titanium_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:reinforced_titanium_plate"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 100
+}

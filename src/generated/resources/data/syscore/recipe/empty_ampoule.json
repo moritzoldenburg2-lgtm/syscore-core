@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "G": "minecraft:glass_pane",
-    "T": "syscore:tin_nugget"
+    "O": "syscore:rubber_ring"
   },
   "pattern": [
-    " T ",
+    " O ",
     "G G",
     " G "
   ],

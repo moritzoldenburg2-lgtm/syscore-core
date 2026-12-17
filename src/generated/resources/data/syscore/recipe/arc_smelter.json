@@ -2,16 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:blast_furnace",
-    "C": "syscore:power_cable_230v",
-    "E": "syscore:graphite",
-    "G": "minecraft:copper_ingot",
-    "I": "minecraft:iron_ingot"
+    "A": "syscore:arc_furnace_core",
+    "G": "syscore:precision_gearbox",
+    "H": "syscore:heating_unit_lv",
+    "I": "syscore:control_panel_lv",
+    "P": "syscore:psu_lv",
+    "T": "syscore:heavy_chassis_obsidian"
   },
   "pattern": [
-    "EGE",
-    "IBI",
-    "ICI"
+    "AGA",
+    "HTH",
+    "PIP"
   ],
   "result": {
     "count": 1,

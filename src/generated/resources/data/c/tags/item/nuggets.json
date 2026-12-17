@@ -29,6 +29,13 @@
     "syscore:neodymium_nugget",
     "syscore:uranium_nugget",
     "syscore:thorium_nugget",
-    "syscore:plutonium_nugget"
+    "syscore:plutonium_nugget",
+    "syscore:bronze_nugget",
+    "syscore:brass_nugget",
+    "syscore:steel_nugget",
+    "syscore:soldering_alloy_nugget",
+    "syscore:cupronickel_nugget",
+    "syscore:osmiridium_nugget",
+    "syscore:red_alloy_nugget"
   ]
 }

@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import de.mts.syscore.SysCoreConstants;
 import de.mts.syscore.core.material.MaterialDefinition;
 import de.mts.syscore.core.material.MaterialRegistry;
+import de.mts.syscore.registry.alloy.IndustrialAlloy;
 import de.mts.syscore.registry.element.ChemicalElement;
 import de.mts.syscore.registry.element.ElementCategory;
 import de.mts.syscore.registry.element.ElementForm;
@@ -17,6 +18,10 @@ import de.mts.syscore.registry.element.SmeltingTier;
 import de.mts.syscore.registry.mineral.AuxiliaryFluid;
 import de.mts.syscore.registry.mineral.AuxiliaryItem;
 import de.mts.syscore.registry.mineral.CompoundMineral;
+import de.mts.syscore.registry.progression.MechanicalPartRegistry;
+import de.mts.syscore.registry.progression.T0HandTool;
+import de.mts.syscore.registry.rubber.PolymerFluid;
+import de.mts.syscore.registry.rubber.PolymerItem;
 import de.mts.syscore.registry.tool.SysCoreShears;
 import de.mts.syscore.registry.tool.SysCoreToolKind;
 import de.mts.syscore.registry.tool.SysCoreToolTier;
@@ -38,10 +43,10 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Complete NeoForge {@code runData} generator suite for SysCore Core:
  * 1. Client Blockstates, Models & Item Definitions (zero flat runtime tinting on element items)
- * 2. Worldgen ConfiguredFeatures, PlacedFeatures & NeoForge BiomeModifiers (7 native + 14 compound/evaporite + boosts)
- * 3. Block Loot Tables (Silk Touch, Fortune Ore Drops, Dual-Pool Evaporite, Uniform Multi-Drops, Explosion Decay)
- * 4. Common {@code c:} Block/Item/Fluid Tags (with UK {@code aluminium} aliases, cross-mod ore aliases & hazard tags)
- * 5. Element Compression, Smelting/Blasting, 19 Form Rules & All 4 Sourcing/Refining Pillars
+ * 2. Worldgen ConfiguredFeatures, PlacedFeatures & NeoForge BiomeModifiers (7 native + 14 compound/evaporite + boosts + rubber trees)
+ * 3. Block Loot Tables (Silk Touch, Fortune Ore Drops, Dual-Pool Evaporite, Rubber Tree drops, Explosion Decay)
+ * 4. Common {@code c:} Block/Item/Fluid Tags (with UK {@code aluminium} aliases, cross-mod ore aliases, T0 tools & hazard tags)
+ * 5. Hardcore T0..T4 Progression, Rubber/Polymers, 7 Alloys, Mechanical/Electronic Parts & 51-Element Chains
  * 6. Complete Bilingual Localization ({@code en_us.json} & {@code de_de.json} with 100% key parity).
  */
 public final class SysCoreDataGenerators {
@@ -49,6 +54,7 @@ public final class SysCoreDataGenerators {
     private static final List<String> NEW_SURVIVAL_CORE_BLOCKS = List.of(
             "power_cable_230v", "cable_tray",
             "basic_fluid_tank",
+            "wood_extractor",
             "arc_smelter", "fluid_caster", "electrolyzer",
             "chemical_reactor", "cryo_separator", "nuclear_cell"
     );
@@ -57,6 +63,7 @@ public final class SysCoreDataGenerators {
             "power_cable_230v", "copper_data_cable", "basic_fluid_pipe", "cable_tray",
             "basic_fluid_tank",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
+            "wood_extractor",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
     );
@@ -95,16 +102,67 @@ public final class SysCoreDataGenerators {
             futures.add(saveGeneratedItemModel(cache, "power_splice_muffe"));
             futures.add(saveSimpleClientItem(cache, "power_splice_muffe", "syscore:item/power_splice_muffe"));
 
-            // 25 Vanilla+ / Industrial-Precision tools (parent minecraft:item/handheld)
+            // Rubber Tree Blocks + Treetap
+            futures.addAll(savePillarBlockAssets(cache, "rubber_log", "syscore:block/rubber_log", "syscore:block/rubber_log_top"));
+            futures.addAll(savePillarBlockAssets(cache, "stripped_rubber_log", "syscore:block/stripped_rubber_log", "syscore:block/stripped_rubber_log_top"));
+            futures.addAll(savePillarBlockAssets(cache, "rubber_wood", "syscore:block/rubber_log", "syscore:block/rubber_log"));
+            futures.addAll(saveResinLogAssets(cache));
+            futures.addAll(saveCubeBlockAssets(cache, "rubber_planks"));
+            futures.addAll(saveCubeBlockAssets(cache, "rubber_leaves"));
+            futures.addAll(saveSaplingAssets(cache, "rubber_sapling"));
+            futures.add(saveHandheldItemModel(cache, "treetap"));
+            futures.add(saveSimpleClientItem(cache, "treetap", "syscore:item/treetap"));
+
+            // 13 Tier-0 Hand Tools
+            for (T0HandTool t0 : T0HandTool.values()) {
+                futures.add(t0.handheldModel() ? saveHandheldItemModel(cache, t0.id()) : saveGeneratedItemModel(cache, t0.id()));
+                futures.add(saveSimpleClientItem(cache, t0.id(), "syscore:item/" + t0.id()));
+            }
+
+            // 28 Polymer / Cable / Compound Items & 4 Polymer Fluids
+            for (PolymerItem pi : PolymerItem.values()) {
+                futures.add(saveGeneratedItemModel(cache, pi.id()));
+                futures.add(saveSimpleClientItem(cache, pi.id(), "syscore:item/" + pi.id()));
+            }
+            for (PolymerFluid pf : PolymerFluid.values()) {
+                futures.add(saveGeneratedItemModel(cache, pf.bucketId()));
+                futures.add(saveSimpleClientItem(cache, pf.bucketId(), "syscore:item/" + pf.bucketId()));
+                futures.addAll(saveLiquidBlockAssets(cache, pf.blockId()));
+            }
+
+            // 84 Mechanical, Electronic, Circuit & 4-Group Progression Parts
+            for (String partId : MechanicalPartRegistry.getAllPartSpecs().keySet()) {
+                futures.add(saveGeneratedItemModel(cache, partId));
+                futures.add(saveSimpleClientItem(cache, partId, "syscore:item/" + partId));
+            }
+
+            // 7 Industrial Alloys (items, storage blocks, molten buckets & liquid blocks)
+            for (IndustrialAlloy alloy : IndustrialAlloy.values()) {
+                for (ElementForm form : alloy.forms()) {
+                    String regId = alloy.formatRegistryId(form);
+                    switch (form.kind()) {
+                        case BLOCK -> futures.addAll(saveCubeBlockAssets(cache, regId));
+                        case ITEM -> {
+                            futures.add(saveGeneratedItemModel(cache, regId));
+                            futures.add(saveSimpleClientItem(cache, regId, "syscore:item/" + regId));
+                        }
+                        case FLUID -> {
+                            String bucketId = regId + "_bucket";
+                            futures.add(saveGeneratedItemModel(cache, bucketId));
+                            futures.add(saveSimpleClientItem(cache, bucketId, "syscore:item/" + bucketId));
+                            futures.addAll(saveLiquidBlockAssets(cache, regId + "_block"));
+                        }
+                        case GAS -> {
+                        }
+                    }
+                }
+            }
+
+            // 30 Vanilla+ / Industrial-Precision tools (parent minecraft:item/handheld)
             for (SysCoreToolTier tier : SysCoreToolTier.values()) {
                 for (SysCoreToolKind kind : SysCoreToolKind.values()) {
                     String toolId = kind.formatRegistryId(tier.id());
-                    JsonObject model = new JsonObject();
-                    model.addProperty("parent", "minecraft:item/handheld");
-                    JsonObject tex = new JsonObject();
-                    tex.addProperty("layer0", "syscore:item/" + toolId);
-                    model.add("textures", tex);
-                    futures.add(DataProvider.saveStable(cache, model, root.resolve("assets/syscore/models/item/" + toolId + ".json")));
+                    futures.add(saveHandheldItemModel(cache, toolId));
                     futures.add(saveSimpleClientItem(cache, toolId, "syscore:item/" + toolId));
                 }
             }
@@ -186,6 +244,122 @@ public final class SysCoreDataGenerators {
             return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
         }
 
+        private List<CompletableFuture<?>> savePillarBlockAssets(CachedOutput cache, String blockId, String sideTex, String endTex) {
+            JsonObject vertModel = new JsonObject();
+            vertModel.addProperty("parent", "minecraft:block/cube_column");
+            JsonObject vTex = new JsonObject();
+            vTex.addProperty("end", endTex);
+            vTex.addProperty("side", sideTex);
+            vertModel.add("textures", vTex);
+
+            JsonObject horizModel = new JsonObject();
+            horizModel.addProperty("parent", "minecraft:block/cube_column_horizontal");
+            JsonObject hTex = new JsonObject();
+            hTex.addProperty("end", endTex);
+            hTex.addProperty("side", sideTex);
+            horizModel.add("textures", hTex);
+
+            JsonObject bs = new JsonObject();
+            JsonObject variants = new JsonObject();
+            JsonObject vy = new JsonObject();
+            vy.addProperty("model", "syscore:block/" + blockId);
+            variants.add("axis=y", vy);
+
+            JsonObject vz = new JsonObject();
+            vz.addProperty("model", "syscore:block/" + blockId + "_horizontal");
+            vz.addProperty("x", 90);
+            variants.add("axis=z", vz);
+
+            JsonObject vx = new JsonObject();
+            vx.addProperty("model", "syscore:block/" + blockId + "_horizontal");
+            vx.addProperty("x", 90);
+            vx.addProperty("y", 90);
+            variants.add("axis=x", vx);
+            bs.add("variants", variants);
+
+            return List.of(
+                    DataProvider.saveStable(cache, bs, root.resolve("assets/syscore/blockstates/" + blockId + ".json")),
+                    DataProvider.saveStable(cache, vertModel, root.resolve("assets/syscore/models/block/" + blockId + ".json")),
+                    DataProvider.saveStable(cache, horizModel, root.resolve("assets/syscore/models/block/" + blockId + "_horizontal.json")),
+                    saveSimpleClientItem(cache, blockId, "syscore:block/" + blockId)
+            );
+        }
+
+        private List<CompletableFuture<?>> saveResinLogAssets(CachedOutput cache) {
+            JsonObject dryModel = new JsonObject();
+            dryModel.addProperty("parent", "minecraft:block/orientable");
+            JsonObject dryTex = new JsonObject();
+            dryTex.addProperty("top", "syscore:block/rubber_log_top");
+            dryTex.addProperty("front", "syscore:block/rubber_resin_log_dry");
+            dryTex.addProperty("side", "syscore:block/rubber_log");
+            dryModel.add("textures", dryTex);
+
+            JsonObject wetModel = new JsonObject();
+            wetModel.addProperty("parent", "minecraft:block/orientable");
+            JsonObject wetTex = new JsonObject();
+            wetTex.addProperty("top", "syscore:block/rubber_log_top");
+            wetTex.addProperty("front", "syscore:block/rubber_resin_log_wet");
+            wetTex.addProperty("side", "syscore:block/rubber_log");
+            wetModel.add("textures", wetTex);
+
+            JsonObject bs = new JsonObject();
+            JsonObject variants = new JsonObject();
+            String[] dirs = {"north", "east", "south", "west"};
+            int[] rots = {0, 90, 180, 270};
+            for (int i = 0; i < dirs.length; i++) {
+                for (boolean wet : new boolean[]{false, true}) {
+                    JsonObject v = new JsonObject();
+                    v.addProperty("model", wet ? "syscore:block/rubber_resin_log_wet" : "syscore:block/rubber_resin_log_dry");
+                    if (rots[i] != 0) {
+                        v.addProperty("y", rots[i]);
+                    }
+                    variants.add("facing=" + dirs[i] + ",has_resin=" + wet, v);
+                }
+            }
+            bs.add("variants", variants);
+
+            return List.of(
+                    DataProvider.saveStable(cache, bs, root.resolve("assets/syscore/blockstates/rubber_resin_log.json")),
+                    DataProvider.saveStable(cache, dryModel, root.resolve("assets/syscore/models/block/rubber_resin_log_dry.json")),
+                    DataProvider.saveStable(cache, wetModel, root.resolve("assets/syscore/models/block/rubber_resin_log_wet.json")),
+                    saveSimpleClientItem(cache, "rubber_resin_log", "syscore:block/rubber_resin_log_wet")
+            );
+        }
+
+        private List<CompletableFuture<?>> saveSaplingAssets(CachedOutput cache, String saplingId) {
+            JsonObject bs = new JsonObject();
+            JsonObject variants = new JsonObject();
+            for (int stage : new int[]{0, 1}) {
+                JsonObject v = new JsonObject();
+                v.addProperty("model", "syscore:block/" + saplingId);
+                variants.add("stage=" + stage, v);
+            }
+            bs.add("variants", variants);
+
+            JsonObject blockModel = new JsonObject();
+            blockModel.addProperty("parent", "minecraft:block/cross");
+            blockModel.addProperty("render_type", "minecraft:cutout");
+            JsonObject tex = new JsonObject();
+            tex.addProperty("cross", "syscore:block/" + saplingId);
+            blockModel.add("textures", tex);
+
+            return List.of(
+                    DataProvider.saveStable(cache, bs, root.resolve("assets/syscore/blockstates/" + saplingId + ".json")),
+                    DataProvider.saveStable(cache, blockModel, root.resolve("assets/syscore/models/block/" + saplingId + ".json")),
+                    saveGeneratedItemModel(cache, saplingId),
+                    saveSimpleClientItem(cache, saplingId, "syscore:item/" + saplingId)
+            );
+        }
+
+        private CompletableFuture<?> saveHandheldItemModel(CachedOutput cache, String itemId) {
+            JsonObject model = new JsonObject();
+            model.addProperty("parent", "minecraft:item/handheld");
+            JsonObject tex = new JsonObject();
+            tex.addProperty("layer0", "syscore:item/" + itemId);
+            model.add("textures", tex);
+            return DataProvider.saveStable(cache, model, root.resolve("assets/syscore/models/item/" + itemId + ".json"));
+        }
+
         private List<CompletableFuture<?>> saveCubeBlockAssets(CachedOutput cache, String blockId) {
             JsonObject bs = new JsonObject();
             JsonObject variants = new JsonObject();
@@ -196,6 +370,9 @@ public final class SysCoreDataGenerators {
 
             JsonObject blockModel = new JsonObject();
             blockModel.addProperty("parent", "minecraft:block/cube_all");
+            if ("rubber_leaves".equals(blockId)) {
+                blockModel.addProperty("render_type", "minecraft:cutout_mipped");
+            }
             JsonObject tex = new JsonObject();
             tex.addProperty("all", "syscore:block/" + blockId);
             blockModel.add("textures", tex);
@@ -339,7 +516,158 @@ public final class SysCoreDataGenerators {
             futures.add(DataProvider.saveStable(cache, compoundBm,
                     root.resolve("data/syscore/neoforge/biome_modifier/add_compound_overworld_ores.json")));
 
+            // Rubber Tree Vegetal Decoration Worldgen (deduplicated biome tag -> zero FeatureSorter cycles!)
+            registerUniqueModifierFeature(registeredModifierFeatures, "syscore:rubber_trees");
+            emitRubberTreeWorldgen(cache, futures);
+
             return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+        }
+
+        private void emitRubberTreeWorldgen(CachedOutput cache, List<CompletableFuture<?>> futures) {
+            JsonObject treeObj = new JsonObject();
+            treeObj.addProperty("type", "minecraft:tree");
+            JsonObject cfg = new JsonObject();
+            cfg.addProperty("ignore_vines", true);
+            cfg.addProperty("force_dirt", false);
+            cfg.add("decorators", new JsonArray());
+
+            // below_trunk_provider (required by MC 26.1.2 TreeConfiguration codec)
+            JsonObject belowTrunk = new JsonObject();
+            belowTrunk.addProperty("type", "minecraft:simple_state_provider");
+            JsonObject dirtState = new JsonObject();
+            dirtState.addProperty("Name", "minecraft:dirt");
+            belowTrunk.add("state", dirtState);
+            cfg.add("below_trunk_provider", belowTrunk);
+
+            // trunk_provider: 75% rubber_log[axis=y] (weight 12), 25% rubber_resin_log[has_resin=true,facing=n/e/s/w] (weight 1 each = 4/16)
+            JsonObject trunkProvider = new JsonObject();
+            trunkProvider.addProperty("type", "minecraft:weighted_state_provider");
+            JsonArray entries = new JsonArray();
+
+            JsonObject logEntry = new JsonObject();
+            logEntry.addProperty("weight", 12);
+            JsonObject logData = new JsonObject();
+            logData.addProperty("Name", "syscore:rubber_log");
+            JsonObject logProps = new JsonObject();
+            logProps.addProperty("axis", "y");
+            logData.add("Properties", logProps);
+            logEntry.add("data", logData);
+            entries.add(logEntry);
+
+            for (String facing : List.of("north", "east", "south", "west")) {
+                JsonObject resinEntry = new JsonObject();
+                resinEntry.addProperty("weight", 1);
+                JsonObject resinData = new JsonObject();
+                resinData.addProperty("Name", "syscore:rubber_resin_log");
+                JsonObject resinProps = new JsonObject();
+                resinProps.addProperty("facing", facing);
+                resinProps.addProperty("has_resin", "true");
+                resinData.add("Properties", resinProps);
+                resinEntry.add("data", resinData);
+                entries.add(resinEntry);
+            }
+            trunkProvider.add("entries", entries);
+            cfg.add("trunk_provider", trunkProvider);
+
+            JsonObject trunkPlacer = new JsonObject();
+            trunkPlacer.addProperty("type", "minecraft:straight_trunk_placer");
+            trunkPlacer.addProperty("base_height", 5);
+            trunkPlacer.addProperty("height_rand_a", 2);
+            trunkPlacer.addProperty("height_rand_b", 1);
+            cfg.add("trunk_placer", trunkPlacer);
+
+            JsonObject foliageProvider = new JsonObject();
+            foliageProvider.addProperty("type", "minecraft:simple_state_provider");
+            JsonObject leavesState = new JsonObject();
+            leavesState.addProperty("Name", "syscore:rubber_leaves");
+            JsonObject leavesProps = new JsonObject();
+            leavesProps.addProperty("distance", "7");
+            leavesProps.addProperty("persistent", "false");
+            leavesProps.addProperty("waterlogged", "false");
+            leavesState.add("Properties", leavesProps);
+            foliageProvider.add("state", leavesState);
+            cfg.add("foliage_provider", foliageProvider);
+
+            JsonObject foliagePlacer = new JsonObject();
+            foliagePlacer.addProperty("type", "minecraft:blob_foliage_placer");
+            foliagePlacer.addProperty("radius", 2);
+            foliagePlacer.addProperty("offset", 0);
+            foliagePlacer.addProperty("height", 3);
+            cfg.add("foliage_placer", foliagePlacer);
+
+            JsonObject minSize = new JsonObject();
+            minSize.addProperty("type", "minecraft:two_layers_feature_size");
+            minSize.addProperty("limit", 1);
+            minSize.addProperty("lower_size", 0);
+            minSize.addProperty("upper_size", 1);
+            cfg.add("minimum_size", minSize);
+
+            treeObj.add("config", cfg);
+            futures.add(DataProvider.saveStable(cache, treeObj,
+                    root.resolve("data/syscore/worldgen/configured_feature/rubber_tree.json")));
+
+            // PlacedFeature: syscore:rubber_trees
+            JsonObject placed = new JsonObject();
+            placed.addProperty("feature", "syscore:rubber_tree");
+            JsonArray placement = new JsonArray();
+
+            JsonObject rarity = new JsonObject();
+            rarity.addProperty("type", "minecraft:rarity_filter");
+            rarity.addProperty("chance", 4);
+            placement.add(rarity);
+
+            JsonObject inSq = new JsonObject();
+            inSq.addProperty("type", "minecraft:in_square");
+            placement.add(inSq);
+
+            JsonObject waterDepth = new JsonObject();
+            waterDepth.addProperty("type", "minecraft:surface_water_depth_filter");
+            waterDepth.addProperty("max_water_depth", 0);
+            placement.add(waterDepth);
+
+            JsonObject hmap = new JsonObject();
+            hmap.addProperty("type", "minecraft:heightmap");
+            hmap.addProperty("heightmap", "OCEAN_FLOOR");
+            placement.add(hmap);
+
+            JsonObject survive = new JsonObject();
+            survive.addProperty("type", "minecraft:block_predicate_filter");
+            JsonObject pred = new JsonObject();
+            pred.addProperty("type", "minecraft:would_survive");
+            JsonObject sapState = new JsonObject();
+            sapState.addProperty("Name", "syscore:rubber_sapling");
+            JsonObject sapProps = new JsonObject();
+            sapProps.addProperty("stage", "0");
+            sapState.add("Properties", sapProps);
+            pred.add("state", sapState);
+            survive.add("predicate", pred);
+            placement.add(survive);
+
+            JsonObject biomeMod = new JsonObject();
+            biomeMod.addProperty("type", "minecraft:biome");
+            placement.add(biomeMod);
+
+            placed.add("placement", placement);
+            futures.add(DataProvider.saveStable(cache, placed,
+                    root.resolve("data/syscore/worldgen/placed_feature/rubber_trees.json")));
+
+            // Deduplicated biome tag #syscore:has_rubber_trees
+            JsonObject biomeTag = new JsonObject();
+            JsonArray biomeVals = new JsonArray();
+            for (String b : List.of("#minecraft:is_forest", "#minecraft:is_jungle", "minecraft:mangrove_swamp", "minecraft:swamp")) {
+                biomeVals.add(b);
+            }
+            biomeTag.add("values", biomeVals);
+            futures.add(DataProvider.saveStable(cache, biomeTag,
+                    root.resolve("data/syscore/tags/worldgen/biome/has_rubber_trees.json")));
+
+            JsonObject bm = new JsonObject();
+            bm.addProperty("type", "neoforge:add_features");
+            bm.addProperty("biomes", "#syscore:has_rubber_trees");
+            bm.addProperty("features", "syscore:rubber_trees");
+            bm.addProperty("step", "vegetal_decoration");
+            futures.add(DataProvider.saveStable(cache, bm,
+                    root.resolve("data/syscore/neoforge/biome_modifier/add_rubber_trees.json")));
         }
 
         private static void registerUniqueModifierFeature(Set<String> seen, String placedFeatureId) {
@@ -493,12 +821,12 @@ public final class SysCoreDataGenerators {
 
         @Override
         public String getName() {
-            return "SysCore Native & Compound Ore Worldgen";
+            return "SysCore Native, Compound Ore & Rubber Tree Worldgen";
         }
     }
 
     // =========================================================================
-    // 3. Loot Tables (Silk Touch, Fortune, Dual-Pool Evaporite & Storage Blocks)
+    // 3. Loot Tables (Silk Touch, Fortune, Dual-Pool Evaporite, Rubber Tree & Blocks)
     // =========================================================================
     private static final class LootTablesProvider implements DataProvider {
         private final Path root;
@@ -540,6 +868,20 @@ public final class SysCoreDataGenerators {
                 futures.add(saveSelfDropLootTable(cache, newCoreBlock));
             }
 
+            // Rubber Tree blocks
+            for (String woodBlk : List.of("rubber_log", "stripped_rubber_log", "rubber_wood", "rubber_planks", "rubber_sapling")) {
+                futures.add(saveSelfDropLootTable(cache, woodBlk));
+            }
+            futures.add(saveResinLogLootTable(cache));
+            futures.add(saveRubberLeavesLootTable(cache));
+
+            // 7 IndustrialAlloy storage blocks
+            for (IndustrialAlloy alloy : IndustrialAlloy.values()) {
+                if (alloy.has(ElementForm.STORAGE_BLOCK)) {
+                    futures.add(saveSelfDropLootTable(cache, alloy.formatRegistryId(ElementForm.STORAGE_BLOCK)));
+                }
+            }
+
             for (ChemicalElement el : ChemicalElement.values()) {
                 for (ElementForm form : el.registeredForms()) {
                     if (!el.isVanillaOverride(form) && form.kind() == ElementForm.FormKind.BLOCK) {
@@ -550,6 +892,130 @@ public final class SysCoreDataGenerators {
             }
 
             return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+        }
+
+        private CompletableFuture<?> saveResinLogLootTable(CachedOutput cache) {
+            JsonObject lt = new JsonObject();
+            lt.addProperty("type", "minecraft:block");
+
+            JsonObject silkChild = new JsonObject();
+            silkChild.addProperty("type", "minecraft:item");
+            silkChild.addProperty("name", "syscore:rubber_resin_log");
+            JsonArray silkConds = new JsonArray();
+            silkConds.add(buildSilkTouchCondition());
+            silkChild.add("conditions", silkConds);
+
+            JsonObject logChild = new JsonObject();
+            logChild.addProperty("type", "minecraft:item");
+            logChild.addProperty("name", "syscore:rubber_log");
+
+            JsonObject alt = new JsonObject();
+            alt.addProperty("type", "minecraft:alternatives");
+            JsonArray children = new JsonArray();
+            children.add(silkChild);
+            children.add(logChild);
+            alt.add("children", children);
+
+            JsonObject pool1 = new JsonObject();
+            pool1.addProperty("rolls", 1.0);
+            pool1.addProperty("bonus_rolls", 0.0);
+            JsonArray p1Conds = new JsonArray();
+            JsonObject surv = new JsonObject();
+            surv.addProperty("condition", "minecraft:survives_explosion");
+            p1Conds.add(surv);
+            pool1.add("conditions", p1Conds);
+            JsonArray entries1 = new JsonArray();
+            entries1.add(alt);
+            pool1.add("entries", entries1);
+
+            // Pool 2: bonus rubber_droplet when has_resin == true and not Silk Touch
+            JsonObject pool2 = new JsonObject();
+            pool2.addProperty("rolls", 1.0);
+            pool2.addProperty("bonus_rolls", 0.0);
+            JsonArray p2Conds = new JsonArray();
+            JsonObject invSilk = new JsonObject();
+            invSilk.addProperty("condition", "minecraft:inverted");
+            invSilk.add("term", buildSilkTouchCondition());
+            p2Conds.add(invSilk);
+            JsonObject propCond = new JsonObject();
+            propCond.addProperty("condition", "minecraft:block_state_property");
+            propCond.addProperty("block", "syscore:rubber_resin_log");
+            JsonObject props = new JsonObject();
+            props.addProperty("has_resin", "true");
+            propCond.add("properties", props);
+            p2Conds.add(propCond);
+            pool2.add("conditions", p2Conds);
+            JsonArray entries2 = new JsonArray();
+            JsonObject dropEntry = new JsonObject();
+            dropEntry.addProperty("type", "minecraft:item");
+            dropEntry.addProperty("name", "syscore:rubber_droplet");
+            entries2.add(dropEntry);
+            pool2.add("entries", entries2);
+
+            JsonArray pools = new JsonArray();
+            pools.add(pool1);
+            pools.add(pool2);
+            lt.add("pools", pools);
+            lt.addProperty("random_sequence", "syscore:blocks/rubber_resin_log");
+            return DataProvider.saveStable(cache, lt, root.resolve("data/syscore/loot_table/blocks/rubber_resin_log.json"));
+        }
+
+        private CompletableFuture<?> saveRubberLeavesLootTable(CachedOutput cache) {
+            JsonObject lt = new JsonObject();
+            lt.addProperty("type", "minecraft:block");
+
+            JsonObject shearsCond = new JsonObject();
+            shearsCond.addProperty("condition", "minecraft:match_tool");
+            JsonObject pred = new JsonObject();
+            pred.addProperty("items", "#c:tools/shear");
+            shearsCond.add("predicate", pred);
+
+            JsonObject anyOf = new JsonObject();
+            anyOf.addProperty("condition", "minecraft:any_of");
+            JsonArray terms = new JsonArray();
+            terms.add(buildSilkTouchCondition());
+            terms.add(shearsCond);
+            anyOf.add("terms", terms);
+
+            JsonObject selfLeaf = new JsonObject();
+            selfLeaf.addProperty("type", "minecraft:item");
+            selfLeaf.addProperty("name", "syscore:rubber_leaves");
+            JsonArray leafConds = new JsonArray();
+            leafConds.add(anyOf);
+            selfLeaf.add("conditions", leafConds);
+
+            JsonObject sapChild = new JsonObject();
+            sapChild.addProperty("type", "minecraft:item");
+            sapChild.addProperty("name", "syscore:rubber_sapling");
+            JsonArray sapConds = new JsonArray();
+            JsonObject surv = new JsonObject();
+            surv.addProperty("condition", "minecraft:survives_explosion");
+            sapConds.add(surv);
+            JsonObject chance = new JsonObject();
+            chance.addProperty("condition", "minecraft:random_chance");
+            chance.addProperty("chance", 0.08);
+            sapConds.add(chance);
+            sapChild.add("conditions", sapConds);
+
+            JsonObject alt = new JsonObject();
+            alt.addProperty("type", "minecraft:alternatives");
+            JsonArray children = new JsonArray();
+            children.add(selfLeaf);
+            children.add(sapChild);
+            alt.add("children", children);
+
+            JsonObject pool = new JsonObject();
+            pool.addProperty("rolls", 1.0);
+            pool.addProperty("bonus_rolls", 0.0);
+            JsonArray entries = new JsonArray();
+            entries.add(alt);
+            pool.add("entries", entries);
+
+            JsonArray pools = new JsonArray();
+            pools.add(pool);
+            lt.add("pools", pools);
+            lt.addProperty("random_sequence", "syscore:blocks/rubber_leaves");
+            return DataProvider.saveStable(cache, lt, root.resolve("data/syscore/loot_table/blocks/rubber_leaves.json"));
         }
 
         private static JsonObject buildSilkTouchCondition() {
@@ -917,6 +1383,79 @@ public final class SysCoreDataGenerators {
                 }
             }
 
+            // Rubber Tree Block & Item Tags
+            for (String rLog : List.of("syscore:rubber_log", "syscore:rubber_resin_log", "syscore:stripped_rubber_log", "syscore:rubber_wood")) {
+                addBothBlockAndItem(blockTags, itemTags, "syscore:rubber_logs", rLog);
+                addTag(blockTags, "minecraft:mineable/axe", rLog);
+            }
+            addBothBlockAndItem(blockTags, itemTags, "minecraft:logs", "#syscore:rubber_logs");
+            addBothBlockAndItem(blockTags, itemTags, "minecraft:logs_that_burn", "#syscore:rubber_logs");
+            addBothBlockAndItem(blockTags, itemTags, "minecraft:planks", "syscore:rubber_planks");
+            addTag(blockTags, "minecraft:mineable/axe", "syscore:rubber_planks");
+            addBothBlockAndItem(blockTags, itemTags, "minecraft:leaves", "syscore:rubber_leaves");
+            addTag(blockTags, "minecraft:mineable/hoe", "syscore:rubber_leaves");
+            addBothBlockAndItem(blockTags, itemTags, "minecraft:saplings", "syscore:rubber_sapling");
+
+            // Tier-0 Hand Tools & Wrench Tags
+            addTag(itemTags, "c:tools", "syscore:wrench");
+            addTag(itemTags, "c:tools/wrenches", "syscore:wrench");
+            addTag(itemTags, "c:tools", "syscore:treetap");
+            for (T0HandTool t0 : T0HandTool.values()) {
+                addTag(itemTags, "c:tools", t0.fullItemId());
+                addTag(itemTags, t0.toolTag(), t0.fullItemId());
+            }
+
+            // Polymer Items & Polymer Fluids
+            for (PolymerItem pi : PolymerItem.values()) {
+                for (String t : pi.itemTags()) {
+                    addTag(itemTags, t, pi.fullItemId());
+                }
+            }
+            for (PolymerFluid pf : PolymerFluid.values()) {
+                addTag(fluidTags, "c:fluids", pf.fullFluidId());
+                addTag(fluidTags, "c:fluids/" + pf.id(), pf.fullFluidId());
+                addTag(itemTags, "c:buckets", pf.fullBucketId());
+                addTag(itemTags, "c:buckets/" + pf.id(), pf.fullBucketId());
+            }
+
+            // 84 Mechanical, Electronic, Circuit & 4-Group Progression Parts
+            for (MechanicalPartRegistry.PartSpec spec : MechanicalPartRegistry.getAllPartSpecs().values()) {
+                for (String t : spec.itemTags()) {
+                    addTag(itemTags, t, spec.fullItemId());
+                }
+            }
+
+            // 7 Industrial Alloys (Blocks, Items, Molten Fluids & Buckets)
+            for (IndustrialAlloy alloy : IndustrialAlloy.values()) {
+                String aid = alloy.id();
+                for (ElementForm form : alloy.forms()) {
+                    if (form.kind() == ElementForm.FormKind.BLOCK) {
+                        String fullId = alloy.resolveItemId(form);
+                        addTag(blockTags, "minecraft:mineable/pickaxe", fullId);
+                        addTag(blockTags, alloy == IndustrialAlloy.OSMIRIDIUM
+                                ? "minecraft:needs_diamond_tool"
+                                : "minecraft:needs_iron_tool", fullId);
+                        addBothBlockAndItem(blockTags, itemTags, "c:storage_blocks", fullId);
+                        addBothBlockAndItem(blockTags, itemTags, "c:storage_blocks/" + aid, fullId);
+                    } else if (form.kind() == ElementForm.FormKind.ITEM) {
+                        String fullId = alloy.resolveItemId(form);
+                        String group = form.tagGroup();
+                        addTag(itemTags, "c:" + group, fullId);
+                        addTag(itemTags, "c:" + group + "/" + aid, fullId);
+                    } else if (form.kind() == ElementForm.FormKind.FLUID) {
+                        String fluidName = "molten_" + aid;
+                        String sourceId = alloy.resolveFluidId();
+                        String bucketId = alloy.resolveItemId(ElementForm.MOLTEN);
+                        addTag(fluidTags, "c:fluids", sourceId);
+                        addTag(fluidTags, "c:fluids/" + fluidName, sourceId);
+                        addTag(fluidTags, "c:molten_metals", sourceId);
+                        addTag(fluidTags, "c:molten_metals/" + aid, sourceId);
+                        addTag(itemTags, "c:buckets", bucketId);
+                        addTag(itemTags, "c:buckets/" + fluidName, bucketId);
+                    }
+                }
+            }
+
             List<CompletableFuture<?>> futures = new ArrayList<>();
             // Elemental tools, paxes & industrial shears: vanilla kind, common c:tools & enchantable tags
             for (SysCoreToolTier tier : SysCoreToolTier.values()) {
@@ -1034,76 +1573,45 @@ public final class SysCoreDataGenerators {
         public CompletableFuture<?> run(CachedOutput cache) {
             List<CompletableFuture<?>> futures = new ArrayList<>();
 
-            // Container & Wrench & New Tier-1 Machine crafting recipes (100% deadlock-free Survival bootstrap)
-            // Elemental tools: head = c:ingots/<id>, handle = tier-scaled c:rods/* (Spec §3); Paxe = pickaxe + ingot + axe
-            for (SysCoreToolTier tier : SysCoreToolTier.values()) {
-                for (SysCoreToolKind kind : SysCoreToolKind.values()) {
-                    String toolId = kind.formatRegistryId(tier.id());
-                    Map<String, String> keys = new LinkedHashMap<>();
-                    keys.put("M", tier.headIngredient());
-                    keys.put("H", tier.handleIngredient());
-                    if (kind == SysCoreToolKind.PAXE) {
-                        keys.put("P", "syscore:" + SysCoreToolKind.PICKAXE.formatRegistryId(tier.id()));
-                        keys.put("A", "syscore:" + SysCoreToolKind.AXE.formatRegistryId(tier.id()));
-                    }
-                    futures.add(saveShaped(cache, toolId, kind.craftingPattern(), keys, "syscore:" + toolId, 1));
+            // 0. Hardcore / GregTech Progression Overhaul + Diabolical Tier-1 Addendum
+            ProgressionRecipeEmitter.emitAll(cache, futures, new ProgressionRecipeEmitter.RecipeSink() {
+                @Override
+                public CompletableFuture<?> shaped(CachedOutput c, String name, List<String> pattern, Map<String, String> keys, String resultId, int count) {
+                    return saveShaped(c, name, pattern, keys, resultId, count);
                 }
-            }
-            // Industrial shears: 2x plate diagonal + pivot bolt
-            for (SysCoreShears shears : SysCoreShears.values()) {
-                futures.add(saveShaped(cache, shears.id(), SysCoreShears.CRAFTING_PATTERN,
-                        Map.of("P", shears.plateIngredient(), "B", shears.boltIngredient()),
-                        "syscore:" + shears.id(), 1));
-            }
 
-            futures.add(saveShaped(cache, "power_cable_230v", List.of("III", "CCC", "III"),
-                    Map.of("I", "minecraft:iron_nugget", "C", "minecraft:copper_ingot"),
-                    "syscore:power_cable_230v", 6));
-            futures.add(saveShaped(cache, "power_splice_muffe", List.of(" N ", "ICI", " N "),
-                    Map.of("N", "minecraft:iron_nugget", "I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot"),
-                    "syscore:power_splice_muffe", 2));
-            futures.add(saveShaped(cache, "cable_tray", List.of("N N", "III"),
-                    Map.of("N", "minecraft:iron_nugget", "I", "minecraft:iron_ingot"),
-                    "syscore:cable_tray", 6));
-            futures.add(saveShaped(cache, "wrench", List.of("I I", " C ", " I "),
-                    Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot"),
-                    "syscore:wrench", 1));
-            futures.add(saveShaped(cache, "basic_fluid_tank", List.of("IGI", "GCG", "IGI"),
-                    Map.of("I", "minecraft:iron_ingot", "G", "minecraft:glass", "C", "minecraft:copper_ingot"),
-                    "syscore:basic_fluid_tank", 1));
-            futures.add(saveShaped(cache, "arc_smelter", List.of("EGE", "IBI", "ICI"),
-                    Map.of("E", "syscore:graphite", "G", "minecraft:copper_ingot", "I", "minecraft:iron_ingot", "B", "minecraft:blast_furnace", "C", "syscore:power_cable_230v"),
-                    "syscore:arc_smelter", 1));
-            futures.add(saveShaped(cache, "fluid_caster", List.of("ICI", "KUK", "IBI"),
-                    Map.of("I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "K", "minecraft:brick", "U", "minecraft:cauldron", "B", "syscore:basic_fluid_pipe"),
-                    "syscore:fluid_caster", 1));
-            futures.add(saveShaped(cache, "electrolyzer", List.of("CGC", "IEI", "IBI"),
-                    Map.of("C", "minecraft:copper_ingot", "G", "minecraft:glass", "I", "minecraft:iron_ingot", "E", "syscore:graphite", "B", "syscore:basic_fluid_tank"),
-                    "syscore:electrolyzer", 1));
-            futures.add(saveShaped(cache, "chemical_reactor", List.of("TGT", "ICI", "IBI"),
-                    Map.of("T", "syscore:tin_ingot", "G", "minecraft:glass", "I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "B", "syscore:basic_fluid_tank"),
-                    "syscore:chemical_reactor", 1));
-            futures.add(saveShaped(cache, "cryo_separator", List.of("SIS", "CPC", "IBI"),
-                    Map.of("S", "syscore:silver_ingot", "I", "minecraft:iron_ingot", "C", "minecraft:copper_ingot", "P", "minecraft:piston", "B", "syscore:basic_fluid_tank"),
-                    "syscore:cryo_separator", 1));
-            futures.add(saveShaped(cache, "nuclear_cell", List.of("LSL", "ERE", "LBL"),
-                    Map.of("L", "syscore:lead_ingot", "S", "syscore:silver_ingot", "E", "syscore:graphite", "R", "minecraft:redstone_block", "B", "syscore:power_cable_230v"),
-                    "syscore:nuclear_cell", 1));
+                @Override
+                public CompletableFuture<?> shapeless(CachedOutput c, String name, List<String> ingredients, String resultId, int count) {
+                    return saveShapeless(c, name, ingredients, resultId, count);
+                }
 
-            futures.add(saveShaped(cache, "gas_canister", List.of(" C ", "IGI", "III"),
-                    Map.of("C", "minecraft:copper_ingot", "I", "minecraft:iron_ingot", "G", "minecraft:glass_pane"),
-                    "syscore:gas_canister", 2));
-            futures.add(saveShaped(cache, "empty_ampoule", List.of(" T ", "G G", " G "),
-                    Map.of("T", "syscore:tin_nugget", "G", "minecraft:glass_pane"), "syscore:empty_ampoule", 4));
+                @Override
+                public CompletableFuture<?> cooking(CachedOutput c, String name, String type, String ingredient, String resultId, float xp, int ticks) {
+                    return saveCooking(c, name, type, ingredient, resultId, xp, ticks);
+                }
 
-            // 1. Native Elemental Ore Smelting & Blasting
+                @Override
+                public CompletableFuture<?> machine(
+                        CachedOutput c, String relPath, String machine,
+                        List<JsonObject> itemIn, List<JsonObject> fluidIn,
+                        List<JsonObject> itemOut, List<JsonObject> fluidOut,
+                        int energyFe, int ticks
+                ) {
+                    return saveMachineRecipe(c, relPath, machine, itemIn, fluidIn, itemOut, fluidOut, energyFe, ticks);
+                }
+
+                @Override
+                public JsonObject entry(String id, int amount) {
+                    return ElementRecipeProvider.entry(id, amount);
+                }
+            });
+
+            // 1. Native Elemental Ore Smelting & Blasting (Strictly FURNACE-tier only — BLAST_ONLY & ARC_FURNACE shortcuts closed!)
             for (OreMaterial ore : OreMaterial.values()) {
                 String outId = ElementRegistry.resolveItemId(ore.element(), ore.smeltedForm());
                 SmeltingTier tier = ore.element().smeltingTier();
                 boolean allowFurnace = tier == SmeltingTier.FURNACE || !ore.isMetallic();
-                boolean allowBlast = allowFurnace
-                        || tier == SmeltingTier.BLAST_ONLY
-                        || (tier == SmeltingTier.ARC_FURNACE && !ElementRegistry.requireArcFurnaceForRefractories);
+                boolean allowBlast = allowFurnace;
 
                 List<String> oreInputs = new ArrayList<>();
                 if (ore.hasStoneOre()) oreInputs.add(ore.stoneBlockId());
@@ -1115,9 +1623,8 @@ public final class SysCoreDataGenerators {
                                 "syscore:" + oreBlock, outId, ore.smeltXp(), 200));
                     }
                     if (allowBlast) {
-                        int blastTicks = allowFurnace ? 100 : 200;
                         futures.add(saveCooking(cache, "blast_" + oreBlock, "minecraft:blasting",
-                                "syscore:" + oreBlock, outId, ore.smeltXp(), blastTicks));
+                                "syscore:" + oreBlock, outId, ore.smeltXp(), 100));
                     }
                     // Machine Rule 1a: Pulverizer 1x ORE -> 2x DUST (2000 FE, 100t)
                     if (ore.element().has(ElementForm.DUST)) {
@@ -1143,18 +1650,13 @@ public final class SysCoreDataGenerators {
                             cName + "_block_from_" + cName, cName + "_from_block");
                 }
 
-                // Vanilla Smelting / Blasting for RAW & DUST -> INGOT
+                // Vanilla Smelting / Blasting for RAW & DUST -> INGOT (Strictly FURNACE tier only! BLAST_ONLY & ARC_FURNACE require machines!)
                 if (el.has(ElementForm.INGOT)) {
                     String ingotId = ElementRegistry.resolveItemId(el, ElementForm.INGOT);
                     SmeltingTier tier = el.smeltingTier();
                     float xp = OreMaterial.byElement(el).map(OreMaterial::smeltXp).orElse(0.7f);
                     boolean allowFurnace = tier == SmeltingTier.FURNACE;
-                    boolean allowBlast = allowFurnace
-                            || tier == SmeltingTier.BLAST_ONLY
-                            || (tier == SmeltingTier.ARC_FURNACE
-                                && !ElementRegistry.requireArcFurnaceForRefractories
-                                && OreMaterial.byElement(el).isPresent());
-                    int blastTicks = allowFurnace ? 100 : 200;
+                    boolean allowBlast = allowFurnace;
 
                     if (el.has(ElementForm.RAW) && !(el.isVanillaOverride(ElementForm.RAW) && el.isVanillaOverride(ElementForm.INGOT))) {
                         String rawId = ElementRegistry.resolveItemId(el, ElementForm.RAW);
@@ -1162,7 +1664,7 @@ public final class SysCoreDataGenerators {
                             futures.add(saveCooking(cache, "smelt_raw_" + eid, "minecraft:smelting", rawId, ingotId, xp, 200));
                         }
                         if (allowBlast) {
-                            futures.add(saveCooking(cache, "blast_raw_" + eid, "minecraft:blasting", rawId, ingotId, xp, blastTicks));
+                            futures.add(saveCooking(cache, "blast_raw_" + eid, "minecraft:blasting", rawId, ingotId, xp, 100));
                         }
                     }
                     if (el.has(ElementForm.DUST)) {
@@ -1171,7 +1673,7 @@ public final class SysCoreDataGenerators {
                             futures.add(saveCooking(cache, "smelt_" + eid + "_dust", "minecraft:smelting", dustId, ingotId, xp, 200));
                         }
                         if (allowBlast) {
-                            futures.add(saveCooking(cache, "blast_" + eid + "_dust", "minecraft:blasting", dustId, ingotId, xp, blastTicks));
+                            futures.add(saveCooking(cache, "blast_" + eid + "_dust", "minecraft:blasting", dustId, ingotId, xp, 100));
                         }
                     }
                 }
@@ -1822,14 +2324,15 @@ public final class SysCoreDataGenerators {
             putBlock(de, en, "wiremill", "Drahtzieherei (Tier 1)", "Wiremill (Tier 1)");
             putBlock(de, en, "electric_furnace", "Elektroofen (Tier 1)", "Electric Furnace (Tier 1)");
             putBlock(de, en, "assembler", "Montageautomat (Tier 1)", "Assembler (Tier 1)");
-            putBlock(de, en, "arc_smelter", "Lichtbogen- & Induktionsschmelze (Tier 1)", "Arc & Induction Smelter (Tier 1)");
-            putBlock(de, en, "fluid_caster", "Gieß- & Abfüllanlage (Tier 1)", "Fluid Caster & Bottler (Tier 1)");
-            putBlock(de, en, "electrolyzer", "Elektrolyseur & Verdampfer (Tier 1)", "Electrolyzer & Evaporator (Tier 1)");
-            putBlock(de, en, "chemical_reactor", "Chemiereaktor & Raffinerie (Tier 1)", "Chemical Reactor & Refiner (Tier 1)");
-            putBlock(de, en, "cryo_separator", "Kryo-Luftzerleger (Tier 1)", "Cryogenic Air Separator (Tier 1)");
-            putBlock(de, en, "nuclear_cell", "Kernbrut- & Aufbereitungszelle (Tier 1)", "Nuclear Breeder & Reprocessing Cell (Tier 1)");
+            putBlock(de, en, "wood_extractor", "Holz- & Harzextraktor (Tier 1A)", "Wood & Resin Extractor (Tier 1A)");
+            putBlock(de, en, "arc_smelter", "Lichtbogen- & Induktionsschmelze (Tier 1B)", "Arc & Induction Smelter (Tier 1B)");
+            putBlock(de, en, "fluid_caster", "Gieß- & Abfüllanlage (Tier 1B)", "Fluid Caster & Bottler (Tier 1B)");
+            putBlock(de, en, "electrolyzer", "Elektrolyseur & Verdampfer (Tier 1B)", "Electrolyzer & Evaporator (Tier 1B)");
+            putBlock(de, en, "chemical_reactor", "Chemiereaktor & Raffinerie (Tier 1B)", "Chemical Reactor & Refiner (Tier 1B)");
+            putBlock(de, en, "cryo_separator", "Kryo-Luftzerleger (Tier 3)", "Cryogenic Air Separator (Tier 3)");
+            putBlock(de, en, "nuclear_cell", "Kernbrut- & Aufbereitungszelle (Tier 4)", "Nuclear Breeder & Reprocessing Cell (Tier 4)");
             putBlock(de, en, "extended_workbench", "Erweiterte Werkbank", "Extended Workbench");
-            putBlock(de, en, "autocrafter", "Autocrafter", "Autocrafter");
+            putBlock(de, en, "autocrafter", "Autocrafter (Tier 2)", "Autocrafter (Tier 2)");
 
             ClipboardLang.contribute((k, d, e) -> put(de, en, k, d, e));
 
@@ -2171,6 +2674,66 @@ public final class SysCoreDataGenerators {
                 }
             }
 
+            // Rubber Tree Blocks & Treetap
+            putBlock(de, en, "rubber_log", "Gummibaumstamm", "Rubber Tree Log");
+            putBlock(de, en, "rubber_resin_log", "Harzführender Gummibaumstamm", "Resin-Bearing Rubber Log");
+            putBlock(de, en, "stripped_rubber_log", "Entrindeter Gummibaumstamm", "Stripped Rubber Log");
+            putBlock(de, en, "rubber_wood", "Gummibaumholz", "Rubber Wood");
+            putBlock(de, en, "rubber_planks", "Gummibaumbretter", "Rubber Wood Planks");
+            putBlock(de, en, "rubber_leaves", "Gummibaumlaub", "Rubber Tree Leaves");
+            putBlock(de, en, "rubber_sapling", "Gummibaumsetzling", "Rubber Tree Sapling");
+            put(de, en, "item.syscore.treetap", "Harz-Zapfhahn", "Resin Treetap");
+
+            // 13 Tier-0 Crafting Hand Tools
+            for (T0HandTool t0 : T0HandTool.values()) {
+                put(de, en, "item.syscore." + t0.id(), t0.nameDe(), t0.nameEn());
+            }
+
+            // 28 Polymer / Insulated Cable / Compound Items & 4 Polymer Fluids
+            for (PolymerItem pi : PolymerItem.values()) {
+                put(de, en, "item.syscore." + pi.id(), pi.nameDe(), pi.nameEn());
+            }
+            for (PolymerFluid pf : PolymerFluid.values()) {
+                put(de, en, "fluid.syscore." + pf.id(), pf.nameDe(), pf.nameEn());
+                put(de, en, "block.syscore." + pf.blockId(), pf.nameDe(), pf.nameEn());
+                put(de, en, "item.syscore." + pf.bucketId(), pf.nameDe() + "-Eimer", pf.nameEn() + " Bucket");
+            }
+
+            // 84 Mechanical, Electronic, Circuit & 4-Group Progression Parts
+            for (MechanicalPartRegistry.PartSpec spec : MechanicalPartRegistry.getAllPartSpecs().values()) {
+                put(de, en, "item.syscore." + spec.id(), spec.nameDe(), spec.nameEn());
+            }
+
+            // 7 Industrial Alloys (All Forms + Molten Fluids & Buckets)
+            for (IndustrialAlloy alloy : IndustrialAlloy.values()) {
+                String deAl = alloy.nameDe();
+                String enAl = alloy.nameEn();
+                for (ElementForm form : alloy.forms()) {
+                    String regId = alloy.formatRegistryId(form);
+                    switch (form) {
+                        case INGOT -> put(de, en, "item.syscore." + regId, deAl + "barren", enAl + " Ingot");
+                        case NUGGET -> put(de, en, "item.syscore." + regId, deAl + "klumpen", enAl + " Nugget");
+                        case DUST -> put(de, en, "item.syscore." + regId, deAl + "staub", enAl + " Dust");
+                        case STORAGE_BLOCK -> putBlock(de, en, regId, deAl + "block", "Block of " + enAl);
+                        case PLATE -> put(de, en, "item.syscore." + regId, deAl + "platte", enAl + " Plate");
+                        case FOIL -> put(de, en, "item.syscore." + regId, deAl + "folie", enAl + " Foil");
+                        case ROD -> put(de, en, "item.syscore." + regId, deAl + "stab", enAl + " Rod");
+                        case GEAR -> put(de, en, "item.syscore." + regId, deAl + "zahnrad", enAl + " Gear");
+                        case BOLT -> put(de, en, "item.syscore." + regId, deAl + "bolzen", enAl + " Bolt");
+                        case SPRING -> put(de, en, "item.syscore." + regId, deAl + "feder", enAl + " Spring");
+                        case WIRE, SPECIAL_WIRE -> put(de, en, "item.syscore." + regId, deAl + "draht", enAl + " Wire");
+                        case COIL -> put(de, en, "item.syscore." + regId, deAl + "spule", enAl + " Coil");
+                        case MOLTEN -> {
+                            put(de, en, "fluid.syscore." + regId, "Geschmolzenes " + deAl, "Molten " + enAl);
+                            put(de, en, "block.syscore." + regId + "_block", "Geschmolzenes " + deAl, "Molten " + enAl);
+                            put(de, en, "item.syscore." + regId + "_bucket", "Eimer mit geschmolzenem " + deAl, "Molten " + enAl + " Bucket");
+                        }
+                        default -> {
+                        }
+                    }
+                }
+            }
+
             JsonObject deJson = toJson(de);
             JsonObject enJson = toJson(en);
             return CompletableFuture.allOf(
@@ -2262,7 +2825,10 @@ public final class SysCoreDataGenerators {
                     {"moscovium", "Moscovium", "Moscovium"}, {"livermorium", "Livermorium", "Livermorium"},
                     {"tennessine", "Tenness", "Tennessine"}, {"oganesson", "Oganesson", "Oganesson"},
                     {"steel", "Stahl", "Steel"}, {"bronze", "Bronze", "Bronze"},
-                    {"brass", "Messing", "Brass"}, {"cupronickel", "Kupfernickel", "Cupronickel"}
+                    {"brass", "Messing", "Brass"}, {"cupronickel", "Kupfernickel", "Cupronickel"},
+                    {"soldering_alloy", "Lötlegierung", "Soldering Alloy"},
+                    {"osmiridium", "Osmiridium", "Osmiridium"},
+                    {"red_alloy", "Rotlegierung", "Red Alloy"}
             };
             for (String[] row : table) {
                 m.put(row[0], new String[]{row[1], row[2]});

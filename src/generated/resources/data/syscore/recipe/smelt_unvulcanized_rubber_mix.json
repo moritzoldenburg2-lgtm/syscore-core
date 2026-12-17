@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.3,
+  "ingredient": "syscore:unvulcanized_rubber_mix",
+  "result": {
+    "id": "syscore:rubber_bar"
+  }
+}

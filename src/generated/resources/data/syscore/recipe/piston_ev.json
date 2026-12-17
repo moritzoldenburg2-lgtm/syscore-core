@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:osmiridium_gear",
+    "M": "syscore:motor_ev",
+    "P": "syscore:osmiridium_plate",
+    "R": "syscore:tungsten_rod"
+  },
+  "pattern": [
+    "PPP",
+    "RMR",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:piston_ev"
+  }
+}

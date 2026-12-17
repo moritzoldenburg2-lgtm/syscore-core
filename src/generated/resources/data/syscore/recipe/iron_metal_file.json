@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#c:plates/iron",
+    "S": "#c:rods/wooden"
+  },
+  "pattern": [
+    "  P",
+    " P ",
+    "S  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:iron_metal_file"
+  }
+}

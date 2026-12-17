@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "O": "syscore:rubber_ring",
+    "P": "syscore:bronze_plate",
+    "W": "#c:tools/wrenches"
+  },
+  "pattern": [
+    "PP ",
+    "OWO",
+    "PP "
+  ],
+  "result": {
+    "count": 4,
+    "id": "syscore:basic_fluid_pipe"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "syscore:steel_plate",
+    "R": "syscore:bronze_rod",
+    "W": "#c:tools/wrenches"
+  },
+  "pattern": [
+    "PRP",
+    "RWR",
+    "PRP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:machine_frame_lv"
+  }
+}

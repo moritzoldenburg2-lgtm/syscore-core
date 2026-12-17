@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_screw",
+    "syscore:bronze_screw",
+    "syscore:brass_screw",
+    "syscore:steel_screw",
+    "syscore:aluminum_screw",
+    "syscore:titanium_screw",
+    "syscore:tungsten_screw"
+  ]
+}

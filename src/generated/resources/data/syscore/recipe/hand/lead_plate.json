@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/lead",
+    "#c:ingots/lead",
+    "#c:tools/hammers"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:lead_plate"
+  }
+}

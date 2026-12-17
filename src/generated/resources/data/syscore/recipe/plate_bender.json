@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "syscore:circuit_lv_primitive",
+    "G": "syscore:basic_gearbox",
+    "H": "syscore:hydraulic_press_head",
+    "K": "syscore:cable_harness_lv",
+    "P": "syscore:piston_lv",
+    "T": "syscore:heavy_chassis_t1a",
+    "U": "syscore:psu_lv"
+  },
+  "pattern": [
+    "PHP",
+    "GTK",
+    "C U"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:plate_bender"
+  }
+}

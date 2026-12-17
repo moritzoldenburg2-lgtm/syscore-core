@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:red_alloy_bus",
+    "C": "syscore:insulated_copper_cable",
+    "D": "#c:tools/screwdrivers",
+    "P": "syscore:primitive_circuit_board",
+    "R": "syscore:resistor",
+    "V": "syscore:vacuum_tube"
+  },
+  "pattern": [
+    "RVR",
+    "BPB",
+    "CDC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:circuit_lv_primitive"
+  }
+}

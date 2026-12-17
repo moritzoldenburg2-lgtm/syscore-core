@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1600,
+  "fluid_outputs": [
+    {
+      "amount": 25,
+      "id": "syscore:raw_latex"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "minecraft:birch_log"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:wood_pulp"
+    }
+  ],
+  "machine": "wood_extractor",
+  "ticks": 100
+}

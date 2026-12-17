@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1000,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:wood_pulp"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:rubber_droplet"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:phenolic_board"
+    }
+  ],
+  "machine": "compactor",
+  "ticks": 50
+}

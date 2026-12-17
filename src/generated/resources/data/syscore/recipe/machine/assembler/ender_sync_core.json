@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 4800,
+  "fluid_inputs": [
+    {
+      "amount": 72,
+      "id": "syscore:molten_soldering_alloy"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:ender_dust"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:quartz_oscillator"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:silver_foil"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:ender_sync_core"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 140
+}

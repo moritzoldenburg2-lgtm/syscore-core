@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "syscore:block/rubber_sapling"
+    },
+    "stage=1": {
+      "model": "syscore:block/rubber_sapling"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "syscore:rubber_hose",
+    "M": "syscore:motor_lv",
+    "O": "syscore:rubber_ring",
+    "P": "syscore:bronze_plate"
+  },
+  "pattern": [
+    "OPO",
+    "MH ",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:pump_lv"
+  }
+}

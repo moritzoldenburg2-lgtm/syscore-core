@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1200,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "id": "syscore:raw_latex"
+    },
+    {
+      "amount": 250,
+      "id": "minecraft:water"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:sulfur_dust"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 8,
+      "id": "syscore:industrial_grease"
+    }
+  ],
+  "machine": "chemical_mixer",
+  "ticks": 60
+}

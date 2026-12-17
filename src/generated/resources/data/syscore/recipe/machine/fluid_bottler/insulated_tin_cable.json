@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 800,
+  "fluid_inputs": [
+    {
+      "amount": 72,
+      "id": "syscore:molten_vulcanized_rubber"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:tin_wire"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:insulated_tin_cable"
+    }
+  ],
+  "machine": "fluid_bottler",
+  "ticks": 40
+}

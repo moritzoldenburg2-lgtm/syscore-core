@@ -1,0 +1,38 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 8000,
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:reinforced_titanium_plate"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:titanium_gear"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:cobalt_small_gear"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:tungsten_rod"
+    },
+    {
+      "amount": 4,
+      "id": "syscore:ball_bearing"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:silicone_ring"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:planetary_gearbox_hv"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 200
+}

@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1200,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "id": "syscore:raw_latex"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:graphite_dust"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:copper_wire"
+    },
+    {
+      "amount": 1,
+      "id": "minecraft:paper"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:resistor"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 50
+}

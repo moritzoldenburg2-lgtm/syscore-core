@@ -252,6 +252,17 @@ public class ProcessMachineScreen extends AbstractContainerScreen<ProcessMachine
                 return 0xFF000000 | aux.baseHex();
             }
         }
+        for (de.mts.syscore.registry.rubber.PolymerFluid pf : de.mts.syscore.registry.rubber.PolymerFluid.values()) {
+            if (path.equals(pf.id()) || path.equals(pf.flowingId())) {
+                return 0xFF000000 | pf.baseHex();
+            }
+        }
+        for (de.mts.syscore.registry.alloy.IndustrialAlloy alloy : de.mts.syscore.registry.alloy.IndustrialAlloy.values()) {
+            String mId = "molten_" + alloy.id();
+            if (path.equals(mId) || path.equals("flowing_" + mId)) {
+                return 0xFF000000 | alloy.baseHex();
+            }
+        }
         var gasEl = ElementRegistry.findElementForGasFluid(fluid);
         if (gasEl.isPresent()) {
             return 0xFF000000 | gasEl.get().baseHex();

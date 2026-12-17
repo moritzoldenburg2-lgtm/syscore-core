@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:bronze_gear",
+    "G": "syscore:steel_gear",
+    "K": "syscore:ball_bearing",
+    "P": "syscore:reinforced_steel_plate",
+    "S": "syscore:steel_screw",
+    "W": "#c:tools/wrenches",
+    "Z": "syscore:brass_small_gear"
+  },
+  "pattern": [
+    "PGP",
+    "BKZ",
+    "SWS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:precision_gearbox"
+  }
+}

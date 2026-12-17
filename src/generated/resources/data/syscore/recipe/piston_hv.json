@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:titanium_gear",
+    "M": "syscore:motor_hv",
+    "P": "syscore:titanium_plate",
+    "R": "syscore:titanium_rod"
+  },
+  "pattern": [
+    "PPP",
+    "RMR",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:piston_hv"
+  }
+}

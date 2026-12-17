@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:insulated_copper_cable",
+    "syscore:insulated_tin_cable",
+    "syscore:insulated_silver_cable",
+    "syscore:insulated_gold_cable",
+    "syscore:insulated_aluminum_cable",
+    "syscore:insulated_niobium_cable"
+  ]
+}

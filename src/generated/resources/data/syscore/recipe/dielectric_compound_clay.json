@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:lapis_dust",
+    "syscore:lapis_dust",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:dielectric_compound"
+  }
+}

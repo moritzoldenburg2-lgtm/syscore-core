@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "item_inputs": [
+    {
+      "amount": 4,
+      "id": "syscore:brass_plate"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:brass_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:brass_gear"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 100
+}

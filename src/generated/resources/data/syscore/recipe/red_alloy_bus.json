@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:red_alloy_wire",
+    "syscore:red_alloy_wire",
+    "syscore:rubber_sheet",
+    "syscore:dielectric_compound"
+  ],
+  "result": {
+    "count": 2,
+    "id": "syscore:red_alloy_bus"
+  }
+}

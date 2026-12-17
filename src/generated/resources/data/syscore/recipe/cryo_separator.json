@@ -2,16 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:basic_fluid_tank",
-    "C": "minecraft:copper_ingot",
-    "I": "minecraft:iron_ingot",
-    "P": "minecraft:piston",
-    "S": "syscore:silver_ingot"
+    "C": "syscore:circuit_hv",
+    "F": "syscore:machine_frame_hv",
+    "I": "syscore:control_panel_lv",
+    "K": "syscore:cupronickel_coil",
+    "P": "syscore:planetary_gearbox_hv",
+    "T": "syscore:basic_fluid_tank",
+    "U": "syscore:pump_hv"
   },
   "pattern": [
-    "SIS",
-    "CPC",
-    "IBI"
+    "UPU",
+    "TFT",
+    "KCI"
   ],
   "result": {
     "count": 1,

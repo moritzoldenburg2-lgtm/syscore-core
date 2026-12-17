@@ -21,13 +21,13 @@ class Tier1MachineLogicTest {
     }
 
     @Test
-    void crusherWiremillElectricFurnaceAndAssemblerRespectSingleVsDualInputDesign() {
+    void crusherWiremillElectricFurnaceAndAssemblerRespectMultiSlotDesign() {
         assertEquals(1, Tier1MachineType.CRUSHER.getInputSlotCount());
-        assertEquals(1, Tier1MachineType.PLATE_BENDER.getInputSlotCount());
-        assertEquals(1, Tier1MachineType.WIREMILL.getInputSlotCount());
+        assertEquals(3, Tier1MachineType.PLATE_BENDER.getInputSlotCount());
+        assertEquals(2, Tier1MachineType.WIREMILL.getInputSlotCount());
         assertEquals(1, Tier1MachineType.ELECTRIC_FURNACE.getInputSlotCount());
-        assertEquals(2, Tier1MachineType.ASSEMBLER.getInputSlotCount());
-        assertEquals(Tier1MachineType.ASSEMBLER, Tier1MachineType.forRecipeMachine("coiler").orElseThrow());
+        assertEquals(6, Tier1MachineType.ASSEMBLER.getInputSlotCount());
+        assertEquals(Tier1MachineType.WIREMILL, Tier1MachineType.forRecipeMachine("coiler").orElseThrow());
 
         RecipeRegistry recipes = RecipeRegistry.createWithCoreDefaults();
         for (BlueprintRecipe r : recipes.getRecipesForMachine("electric_furnace")) {

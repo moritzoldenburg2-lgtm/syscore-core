@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1000,
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:brass_rod"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 4,
+      "id": "syscore:brass_bolt"
+    }
+  ],
+  "machine": "metal_former",
+  "ticks": 50
+}

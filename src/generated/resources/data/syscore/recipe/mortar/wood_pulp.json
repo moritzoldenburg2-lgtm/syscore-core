@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:planks",
+    "#minecraft:planks",
+    "#c:tools/mortars"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:wood_pulp"
+  }
+}

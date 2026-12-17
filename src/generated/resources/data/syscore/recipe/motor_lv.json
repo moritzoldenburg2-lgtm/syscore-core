@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:bronze_bolt",
+    "C": "syscore:copper_coil",
+    "K": "syscore:insulated_copper_cable",
+    "R": "syscore:iron_rod"
+  },
+  "pattern": [
+    "KC ",
+    "CRC",
+    " BK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:motor_lv"
+  }
+}

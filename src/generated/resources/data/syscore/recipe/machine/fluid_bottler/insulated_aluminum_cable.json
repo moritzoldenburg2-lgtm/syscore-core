@@ -1,0 +1,24 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1600,
+  "fluid_inputs": [
+    {
+      "amount": 72,
+      "id": "syscore:molten_silicone_rubber"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:aluminum_wire"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:insulated_aluminum_cable"
+    }
+  ],
+  "machine": "fluid_bottler",
+  "ticks": 60
+}

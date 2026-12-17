@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:dusts/iron",
+    "#c:dusts/carbon",
+    "#c:dusts/carbon"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:steel_dust"
+  }
+}

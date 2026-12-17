@@ -1,0 +1,32 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6400,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "id": "syscore:chlorine_gas"
+    },
+    {
+      "amount": 144,
+      "id": "syscore:molten_silicone_rubber"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:etched_pcb"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:gold_foil"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:multilayer_pcb"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "ticks": 140
+}

@@ -1,0 +1,44 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 24000,
+  "fluid_inputs": [
+    {
+      "amount": 288,
+      "id": "syscore:molten_soldering_alloy"
+    },
+    {
+      "amount": 100,
+      "id": "syscore:liquid_helium"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:ptfe_quantum_board"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:circuit_hv"
+    },
+    {
+      "amount": 4,
+      "id": "syscore:smd_transistor"
+    },
+    {
+      "amount": 4,
+      "id": "syscore:tantalum_capacitor"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:insulated_niobium_cable"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:circuit_ev"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 240
+}

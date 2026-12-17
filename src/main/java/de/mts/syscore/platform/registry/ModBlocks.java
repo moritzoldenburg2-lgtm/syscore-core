@@ -71,13 +71,14 @@ public final class ModBlocks {
     public static final DeferredBlock<Tier1MachineBlock> ELECTRIC_FURNACE = registerTier1Machine("electric_furnace", Tier1MachineType.ELECTRIC_FURNACE);
     public static final DeferredBlock<Tier1MachineBlock> ASSEMBLER = registerTier1Machine("assembler", Tier1MachineType.ASSEMBLER);
 
-    // 6 Chemical, Thermal, Cryogenic & Nuclear Tier-1 Process Machines (230V / 50Hz AC)
+    // 7 Chemical, Thermal, Cryogenic, Nuclear & Polymer Process Machines (230V / 50Hz AC)
     public static final DeferredBlock<ProcessMachineBlock> ARC_SMELTER = registerProcessMachine("arc_smelter", ProcessMachineType.ARC_SMELTER);
     public static final DeferredBlock<ProcessMachineBlock> FLUID_CASTER = registerProcessMachine("fluid_caster", ProcessMachineType.FLUID_CASTER);
     public static final DeferredBlock<ProcessMachineBlock> ELECTROLYZER = registerProcessMachine("electrolyzer", ProcessMachineType.ELECTROLYZER);
     public static final DeferredBlock<ProcessMachineBlock> CHEMICAL_REACTOR = registerProcessMachine("chemical_reactor", ProcessMachineType.CHEMICAL_REACTOR);
     public static final DeferredBlock<ProcessMachineBlock> CRYO_SEPARATOR = registerProcessMachine("cryo_separator", ProcessMachineType.CRYO_SEPARATOR);
     public static final DeferredBlock<ProcessMachineBlock> NUCLEAR_CELL = registerProcessMachine("nuclear_cell", ProcessMachineType.NUCLEAR_CELL);
+    public static final DeferredBlock<ProcessMachineBlock> WOOD_EXTRACTOR = registerProcessMachine("wood_extractor", ProcessMachineType.WOOD_EXTRACTOR);
 
     // Crafting Workstations
     public static final DeferredBlock<ExtendedWorkbenchBlock> EXTENDED_WORKBENCH = BLOCKS.registerBlock(

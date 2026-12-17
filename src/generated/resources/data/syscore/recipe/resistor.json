@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:graphite_dust",
+    "P": "minecraft:paper",
+    "W": "syscore:copper_wire"
+  },
+  "pattern": [
+    " P ",
+    "WGW"
+  ],
+  "result": {
+    "count": 2,
+    "id": "syscore:resistor"
+  }
+}

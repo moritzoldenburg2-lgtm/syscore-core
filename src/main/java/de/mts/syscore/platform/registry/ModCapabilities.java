@@ -50,6 +50,11 @@ public final class ModCapabilities {
         );
         event.registerBlockEntity(
                 Capabilities.Fluid.BLOCK,
+                ModBlockEntities.TIER1_MACHINE.get(),
+                (be, side) -> be.getFluidHandler(side)
+        );
+        event.registerBlockEntity(
+                Capabilities.Fluid.BLOCK,
                 ModBlockEntities.PROCESS_MACHINE.get(),
                 (be, side) -> be.getFluidHandler(side)
         );
@@ -126,6 +131,11 @@ public final class ModCapabilities {
         event.registerBlockEntity(
                 SysCoreCapabilities.FLUID_NODE,
                 ModBlockEntities.BASIC_FLUID_TANK.get(),
+                (be, side) -> be.getFluidNode(side)
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.FLUID_NODE,
+                ModBlockEntities.TIER1_MACHINE.get(),
                 (be, side) -> be.getFluidNode(side)
         );
         event.registerBlockEntity(

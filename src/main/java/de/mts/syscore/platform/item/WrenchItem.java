@@ -34,10 +34,14 @@ import java.util.Locale;
  *     <li><b>Right-Click</b> on a directional SysCore machine: rotates {@code FACING} 90 degrees clockwise.</li>
  * </ul>
  */
-public class WrenchItem extends Item {
+public class WrenchItem extends CraftingToolItem {
 
     public WrenchItem(Properties properties) {
-        super(properties.stacksTo(1));
+        this(properties, 128);
+    }
+
+    public WrenchItem(Properties properties, int durability) {
+        super(properties, durability);
     }
 
     @Override

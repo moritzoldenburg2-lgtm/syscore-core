@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "#c:tools/hammers",
+    "P": "#c:plates/bronze",
+    "R": "#c:rods/bronze",
+    "S": "syscore:bronze_screw"
+  },
+  "pattern": [
+    "SPS",
+    "PRP",
+    "SHS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:reinforced_bronze_plate"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:steel_gear",
+    "O": "syscore:rubber_ring",
+    "P": "syscore:reinforced_aluminum_plate",
+    "R": "syscore:cobalt_rod"
+  },
+  "pattern": [
+    "PGP",
+    "ROR",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:machine_frame_mv"
+  }
+}

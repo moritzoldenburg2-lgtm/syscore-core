@@ -2,14 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "minecraft:copper_ingot",
-    "I": "minecraft:iron_ingot",
-    "N": "minecraft:iron_nugget"
+    "B": "syscore:brass_bolt",
+    "C": "syscore:power_cable_230v",
+    "P": "syscore:steel_plate",
+    "S": "syscore:rubber_sheet"
   },
   "pattern": [
-    " N ",
-    "ICI",
-    " N "
+    "BSB",
+    "PCP",
+    "BSB"
   ],
   "result": {
     "count": 2,

@@ -35,6 +35,9 @@
     "syscore:antimony_block",
     "syscore:raw_antimony_block",
     "syscore:neodymium_block",
-    "syscore:uranium_block"
+    "syscore:uranium_block",
+    "syscore:bronze_block",
+    "syscore:brass_block",
+    "syscore:steel_block"
   ]
 }

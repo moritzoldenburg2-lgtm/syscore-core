@@ -40,6 +40,11 @@ public enum ProcessMachineType {
             "nuclear_cell",
             4800.0,
             Set.of("nuclear_cell", "breeder_reactor", "nuclear_reprocessor")
+    ),
+    WOOD_EXTRACTOR(
+            "wood_extractor",
+            1800.0,
+            Set.of("wood_extractor")
     );
 
     private final String id;

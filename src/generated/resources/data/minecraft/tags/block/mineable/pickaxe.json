@@ -11,6 +11,7 @@
     "syscore:wiremill",
     "syscore:electric_furnace",
     "syscore:assembler",
+    "syscore:wood_extractor",
     "syscore:arc_smelter",
     "syscore:fluid_caster",
     "syscore:electrolyzer",
@@ -87,6 +88,10 @@
     "syscore:thorium_block",
     "syscore:plutonium_block",
     "syscore:graphite_block",
-    "syscore:sulfur_block"
+    "syscore:sulfur_block",
+    "syscore:bronze_block",
+    "syscore:brass_block",
+    "syscore:steel_block",
+    "syscore:osmiridium_block"
   ]
 }

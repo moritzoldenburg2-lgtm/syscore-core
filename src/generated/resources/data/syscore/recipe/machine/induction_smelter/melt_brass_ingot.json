@@ -1,0 +1,18 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2406,
+  "fluid_outputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_brass"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:brass_ingot"
+    }
+  ],
+  "machine": "induction_smelter",
+  "ticks": 80
+}

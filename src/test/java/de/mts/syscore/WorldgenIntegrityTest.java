@@ -74,7 +74,11 @@ class WorldgenIntegrityTest {
             assertEquals("neoforge:add_features", bm.get("type").getAsString(), "Unexpected modifier type in " + fileName);
 
             String step = bm.get("step").getAsString();
-            assertEquals("underground_ores", step, "All SysCore ore modifiers must use underground_ores in " + fileName);
+            if ("add_rubber_trees.json".equals(fileName)) {
+                assertEquals("vegetal_decoration", step, "Rubber tree modifier must use vegetal_decoration");
+            } else {
+                assertEquals("underground_ores", step, "All SysCore ore modifiers must use underground_ores in " + fileName);
+            }
 
             // Validate biome selector target
             JsonElement biomesEl = bm.get("biomes");
@@ -106,15 +110,18 @@ class WorldgenIntegrityTest {
                 featureToStep.put(featureId, step);
 
                 String shortId = featureId.substring("syscore:".length());
-                assertTrue(Files.exists(GEN_DATA.resolve("worldgen/placed_feature/" + shortId + ".json")),
-                        "Missing PlacedFeature JSON for " + featureId);
-                assertTrue(Files.exists(GEN_DATA.resolve("worldgen/configured_feature/" + shortId + ".json")),
-                        "Missing ConfiguredFeature JSON for " + featureId);
+                Path pfPath = GEN_DATA.resolve("worldgen/placed_feature/" + shortId + ".json");
+                assertTrue(Files.exists(pfPath), "Missing PlacedFeature JSON for " + featureId);
+                String cfRef = parseJson(pfPath).get("feature").getAsString();
+                assertTrue(cfRef.startsWith("syscore:"), "PlacedFeature must reference syscore ConfiguredFeature: " + cfRef);
+                String cfShort = cfRef.substring("syscore:".length());
+                assertTrue(Files.exists(GEN_DATA.resolve("worldgen/configured_feature/" + cfShort + ".json")),
+                        "Missing ConfiguredFeature JSON for " + cfRef);
             }
         }
 
-        // 7 native base + 5 native boosts + 14 compound base + 9 compound boosts = 35 unique PlacedFeatures
-        assertEquals(35, featureToModifier.size(), "Expected all 35 unique SysCore PlacedFeatures to be registered");
+        // 7 native base + 5 native boosts + 14 compound base + 9 compound boosts + 1 rubber_trees = 36 unique PlacedFeatures
+        assertEquals(36, featureToModifier.size(), "Expected all 36 unique SysCore PlacedFeatures to be registered");
     }
 
     @Test
@@ -136,6 +143,9 @@ class WorldgenIntegrityTest {
                 "minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands", "modded:omni_overlap_biome"));
         biomeTags.put("minecraft:is_jungle", Set.of(
                 "minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "modded:omni_overlap_biome"));
+        biomeTags.put("minecraft:is_forest", Set.of(
+                "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:dark_forest",
+                "modded:omni_overlap_biome"));
         biomeTags.put("minecraft:is_savanna", Set.of(
                 "minecraft:savanna", "minecraft:savanna_plateau", "minecraft:windswept_savanna", "modded:omni_overlap_biome"));
         biomeTags.put("minecraft:is_hill", Set.of(
@@ -144,14 +154,15 @@ class WorldgenIntegrityTest {
         Set<String> allTestBiomes = new LinkedHashSet<>(List.of(
                 "minecraft:meadow", "minecraft:plains", "minecraft:desert", "minecraft:lush_caves",
                 "minecraft:dripstone_caves", "minecraft:stony_peaks", "minecraft:deep_ocean",
-                "minecraft:beach", "minecraft:badlands", "minecraft:jungle", "minecraft:savanna",
+                "minecraft:beach", "minecraft:badlands", "minecraft:jungle", "minecraft:forest",
+                "minecraft:swamp", "minecraft:mangrove_swamp", "minecraft:savanna",
                 "minecraft:windswept_hills", "modded:omni_overlap_biome"));
         for (Set<String> members : biomeTags.values()) {
             allTestBiomes.addAll(members);
         }
         biomeTags.put("minecraft:is_overworld", allTestBiomes);
 
-        // Load generated #syscore:has_ore/* biome tags using deduplicated Set semantics (matching Vanilla TagLoader)
+        // Load generated #syscore:has_ore/* and #syscore:has_rubber_trees biome tags using deduplicated Set semantics
         Path syscoreBiomeTagDir = GEN_DATA.resolve("tags/worldgen/biome/has_ore");
         assertTrue(Files.isDirectory(syscoreBiomeTagDir), "Missing generated syscore biome tags dir");
         try (Stream<Path> s = Files.list(syscoreBiomeTagDir)) {
@@ -170,6 +181,18 @@ class WorldgenIntegrityTest {
                 biomeTags.put("syscore:has_ore/" + name, resolved);
             }
         }
+        Path rubberBiomeTagPath = GEN_DATA.resolve("tags/worldgen/biome/has_rubber_trees.json");
+        assertTrue(Files.exists(rubberBiomeTagPath), "Missing has_rubber_trees biome tag");
+        Set<String> resolvedRubberBiomes = new LinkedHashSet<>();
+        for (JsonElement el : parseJson(rubberBiomeTagPath).getAsJsonArray("values")) {
+            String sel = el.getAsString();
+            if (sel.startsWith("#")) {
+                resolvedRubberBiomes.addAll(biomeTags.getOrDefault(sel.substring(1), Set.of()));
+            } else {
+                resolvedRubberBiomes.add(sel);
+            }
+        }
+        biomeTags.put("syscore:has_rubber_trees", resolvedRubberBiomes);
 
         // Apply all generated BiomeModifiers in deterministic order to each biome
         List<Path> modifierFiles;

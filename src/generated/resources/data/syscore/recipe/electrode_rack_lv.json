@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:bronze_plate",
+    "C": "syscore:insulated_silver_cable",
+    "E": "syscore:carbon_electrode",
+    "O": "syscore:rubber_ring"
+  },
+  "pattern": [
+    "CBC",
+    "OEO",
+    "EBE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:electrode_rack_lv"
+  }
+}

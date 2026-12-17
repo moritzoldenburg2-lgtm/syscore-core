@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:basic_fluid_tank",
+    "C": "syscore:power_cable_230v",
+    "G": "syscore:basic_gearbox",
+    "H": "syscore:rubber_hose",
+    "K": "syscore:cable_harness_lv",
+    "M": "syscore:motor_lv",
+    "P": "syscore:piston_lv",
+    "T": "syscore:heavy_chassis_t1a"
+  },
+  "pattern": [
+    "GMP",
+    "HTH",
+    "BKC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:wood_extractor"
+  }
+}

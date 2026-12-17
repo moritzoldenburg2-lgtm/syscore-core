@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:wood_pulp",
+    "syscore:wood_pulp",
+    "syscore:rubber_droplet",
+    "#c:tools/hammers"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:phenolic_board"
+  }
+}

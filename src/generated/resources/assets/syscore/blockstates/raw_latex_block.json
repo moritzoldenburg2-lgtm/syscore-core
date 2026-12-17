@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "syscore:block/raw_latex_block"
+    }
+  }
+}

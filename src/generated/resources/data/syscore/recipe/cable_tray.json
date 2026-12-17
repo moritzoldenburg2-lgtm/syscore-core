@@ -2,12 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "minecraft:iron_ingot",
-    "N": "minecraft:iron_nugget"
+    "B": "syscore:iron_bolt",
+    "P": "syscore:steel_plate",
+    "W": "#c:tools/wrenches"
   },
   "pattern": [
-    "N N",
-    "III"
+    "BWB",
+    "PPP"
   ],
   "result": {
     "count": 6,

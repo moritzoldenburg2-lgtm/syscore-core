@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:tin_wire",
+    "syscore:rubber_sheet"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:insulated_tin_cable"
+  }
+}

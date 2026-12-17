@@ -38,13 +38,14 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ELECTRIC_FURNACE = ITEMS.registerSimpleBlockItem(ModBlocks.ELECTRIC_FURNACE);
     public static final DeferredItem<BlockItem> ASSEMBLER = ITEMS.registerSimpleBlockItem(ModBlocks.ASSEMBLER);
 
-    // BlockItems for 6 Chemical / Thermal / Cryo / Nuclear Tier-1 Process Machines
+    // BlockItems for 7 Chemical / Thermal / Cryo / Nuclear / Polymer Process Machines
     public static final DeferredItem<BlockItem> ARC_SMELTER = ITEMS.registerSimpleBlockItem(ModBlocks.ARC_SMELTER);
     public static final DeferredItem<BlockItem> FLUID_CASTER = ITEMS.registerSimpleBlockItem(ModBlocks.FLUID_CASTER);
     public static final DeferredItem<BlockItem> ELECTROLYZER = ITEMS.registerSimpleBlockItem(ModBlocks.ELECTROLYZER);
     public static final DeferredItem<BlockItem> CHEMICAL_REACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.CHEMICAL_REACTOR);
     public static final DeferredItem<BlockItem> CRYO_SEPARATOR = ITEMS.registerSimpleBlockItem(ModBlocks.CRYO_SEPARATOR);
     public static final DeferredItem<BlockItem> NUCLEAR_CELL = ITEMS.registerSimpleBlockItem(ModBlocks.NUCLEAR_CELL);
+    public static final DeferredItem<BlockItem> WOOD_EXTRACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.WOOD_EXTRACTOR);
 
     // Crafting Workstations
     public static final DeferredItem<BlockItem> EXTENDED_WORKBENCH = ITEMS.registerSimpleBlockItem(ModBlocks.EXTENDED_WORKBENCH);

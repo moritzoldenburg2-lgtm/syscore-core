@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:red_alloy_bus",
+    "E": "syscore:etched_bronze_board",
+    "G": "syscore:glowstone_solder_paste",
+    "L": "syscore:lapis_capacitor",
+    "Q": "syscore:quartz_oscillator",
+    "V": "syscore:vacuum_tube"
+  },
+  "pattern": [
+    "GQG",
+    "BEB",
+    "VLV"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:simple_processor"
+  }
+}

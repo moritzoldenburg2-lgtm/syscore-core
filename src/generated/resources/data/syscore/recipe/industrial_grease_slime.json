@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:rubber_droplet",
+    "syscore:rubber_droplet",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "count": 4,
+    "id": "syscore:industrial_grease"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:soldering_alloy_ingot"
+  ],
+  "result": {
+    "count": 9,
+    "id": "syscore:soldering_alloy_nugget"
+  }
+}

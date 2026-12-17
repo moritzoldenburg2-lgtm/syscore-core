@@ -1,0 +1,40 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 6400,
+  "fluid_inputs": [
+    {
+      "amount": 144,
+      "id": "syscore:molten_soldering_alloy"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 1,
+      "id": "syscore:etched_pcb"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:circuit_lv"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:capacitor"
+    },
+    {
+      "amount": 2,
+      "id": "syscore:smd_diode"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:quartz_oscillator"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 1,
+      "id": "syscore:circuit_mv"
+    }
+  ],
+  "machine": "assembler",
+  "ticks": 140
+}

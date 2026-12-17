@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 2400,
+  "fluid_outputs": [
+    {
+      "amount": 576,
+      "id": "syscore:molten_bronze"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 3,
+      "id": "minecraft:copper_ingot"
+    },
+    {
+      "amount": 1,
+      "id": "syscore:tin_ingot"
+    }
+  ],
+  "machine": "induction_smelter",
+  "ticks": 80
+}

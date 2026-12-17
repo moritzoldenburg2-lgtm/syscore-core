@@ -624,6 +624,25 @@ public final class BaseTextureGenerator {
                 "dLddddLd"
         });
 
+        // 7. Wood & Resin Extractor: Hardwood log hopper over twin steel press rollers & brass latex tap spout
+        addMachineFrontSet(out, "wood_extractor_front", new String[]{
+                "dkonmkdd",
+                "d452243d",
+                "d341132d",
+                "dssssssd",
+                "dssYussd",
+                "dssssssd",
+                "dd1YY1dd"
+        }, new String[]{
+                "dvvonmkd",
+                "d5w2254d",
+                "d45ww43d",
+                "dsswissd",
+                "dssZLssd",
+                "dsswwssd",
+                "dd1ZZ1dd"
+        });
+
         return out;
     }
 

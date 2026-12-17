@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:copper_wire",
+    "syscore:rubber_sheet"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:insulated_copper_cable"
+  }
+}

@@ -3,10 +3,11 @@
   "category": "misc",
   "key": {
     "B": "#c:bolts/iron",
-    "P": "#c:plates/titanium"
+    "P": "#c:plates/titanium",
+    "T": "#c:tools/hammers"
   },
   "pattern": [
-    " P",
+    "TP",
     "PB"
   ],
   "result": {

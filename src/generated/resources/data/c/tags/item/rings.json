@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:rubber_ring",
+    "syscore:silicone_ring",
+    "syscore:ptfe_ring"
+  ]
+}

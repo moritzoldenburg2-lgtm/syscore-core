@@ -38,6 +38,7 @@ class AssetIntegrityTest {
 
     private static final List<String> DIRECTIONAL_MACHINE_BLOCKS = List.of(
             "creative_power_source", "basic_fluid_tank",
+            "wood_extractor",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
@@ -46,6 +47,7 @@ class AssetIntegrityTest {
     private static final List<String> SURVIVAL_CORE_BLOCKS = List.of(
             "power_cable_230v", "copper_data_cable", "basic_fluid_pipe", "cable_tray",
             "basic_fluid_tank",
+            "wood_extractor",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
             "extended_workbench", "autocrafter"
@@ -278,13 +280,15 @@ class AssetIntegrityTest {
                 assertEquals(16, img.getWidth());
                 assertEquals(16, img.getHeight());
                 boolean isInactiveChassis = fname.startsWith("chassis_tier1");
-                boolean isCutoutSightGlass = fname.startsWith("basic_fluid_tank_");
+                boolean isCutoutBlock = fname.startsWith("basic_fluid_tank_")
+                        || fname.equals("rubber_sapling.png")
+                        || fname.equals("rubber_leaves.png");
                 for (int y = 0; y < 16; y++) {
                     for (int x = 0; x < 16; x++) {
                         int argb = img.getRGB(x, y);
                         int a = (argb >>> 24) & 0xFF;
-                        if (isCutoutSightGlass) {
-                            assertTrue(a == 0 || a == 255, "No semi-transparent AA allowed in sight-glass block PNG: " + png);
+                        if (isCutoutBlock) {
+                            assertTrue(a == 0 || a == 255, "No semi-transparent AA allowed in cutout block PNG: " + png);
                         } else {
                             assertEquals(255, a, "Non-cutout block PNG must be 100% opaque: " + png);
                         }

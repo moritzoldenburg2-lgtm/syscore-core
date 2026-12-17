@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:silver_ingot",
+    "#c:tools/mortars"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:silver_dust"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "syscore:carbon_fiber",
+    "M": "syscore:motor_ev",
+    "S": "syscore:ptfe_sheet"
+  },
+  "pattern": [
+    "SSS",
+    "MFM",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:conveyor_ev"
+  }
+}

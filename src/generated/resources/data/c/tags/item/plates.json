@@ -21,6 +21,15 @@
     "syscore:molybdenum_plate",
     "syscore:zirconium_plate",
     "syscore:uranium_plate",
-    "syscore:carbon_plate"
+    "syscore:carbon_plate",
+    "syscore:rubber_sheet",
+    "syscore:silicone_sheet",
+    "syscore:ptfe_sheet",
+    "syscore:bronze_plate",
+    "syscore:brass_plate",
+    "syscore:steel_plate",
+    "syscore:cupronickel_plate",
+    "syscore:osmiridium_plate",
+    "syscore:red_alloy_plate"
   ]
 }

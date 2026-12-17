@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:precision_gearbox",
+    "I": "syscore:control_panel_lv",
+    "P": "syscore:piston_lv",
+    "T": "syscore:heavy_chassis_t1b",
+    "U": "syscore:psu_lv",
+    "V": "syscore:conveyor_lv"
+  },
+  "pattern": [
+    "PIP",
+    "GTG",
+    "VUV"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:assembler"
+  }
+}

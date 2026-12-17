@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "syscore:iron_spring",
-    "syscore:titanium_spring"
+    "syscore:titanium_spring",
+    "syscore:steel_spring"
   ]
 }

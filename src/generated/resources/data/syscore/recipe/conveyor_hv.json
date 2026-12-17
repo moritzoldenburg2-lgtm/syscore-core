@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "syscore:motor_hv",
+    "R": "syscore:titanium_rod",
+    "S": "syscore:silicone_sheet"
+  },
+  "pattern": [
+    "SSS",
+    "MRM",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:conveyor_hv"
+  }
+}

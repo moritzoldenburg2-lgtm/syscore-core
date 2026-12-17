@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:brass_gear",
+    "H": "syscore:rubber_hose",
+    "M": "syscore:motor_mv",
+    "O": "syscore:rubber_ring",
+    "P": "syscore:steel_plate"
+  },
+  "pattern": [
+    "OPO",
+    "MGH",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:pump_mv"
+  }
+}

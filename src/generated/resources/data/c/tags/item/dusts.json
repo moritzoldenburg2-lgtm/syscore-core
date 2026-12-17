@@ -51,6 +51,20 @@
     "syscore:graphite_dust",
     "syscore:sulfur_dust",
     "syscore:phosphorus_dust",
-    "syscore:iodine_dust"
+    "syscore:iodine_dust",
+    "syscore:wood_pulp",
+    "syscore:raw_rubber_dust",
+    "syscore:unvulcanized_rubber_mix",
+    "syscore:lapis_dust",
+    "syscore:quartz_dust",
+    "syscore:ender_dust",
+    "syscore:obsidian_dust",
+    "syscore:bronze_dust",
+    "syscore:brass_dust",
+    "syscore:steel_dust",
+    "syscore:soldering_alloy_dust",
+    "syscore:cupronickel_dust",
+    "syscore:osmiridium_dust",
+    "syscore:red_alloy_dust"
   ]
 }

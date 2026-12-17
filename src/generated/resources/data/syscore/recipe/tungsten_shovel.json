@@ -2,11 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "B": "#c:bolts/titanium",
     "H": "#c:rods/carbon",
-    "M": "#c:ingots/tungsten"
+    "M": "#c:plates/tungsten",
+    "T": "#c:tools/hammers"
   },
   "pattern": [
-    " M ",
+    "TMB",
     " H ",
     " H "
   ],

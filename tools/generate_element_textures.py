@@ -1788,9 +1788,15 @@ def generate_all() -> None:
         tool_count += 1
         item_count += 1
 
+    # 6. Progression Overhaul Assets (Rubber Tree, T0 Hand Tools, 7 Alloys, Polymers & 84 Mechanical/Electronic Parts)
+    import generate_progression_textures
+    prog_blocks, prog_items = generate_progression_textures.generate_all_progression_assets(GEN_BLOCK_DIR, GEN_ITEM_DIR)
+    block_count += prog_blocks
+    item_count += prog_items
+
     print(
         f"Generated {len(TEMPLATE_GRIDS) + 1} element templates + {len(TOOL_TEMPLATE_GRIDS)} tool templates, "
-        f"{block_count} block PNGs, and {item_count} item PNGs (including {tool_count} Vanilla+ tools)."
+        f"{block_count} block PNGs, and {item_count} item PNGs (including {tool_count} Vanilla+ tools & {prog_items} progression items)."
     )
 
 

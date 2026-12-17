@@ -68,6 +68,27 @@ public class Tier1MachineBlock extends AbstractSysCoreBlock {
     }
 
     @Override
+    protected InteractionResult useItemOn(
+            net.minecraft.world.item.ItemStack stack,
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            net.minecraft.world.InteractionHand hand,
+            BlockHitResult hitResult
+    ) {
+        if (stack.getItem() instanceof de.mts.syscore.platform.item.WrenchItem) {
+            return InteractionResult.PASS;
+        }
+        if (!stack.isEmpty() && level.getBlockEntity(pos) instanceof Tier1MachineBlockEntity machineBe) {
+            if (machineBe.tryInteractWithFluidContainer(player, hand, stack)) {
+                return InteractionResult.SUCCESS;
+            }
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof Tier1MachineBlockEntity machineBe) {
             player.openMenu(machineBe, buf -> buf.writeVarInt(machineBe.getMachineType().ordinal()));

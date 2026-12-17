@@ -1,0 +1,22 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 1200,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:raw_latex"
+    },
+    {
+      "amount": 250,
+      "id": "minecraft:water"
+    }
+  ],
+  "item_outputs": [
+    {
+      "amount": 2,
+      "id": "syscore:raw_rubber_dust"
+    }
+  ],
+  "machine": "evaporator",
+  "ticks": 60
+}

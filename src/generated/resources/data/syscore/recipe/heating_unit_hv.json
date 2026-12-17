@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "syscore:tungsten_coil",
+    "E": "syscore:tungsten_electrode",
+    "P": "syscore:titanium_plate"
+  },
+  "pattern": [
+    "CEC",
+    "P P",
+    " E "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:heating_unit_hv"
+  }
+}

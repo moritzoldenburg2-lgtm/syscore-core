@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:raw_rubber_dust",
+    "syscore:raw_rubber_dust",
+    "syscore:raw_rubber_dust",
+    "syscore:sulfur_dust"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:unvulcanized_rubber_mix"
+  }
+}

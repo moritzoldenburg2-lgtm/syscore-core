@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "syscore:iron_mortar",
+    "syscore:steel_mortar"
+  ]
+}

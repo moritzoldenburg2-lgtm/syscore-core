@@ -29,6 +29,14 @@
     "syscore:neodymium_ingot",
     "syscore:uranium_ingot",
     "syscore:thorium_ingot",
-    "syscore:plutonium_ingot"
+    "syscore:plutonium_ingot",
+    "syscore:rubber_bar",
+    "syscore:bronze_ingot",
+    "syscore:brass_ingot",
+    "syscore:steel_ingot",
+    "syscore:soldering_alloy_ingot",
+    "syscore:cupronickel_ingot",
+    "syscore:osmiridium_ingot",
+    "syscore:red_alloy_ingot"
   ]
 }

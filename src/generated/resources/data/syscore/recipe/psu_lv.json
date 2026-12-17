@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:red_alloy_bus",
+    "C": "syscore:copper_coil",
+    "K": "syscore:cable_harness_lv",
+    "L": "syscore:lapis_capacitor",
+    "P": "syscore:reinforced_iron_plate"
+  },
+  "pattern": [
+    "CLC",
+    "BPB",
+    "KLK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:psu_lv"
+  }
+}

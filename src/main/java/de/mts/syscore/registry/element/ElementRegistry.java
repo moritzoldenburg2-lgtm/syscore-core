@@ -51,7 +51,7 @@ public final class ElementRegistry {
      * Configuration switch per Section 2.B: while a dedicated multiblock Arc Furnace block is not yet required in-world,
      * refractory native ores (such as {@code raw_osmium -> osmium_ingot}) also allow {@code BLAST_ONLY} smelting fallback.
      */
-    public static boolean requireArcFurnaceForRefractories = false;
+    public static boolean requireArcFurnaceForRefractories = true;
 
     public record FluidEntry(
             ChemicalElement element,
@@ -100,6 +100,9 @@ public final class ElementRegistry {
         registerNativeOres();
         registerAllElements();
         de.mts.syscore.registry.mineral.MineralRegistry.bootstrap();
+        de.mts.syscore.registry.rubber.RubberRegistry.bootstrap();
+        de.mts.syscore.registry.alloy.AlloyRegistry.bootstrap();
+        de.mts.syscore.registry.progression.MechanicalPartRegistry.bootstrap();
     }
 
     private static void registerNativeOres() {

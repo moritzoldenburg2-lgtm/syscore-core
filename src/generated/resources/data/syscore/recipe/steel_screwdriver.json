@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "#c:rods/steel",
+    "S": "#c:rods/wooden"
+  },
+  "pattern": [
+    "  R",
+    " R ",
+    "S  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:steel_screwdriver"
+  }
+}

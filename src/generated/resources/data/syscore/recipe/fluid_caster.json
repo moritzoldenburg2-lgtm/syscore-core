@@ -2,16 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:basic_fluid_pipe",
-    "C": "minecraft:copper_ingot",
-    "I": "minecraft:iron_ingot",
-    "K": "minecraft:brick",
-    "U": "minecraft:cauldron"
+    "C": "syscore:thermal_chamber_lv",
+    "F": "syscore:basic_fluid_pipe",
+    "G": "syscore:precision_gearbox",
+    "I": "syscore:control_panel_lv",
+    "P": "syscore:psu_lv",
+    "T": "syscore:heavy_chassis_t1b",
+    "U": "syscore:pump_lv"
   },
   "pattern": [
-    "ICI",
-    "KUK",
-    "IBI"
+    "UCU",
+    "FTF",
+    "GPI"
   ],
   "result": {
     "count": 1,

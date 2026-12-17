@@ -1,0 +1,28 @@
+{
+  "type": "syscore:machine_processing",
+  "energy_fe": 12000,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "id": "syscore:fluorine_gas"
+    },
+    {
+      "amount": 250,
+      "id": "syscore:sulfuric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 576,
+      "id": "syscore:molten_ptfe"
+    }
+  ],
+  "item_inputs": [
+    {
+      "amount": 2,
+      "id": "syscore:graphite_dust"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "ticks": 200
+}

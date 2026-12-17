@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:reinforced_bronze_plate",
+    "F": "syscore:machine_frame_lv",
+    "O": "syscore:rubber_ring",
+    "S": "syscore:reinforced_steel_plate"
+  },
+  "pattern": [
+    "SBS",
+    "OFO",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:heavy_chassis_t1b"
+  }
+}

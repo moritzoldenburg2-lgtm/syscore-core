@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "syscore:block/molten_red_alloy_block"
+    }
+  }
+}

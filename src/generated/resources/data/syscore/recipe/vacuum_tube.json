@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:brass_bolt",
+    "G": "minecraft:glass",
+    "R": "syscore:iron_rod",
+    "W": "syscore:copper_wire"
+  },
+  "pattern": [
+    " G ",
+    "WRW",
+    " B "
+  ],
+  "result": {
+    "count": 2,
+    "id": "syscore:vacuum_tube"
+  }
+}

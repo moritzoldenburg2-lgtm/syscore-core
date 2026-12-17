@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "syscore:graphite",
+    "#c:tools/mortars"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:graphite_dust"
+  }
+}

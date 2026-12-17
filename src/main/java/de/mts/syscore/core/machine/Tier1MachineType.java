@@ -10,10 +10,10 @@ import java.util.Set;
  */
 public enum Tier1MachineType {
     CRUSHER("crusher", 1200.0, 1, Set.of("crusher", "pulverizer", "centrifuge", "precision_saw")),
-    PLATE_BENDER("plate_bender", 1600.0, 1, Set.of("plate_bender", "rolling_mill", "metal_former", "compactor", "extruder", "weaving_press")),
-    WIREMILL("wiremill", 1400.0, 1, Set.of("wiremill")),
+    PLATE_BENDER("plate_bender", 1600.0, 3, Set.of("plate_bender", "rolling_mill", "metal_former", "compactor", "extruder", "weaving_press")),
+    WIREMILL("wiremill", 1400.0, 2, Set.of("wiremill", "coiler")),
     ELECTRIC_FURNACE("electric_furnace", 2400.0, 1, Set.of("electric_furnace")),
-    ASSEMBLER("assembler", 2000.0, 2, Set.of("assembler", "coiler"));
+    ASSEMBLER("assembler", 2000.0, 6, Set.of("assembler"));
 
     private final String id;
     private final double basePowerWatts;

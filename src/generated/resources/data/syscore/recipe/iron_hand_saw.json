@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "#c:plates/iron",
+    "P": "#c:ingots/iron",
+    "S": "#c:rods/wooden"
+  },
+  "pattern": [
+    "SSS",
+    "MMP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:iron_hand_saw"
+  }
+}

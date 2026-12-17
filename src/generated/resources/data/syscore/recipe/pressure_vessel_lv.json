@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:brass_bolt",
+    "O": "syscore:rubber_ring",
+    "P": "syscore:reinforced_steel_plate",
+    "T": "syscore:basic_fluid_tank"
+  },
+  "pattern": [
+    "POP",
+    "TBT",
+    "POP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:pressure_vessel_lv"
+  }
+}

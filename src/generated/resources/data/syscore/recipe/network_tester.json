@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "syscore:circuit_mv",
+    "D": "syscore:copper_data_cable",
+    "G": "minecraft:glass_pane",
+    "P": "syscore:bronze_plate",
+    "R": "syscore:red_alloy_wire",
+    "S": "#c:tools/screwdrivers"
+  },
+  "pattern": [
+    " R ",
+    "PGP",
+    "CDS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:network_tester"
+  }
+}

@@ -3,6 +3,11 @@
   "values": [
     "syscore:iron_bolt",
     "syscore:aluminum_bolt",
-    "syscore:titanium_bolt"
+    "syscore:titanium_bolt",
+    "syscore:tungsten_bolt",
+    "syscore:bronze_bolt",
+    "syscore:brass_bolt",
+    "syscore:steel_bolt",
+    "syscore:osmiridium_bolt"
   ]
 }

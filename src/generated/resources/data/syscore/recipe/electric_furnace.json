@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:blast_furnace",
+    "C": "syscore:circuit_lv_primitive",
+    "H": "syscore:heating_unit_lv",
+    "K": "syscore:cable_harness_lv",
+    "P": "syscore:psu_lv",
+    "R": "syscore:reinforced_bronze_plate",
+    "T": "syscore:heavy_chassis_t1a"
+  },
+  "pattern": [
+    "HBH",
+    "RTR",
+    "CPK"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:electric_furnace"
+  }
+}

@@ -11,6 +11,10 @@
     "syscore:zirconium_rod",
     "syscore:neodymium_rod",
     "syscore:uranium_rod",
-    "syscore:carbon_rod"
+    "syscore:carbon_rod",
+    "syscore:bronze_rod",
+    "syscore:brass_rod",
+    "syscore:steel_rod",
+    "syscore:osmiridium_rod"
   ]
 }

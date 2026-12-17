@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "syscore:brass_small_gear",
+    "K": "syscore:ball_bearing",
+    "P": "syscore:reinforced_bronze_plate",
+    "R": "syscore:iron_rod"
+  },
+  "pattern": [
+    "P P",
+    "GKG",
+    "R R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:wire_drawing_die"
+  }
+}

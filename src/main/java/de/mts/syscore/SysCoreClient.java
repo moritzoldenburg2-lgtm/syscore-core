@@ -133,6 +133,30 @@ public class SysCoreClient {
             );
             event.register(model, aux.source(), aux.flowing());
         }
+
+        for (de.mts.syscore.registry.rubber.RubberRegistry.PolymerFluidEntry pf :
+                de.mts.syscore.registry.rubber.RubberRegistry.getAllPolymerFluids().values()) {
+            int argb = 0xFF000000 | pf.spec().baseHex();
+            FluidModel.Unbaked model = new FluidModel.Unbaked(
+                    waterStill,
+                    waterFlow,
+                    null,
+                    FluidTintSources.constant(argb)
+            );
+            event.register(model, pf.source(), pf.flowing());
+        }
+
+        for (de.mts.syscore.registry.alloy.AlloyRegistry.AlloyFluidEntry af :
+                de.mts.syscore.registry.alloy.AlloyRegistry.getAllAlloyFluids().values()) {
+            int argb = 0xFF000000 | af.alloy().baseHex();
+            FluidModel.Unbaked model = new FluidModel.Unbaked(
+                    waterStill,
+                    waterFlow,
+                    null,
+                    FluidTintSources.constant(argb)
+            );
+            event.register(model, af.source(), af.flowing());
+        }
     }
 
     private void onClientTickPost(ClientTickEvent.Post event) {
