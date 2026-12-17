@@ -1,6 +1,6 @@
 package de.mts.syscore;
 
-import de.mts.syscore.core.power.VoltageTier;
+import de.mts.syscore.api.power.VoltageTier;
 
 /**
  * Shared immutable constants for SysCore Core v1.0.

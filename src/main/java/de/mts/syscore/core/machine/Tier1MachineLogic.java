@@ -1,10 +1,10 @@
 package de.mts.syscore.core.machine;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineControlEndpoint;
-import de.mts.syscore.core.api.MachineState;
-import de.mts.syscore.core.api.ProcessModifier;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineControlEndpoint;
+import de.mts.syscore.api.MachineState;
+import de.mts.syscore.api.ProcessModifier;
 import de.mts.syscore.core.power.PowerSolveResult;
 import de.mts.syscore.core.recipe.BlueprintRecipe;
 import de.mts.syscore.core.recipe.RecipeRegistry;

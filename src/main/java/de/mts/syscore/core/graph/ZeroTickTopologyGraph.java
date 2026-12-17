@@ -1,6 +1,6 @@
 package de.mts.syscore.core.graph;
 
-import de.mts.syscore.core.api.NodePos;
+import de.mts.syscore.api.NodePos;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

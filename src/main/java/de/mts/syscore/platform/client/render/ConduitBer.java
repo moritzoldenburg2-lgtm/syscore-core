@@ -2,7 +2,7 @@ package de.mts.syscore.platform.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.api.MediumType;
 import de.mts.syscore.platform.block.CableConduitBlock;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;

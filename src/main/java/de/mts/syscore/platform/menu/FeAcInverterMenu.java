@@ -1,7 +1,7 @@
 package de.mts.syscore.platform.menu;
 
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.platform.blockentity.FeAcInverterBlockEntity;
 import de.mts.syscore.platform.blockentity.FeAcInverterBlockEntity.Mode;
 import net.minecraft.core.BlockPos;
@@ -90,8 +90,8 @@ public class FeAcInverterMenu extends AbstractContainerMenu {
 
     public LockoutReason getLockoutReason() {
         int ord = data.get(3);
-        LockoutReason[] vals = LockoutReason.values();
-        return (ord >= 0 && ord < vals.length) ? vals[ord] : LockoutReason.NONE;
+        java.util.List<LockoutReason> vals = LockoutReason.values();
+        return (ord >= 0 && ord < vals.size()) ? vals.get(ord) : LockoutReason.NONE;
     }
 
     public double getVoltageV() {

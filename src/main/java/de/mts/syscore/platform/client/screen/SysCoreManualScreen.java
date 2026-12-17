@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.client.screen;
 
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.core.manual.ManualChapter;
 import de.mts.syscore.core.manual.ManualPage;
 import de.mts.syscore.core.manual.ManualPage.ShowcaseCard;

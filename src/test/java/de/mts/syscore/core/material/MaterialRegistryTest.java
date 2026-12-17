@@ -1,5 +1,6 @@
 package de.mts.syscore.core.material;
 
+import de.mts.syscore.api.MaterialForm;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;

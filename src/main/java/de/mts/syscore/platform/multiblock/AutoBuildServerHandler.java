@@ -1,11 +1,11 @@
 package de.mts.syscore.platform.multiblock;
 
-import de.mts.syscore.core.api.DirectionAxis;
-import de.mts.syscore.core.api.NodePos;
-import de.mts.syscore.core.multiblock.MultiblockPattern;
-import de.mts.syscore.core.multiblock.MultiblockRegistry;
-import de.mts.syscore.core.multiblock.MultiblockValidationResult;
-import de.mts.syscore.core.multiblock.StructureIndex;
+import de.mts.syscore.api.DirectionAxis;
+import de.mts.syscore.api.NodePos;
+import de.mts.syscore.api.multiblock.MultiblockPattern;
+import de.mts.syscore.api.multiblock.MultiblockBlueprintRegistry;
+import de.mts.syscore.api.multiblock.MultiblockValidationResult;
+import de.mts.syscore.api.multiblock.StructureIndex;
 import de.mts.syscore.platform.item.ArGogglesItem;
 import de.mts.syscore.platform.network.AutoBuildStepPayload;
 import de.mts.syscore.platform.registry.ModSounds;
@@ -47,7 +47,7 @@ public final class AutoBuildServerHandler {
                 return;
             }
 
-            Optional<MultiblockPattern> patternOpt = MultiblockRegistry.getInstance().getPattern(payload.patternId());
+            Optional<MultiblockPattern> patternOpt = MultiblockBlueprintRegistry.instance().get(payload.patternId()).map(bp -> bp.pattern());
             if (patternOpt.isEmpty()) {
                 return;
             }

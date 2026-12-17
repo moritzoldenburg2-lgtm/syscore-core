@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.client.ui;
 
-import de.mts.syscore.core.material.MaterialForm;
+import de.mts.syscore.api.MaterialForm;
 import de.mts.syscore.core.material.MaterialState;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -271,16 +271,15 @@ public final class PeriodicTableIcons {
      */
     public static void drawTintedFormIcon(GuiGraphicsExtractor gui, int x, int y, MaterialForm form, int elementColorHex) {
         Map<Character, Integer> ramp = buildJappaRamp(elementColorHex);
-        String[] grid = switch (form) {
-            case ORE -> FORM_ORE_GRID;
-            case DUST -> FORM_DUST_GRID;
-            case INGOT -> FORM_INGOT_GRID;
-            case PLATE -> FORM_PLATE_GRID;
-            case WIRE -> FORM_WIRE_GRID;
-            case WAFER -> FORM_WAFER_GRID;
-            case FLUID -> DROPLET_GRID;
-            case GAS -> GAS_CLOUD_GRID;
-        };
+        String[] grid = form == MaterialForm.ORE ? FORM_ORE_GRID
+                : form == MaterialForm.DUST ? FORM_DUST_GRID
+                : form == MaterialForm.INGOT ? FORM_INGOT_GRID
+                : form == MaterialForm.PLATE ? FORM_PLATE_GRID
+                : form == MaterialForm.WIRE ? FORM_WIRE_GRID
+                : form == MaterialForm.WAFER ? FORM_WAFER_GRID
+                : form == MaterialForm.FLUID ? DROPLET_GRID
+                : form == MaterialForm.GAS ? GAS_CLOUD_GRID
+                : FORM_INGOT_GRID; // add-on forms fall back to the generic ingot silhouette
         drawGrid(gui, x, y, grid, ramp);
     }
 

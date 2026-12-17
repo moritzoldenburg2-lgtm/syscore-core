@@ -1,10 +1,10 @@
 package de.mts.syscore.platform.blockentity;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.ControlEndpoint;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MediumType;
-import de.mts.syscore.core.api.TelemetryNode;
+import de.mts.syscore.api.ControlEndpoint;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MediumType;
+import de.mts.syscore.api.TelemetryNode;
 import de.mts.syscore.core.cabling.TrayStrand.CableMedia;
 import de.mts.syscore.core.data.DataDeviceNode;
 import de.mts.syscore.core.data.DataSolveResult;
@@ -14,10 +14,10 @@ import de.mts.syscore.core.fluid.FluidPipeSpec;
 import de.mts.syscore.core.power.FrequencyProfile;
 import de.mts.syscore.core.power.PowerNode;
 import de.mts.syscore.core.power.PowerSolveResult;
-import de.mts.syscore.core.power.PowerSpec;
+import de.mts.syscore.api.power.PowerSpec;
 import de.mts.syscore.platform.block.CableConduitBlock;
 import de.mts.syscore.platform.block.CableTrayBlock;
-import de.mts.syscore.platform.capability.SysCoreCapabilities;
+import de.mts.syscore.api.platform.SysCoreCapabilities;
 import de.mts.syscore.platform.network.WorldNetworkBridge;
 import de.mts.syscore.platform.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -216,12 +216,16 @@ public class CableConduitBlockEntity extends AbstractSysCoreBlockEntity
     }
 
     private static double defaultCapacityFor(MediumType medium) {
-        return switch (medium) {
-            case POWER -> SysCoreConstants.CORE_CABLE_MAX_AMPS;
-            case DATA -> SysCoreConstants.CORE_DATA_BANDWIDTH_MBPS;
-            case FLUID -> SysCoreConstants.CORE_FLUID_FLOW_MB_PER_TICK;
-            case ITEM -> 64.0;
-        };
+        if (medium == MediumType.POWER) {
+            return SysCoreConstants.CORE_CABLE_MAX_AMPS;
+        }
+        if (medium == MediumType.DATA) {
+            return SysCoreConstants.CORE_DATA_BANDWIDTH_MBPS;
+        }
+        if (medium == MediumType.FLUID) {
+            return SysCoreConstants.CORE_FLUID_FLOW_MB_PER_TICK;
+        }
+        return 64.0; // ITEM and add-on media
     }
 
     public boolean isStrictCable() {

@@ -1,12 +1,12 @@
 package de.mts.syscore;
 
-import de.mts.syscore.core.api.ControlEndpoint;
-import de.mts.syscore.core.api.DirectionAxis;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
-import de.mts.syscore.core.api.NodePos;
-import de.mts.syscore.core.api.ProcessModifier;
-import de.mts.syscore.core.api.TelemetryNode;
+import de.mts.syscore.api.ControlEndpoint;
+import de.mts.syscore.api.DirectionAxis;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
+import de.mts.syscore.api.NodePos;
+import de.mts.syscore.api.ProcessModifier;
+import de.mts.syscore.api.TelemetryNode;
 import de.mts.syscore.core.crafting.AutocrafterLogic;
 import de.mts.syscore.core.crafting.ExtendedWorkbenchLogic;
 import de.mts.syscore.core.data.DataDeviceNode;
@@ -24,21 +24,19 @@ import de.mts.syscore.core.graph.ZeroTickTopologyGraph.LayerKey;
 import de.mts.syscore.core.machine.Tier1MachineLogic;
 import de.mts.syscore.core.machine.Tier1MachineType;
 import de.mts.syscore.core.manual.ManualRegistry;
-import de.mts.syscore.core.material.MaterialForm;
+import de.mts.syscore.api.MaterialForm;
 import de.mts.syscore.core.material.MaterialRegistry;
-import de.mts.syscore.core.multiblock.MultiblockPattern;
-import de.mts.syscore.core.multiblock.MultiblockRegistry;
-import de.mts.syscore.core.multiblock.MultiblockValidationResult;
-import de.mts.syscore.core.multiblock.PatternRequirement;
-import de.mts.syscore.core.multiblock.StructureIndex;
-import de.mts.syscore.core.power.BreakerMiddleware;
+import de.mts.syscore.api.multiblock.MultiblockPattern;
+import de.mts.syscore.api.multiblock.MultiblockValidationResult;
+import de.mts.syscore.api.multiblock.PatternRequirement;
+import de.mts.syscore.api.multiblock.StructureIndex;
 import de.mts.syscore.core.power.BusbarNode;
 import de.mts.syscore.core.power.FrequencyProfile;
-import de.mts.syscore.core.power.PhaseConfig;
+import de.mts.syscore.api.power.PhaseConfig;
 import de.mts.syscore.core.power.PowerNetworkSolver;
 import de.mts.syscore.core.power.PowerNode;
 import de.mts.syscore.core.power.PowerSolveResult;
-import de.mts.syscore.core.power.PowerSpec;
+import de.mts.syscore.api.power.PowerSpec;
 import de.mts.syscore.core.recipe.BlueprintRecipe;
 import de.mts.syscore.core.recipe.RecipeRegistry;
 import org.junit.jupiter.api.Test;
@@ -114,10 +112,8 @@ class SysCoreEndToEndTest {
         LayerKey machKey = new LayerKey(new NodePos(3, 0, 0), "power");
 
         BusbarNode busbar = new BusbarNode("main_bus", spec230V, FrequencyProfile.STANDARD_50HZ, 8);
-        BreakerMiddleware breaker = new BreakerMiddleware("cb16", 16.0);
         busbar.addInputPort("in");
         busbar.configureOutputPort("out", PhaseConfig.L1);
-        busbar.addOutputMiddleware("out", breaker);
 
         Tier1MachineLogic crusher = new Tier1MachineLogic("crusher_1", Tier1MachineType.CRUSHER);
         RecipeRegistry recipes = RecipeRegistry.createWithCoreDefaults();
@@ -232,7 +228,6 @@ class SysCoreEndToEndTest {
 
     @Test
     void multiblockArAutoBuildAndEventValidation() {
-        MultiblockRegistry registry = new MultiblockRegistry();
         MultiblockPattern cabinet = new MultiblockPattern("syscore:cabinet_1x2", 1, 2, 1, List.of(
                 new PatternRequirement(new NodePos(0, 0, 0), Set.of("syscore:creative_power_source"), "syscore:creative_power_source", true, false, Map.of()),
                 new PatternRequirement(new NodePos(0, 1, 0), Set.of("syscore:autocrafter"), "syscore:autocrafter", false, false, Map.of())
@@ -242,8 +237,6 @@ class SysCoreEndToEndTest {
         bigReqs.add(new PatternRequirement(new NodePos(16, 19, 0), Set.of("syscore:casing"), "syscore:casing", false, false, Map.of()));
         MultiblockPattern plant = new MultiblockPattern("syscore:plant_17x20", 17, 20, 1, bigReqs);
 
-        registry.register(cabinet);
-        registry.register(plant);
 
         StructureIndex index = new StructureIndex();
         NodePos cabOrigin = new NodePos(0, 64, 0);
@@ -297,23 +290,23 @@ class SysCoreEndToEndTest {
         assertEquals(32.0, SysCoreConstants.CORE_CABLE_MAX_AMPS, 1e-6);
 
         // VoltageTier & PowerLinePhysics (48V DC .. 380kV EHV)
-        assertEquals(230, de.mts.syscore.core.power.VoltageTier.AC_230V.nominalVolts());
-        assertEquals(380_000, de.mts.syscore.core.power.VoltageTier.EHV_380KV.nominalVolts());
+        assertEquals(230, de.mts.syscore.api.power.VoltageTier.AC_230V.nominalVolts());
+        assertEquals(380_000, de.mts.syscore.api.power.VoltageTier.EHV_380KV.nominalVolts());
         long loss230 = de.mts.syscore.core.power.PowerLinePhysics.computeOhmicLossWatts(
-                de.mts.syscore.core.power.VoltageTier.AC_230V, 5_000L, 100);
+                de.mts.syscore.api.power.VoltageTier.AC_230V, 5_000L, 100);
         long loss20kv = de.mts.syscore.core.power.PowerLinePhysics.computeOhmicLossWatts(
-                de.mts.syscore.core.power.VoltageTier.MV_20KV, 5_000L, 100);
+                de.mts.syscore.api.power.VoltageTier.MV_20KV, 5_000L, 100);
         assertTrue(loss230 > loss20kv, "230V AC must incur higher I^2*R ohmic loss over 100m than 20kV MV");
 
         // CableBundleNode (Cable Tray bundling up to 8 Power + Data strands, exclusive HV rule)
         de.mts.syscore.core.cabling.CableBundleNode tray = new de.mts.syscore.core.cabling.CableBundleNode();
-        assertTrue(tray.addPower(de.mts.syscore.core.power.VoltageTier.AC_230V) >= 0);
-        assertTrue(tray.addPower(de.mts.syscore.core.power.VoltageTier.AC_230V) >= 0);
+        assertTrue(tray.addPower(de.mts.syscore.api.power.VoltageTier.AC_230V) >= 0);
+        assertTrue(tray.addPower(de.mts.syscore.api.power.VoltageTier.AC_230V) >= 0);
         assertTrue(tray.addData(de.mts.syscore.core.cabling.DataCableType.CAT_6A, 0, 0) >= 0);
         assertEquals(2, tray.countPowerStrands());
         assertEquals(1, tray.countDataStrands());
         assertEquals(3, tray.occupiedCount());
-        assertFalse(tray.canAddPower(de.mts.syscore.core.power.VoltageTier.HV_110KV),
+        assertFalse(tray.canAddPower(de.mts.syscore.api.power.VoltageTier.HV_110KV),
                 "HV 110kV must not mix into a populated LV/IT cable tray");
 
         // Dynamic zero-scroll Extended Workbench adjacent container shapes (Hopper, Dropper, Single Chest, Double Chest)

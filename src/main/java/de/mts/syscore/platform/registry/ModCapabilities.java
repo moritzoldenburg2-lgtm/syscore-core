@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.registry;
 
-import de.mts.syscore.platform.capability.SysCoreCapabilities;
+import de.mts.syscore.api.platform.SysCoreCapabilities;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 

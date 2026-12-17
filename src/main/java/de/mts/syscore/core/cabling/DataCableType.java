@@ -1,6 +1,6 @@
 package de.mts.syscore.core.cabling;
 
-import de.mts.syscore.core.power.VoltageTier;
+import de.mts.syscore.api.power.VoltageTier;
 
 /**
  * Structured IT & telemetry data cable specifications with EMI shielding limits alongside power lines

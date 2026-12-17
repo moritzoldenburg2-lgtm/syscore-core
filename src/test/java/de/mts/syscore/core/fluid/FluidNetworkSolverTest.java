@@ -1,7 +1,7 @@
 package de.mts.syscore.core.fluid;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.NodePos;
+import de.mts.syscore.api.NodePos;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph.LayerKey;
 import org.junit.jupiter.api.Test;

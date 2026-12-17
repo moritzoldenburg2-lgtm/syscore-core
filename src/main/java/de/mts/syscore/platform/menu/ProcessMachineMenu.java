@@ -1,7 +1,7 @@
 package de.mts.syscore.platform.menu;
 
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.core.machine.ProcessMachineType;
 import de.mts.syscore.platform.blockentity.ProcessMachineBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -168,8 +168,8 @@ public class ProcessMachineMenu extends AbstractContainerMenu {
     }
 
     public LockoutReason getLockoutReason() {
-        int idx = Math.clamp(data.get(3), 0, LockoutReason.values().length - 1);
-        return LockoutReason.values()[idx];
+        int idx = Math.clamp(data.get(3), 0, LockoutReason.values().size() - 1);
+        return LockoutReason.values().get(idx);
     }
 
     public double getVoltageV() {

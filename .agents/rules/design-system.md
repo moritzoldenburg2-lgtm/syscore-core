@@ -146,3 +146,24 @@ Standardgrößen: `16x16px` für Icon-Buttons, `22x22px` für seitliche Tabs (Au
 3. **Strikte GUI-Einheitlichkeit:** Kein Vanilla-Grau (`#C6C6C6`) in Mod-GUIs, strikte 1px-Micro-Fase an allen Fenster- und Tab-Ecken.
 4. **Saubere Pixel-Art:** Keine `#000000`-Outlines, kein Anti-Aliasing, konsistente Lichtquelle von oben links.
 5. **Farbdisziplin im UI:** Maximal eine primäre Akzentfarbe (`#3B8DF8`) pro Screen; Grün, Gelb und Rot nur für echte Status- oder IO-Signale.
+
+---
+
+## 6. 3-Achsen-CI-System (Tier / Add-on)
+
+80–85 % jeder Textur bleiben Industrial Slate; nur die folgenden drei Achsen dürfen abweichen.
+
+### Achse 1 – Rahmen-/Legierungsfarbe pro Tier (T1..T4)
+Der Gehäuserahmen (Außenkante, Eckbeschläge) übernimmt die Legierungsfarbe der Tier-Stufe T1..T4 aus der Stahl-/Legierungs-Rampe (5 Stufen, JAPPA, kein `#000000`).
+
+### Achse 2 – Tier-Namensschild
+`8x3px` Namensschild am Gehäuse in `#CBD9EB`-Strichen (Tier-Kennung). Schwere Klassen erhalten zusätzlich eine doppelte Unterstreichung und einen 1px-Akzentpunkt.
+
+### Achse 3 – Add-on-Signaturfarben
+
+| Add-on | Signatur |
+| :--- | :--- |
+| Core | `#5B6B85` / `#3B8DF8` |
+| Power & Grid | `#E0A82E`; schwarz-gelbe 2px-Warnkante an HV-Buchsen ab 20 kV |
+| IT | `#3B8DF8` / `#54C7EC` |
+| Industry | `#C86D3B` |

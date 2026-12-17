@@ -1,10 +1,10 @@
 package de.mts.syscore.core.data;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.ControlEndpoint;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.NodePos;
-import de.mts.syscore.core.api.TelemetryNode;
+import de.mts.syscore.api.ControlEndpoint;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.NodePos;
+import de.mts.syscore.api.TelemetryNode;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph.LayerKey;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,8 @@
 package de.mts.syscore.core.material;
 
+import java.util.LinkedHashSet;
+import de.mts.syscore.api.MaterialForm;
+
 import de.mts.syscore.SysCoreConstants;
 import de.mts.syscore.registry.element.ChemicalElement;
 import de.mts.syscore.registry.element.ElementCategory;
@@ -31,7 +34,7 @@ public class MaterialRegistry {
     private final Map<String, MaterialDefinition> materialsById = new LinkedHashMap<>();
     private final Map<Integer, MaterialDefinition> elementsByZ = new LinkedHashMap<>();
     private final Map<String, Boolean> activeFlags = new LinkedHashMap<>();
-    private final Map<String, EnumSet<MaterialForm>> activeForms = new LinkedHashMap<>();
+    private final Map<String, Set<MaterialForm>> activeForms = new LinkedHashMap<>();
 
     public MaterialRegistry() {
         registerAll118BaseElements();
@@ -48,21 +51,9 @@ public class MaterialRegistry {
             return Optional.empty();
         }
         return switch (materialId) {
-            case "iron" -> switch (form) {
-                case INGOT -> Optional.of("minecraft:iron_ingot");
-                case ORE -> Optional.of("minecraft:raw_iron");
-                default -> Optional.empty();
-            };
-            case "copper" -> switch (form) {
-                case INGOT -> Optional.of("minecraft:copper_ingot");
-                case ORE -> Optional.of("minecraft:raw_copper");
-                default -> Optional.empty();
-            };
-            case "gold" -> switch (form) {
-                case INGOT -> Optional.of("minecraft:gold_ingot");
-                case ORE -> Optional.of("minecraft:raw_gold");
-                default -> Optional.empty();
-            };
+            case "iron" -> form == MaterialForm.INGOT ? Optional.of("minecraft:iron_ingot") : form == MaterialForm.ORE ? Optional.of("minecraft:raw_iron") : Optional.<String>empty();
+            case "copper" -> form == MaterialForm.INGOT ? Optional.of("minecraft:copper_ingot") : form == MaterialForm.ORE ? Optional.of("minecraft:raw_copper") : Optional.<String>empty();
+            case "gold" -> form == MaterialForm.INGOT ? Optional.of("minecraft:gold_ingot") : form == MaterialForm.ORE ? Optional.of("minecraft:raw_gold") : Optional.<String>empty();
             default -> Optional.empty();
         };
     }
@@ -75,8 +66,7 @@ public class MaterialRegistry {
         Optional<ChemicalElement> chemOpt = ChemicalElement.byId(materialId);
         if (chemOpt.isPresent()) {
             ChemicalElement el = chemOpt.get();
-            switch (form) {
-                case ORE -> {
+                if (form == MaterialForm.ORE) {
                     Optional<OreMaterial> om = OreMaterial.byElement(el);
                     if (om.isPresent()) {
                         String bId = om.get().hasStoneOre() ? om.get().stoneBlockId() : om.get().deepslateBlockId();
@@ -88,34 +78,33 @@ public class MaterialRegistry {
                     }
                     if (el.has(ElementForm.RAW)) return el.resolveItemId(ElementForm.RAW);
                 }
-                case DUST -> {
+                if (form == MaterialForm.DUST) {
                     if (el.has(ElementForm.DUST)) return el.resolveItemId(ElementForm.DUST);
                 }
-                case INGOT -> {
+                if (form == MaterialForm.INGOT) {
                     if (el.has(ElementForm.INGOT)) return el.resolveItemId(ElementForm.INGOT);
                     if (el.has(ElementForm.CRYSTAL)) return el.resolveItemId(ElementForm.CRYSTAL);
                     if (el.has(ElementForm.BOULE)) return el.resolveItemId(ElementForm.BOULE);
                     if (el.has(ElementForm.AMPOULE)) return el.resolveItemId(ElementForm.AMPOULE);
                     if (el.has(ElementForm.PELLET)) return el.resolveItemId(ElementForm.PELLET);
                 }
-                case PLATE -> {
+                if (form == MaterialForm.PLATE) {
                     if (el.has(ElementForm.PLATE)) return el.resolveItemId(ElementForm.PLATE);
                 }
-                case WIRE -> {
+                if (form == MaterialForm.WIRE) {
                     if (el.wireForm().isPresent()) return el.resolveItemId(el.wireForm().get());
                 }
-                case WAFER -> {
+                if (form == MaterialForm.WAFER) {
                     if (el.has(ElementForm.WAFER)) return el.resolveItemId(ElementForm.WAFER);
                 }
-                case FLUID -> {
+                if (form == MaterialForm.FLUID) {
                     if (el.has(ElementForm.MOLTEN)) return el.resolveItemId(ElementForm.MOLTEN);
                     if (el.has(ElementForm.LIQUID_RT)) return el.resolveItemId(ElementForm.LIQUID_RT);
                     if (el.has(ElementForm.CRYO_LIQUID)) return el.resolveItemId(ElementForm.CRYO_LIQUID);
                 }
-                case GAS -> {
+                if (form == MaterialForm.GAS) {
                     if (el.has(ElementForm.GAS)) return SysCoreConstants.MOD_ID + ":gas_canister";
                 }
-            }
         }
         return SysCoreConstants.MOD_ID + ":" + materialId + "_" + form.name().toLowerCase(Locale.ROOT);
     }
@@ -129,7 +118,7 @@ public class MaterialRegistry {
                     ? MaterialState.LIQUID
                     : MaterialState.SOLID);
 
-            EnumSet<MaterialForm> mapped = EnumSet.noneOf(MaterialForm.class);
+            Set<MaterialForm> mapped = new LinkedHashSet<>();
             if (el.has(ElementForm.RAW)
                     || OreMaterial.byElement(el).isPresent()
                     || de.mts.syscore.registry.mineral.CompoundMineral.primaryMineralForElement(el.id()).isPresent()) {
@@ -157,9 +146,9 @@ public class MaterialRegistry {
     }
 
     private void registerAll118BaseElements() {
-        EnumSet<MaterialForm> dormantSolid = EnumSet.of(MaterialForm.DUST, MaterialForm.INGOT);
-        EnumSet<MaterialForm> dormantGas = EnumSet.of(MaterialForm.GAS);
-        EnumSet<MaterialForm> dormantLiquid = EnumSet.of(MaterialForm.FLUID);
+        Set<MaterialForm> dormantSolid = new LinkedHashSet<>(java.util.List.of(MaterialForm.DUST, MaterialForm.INGOT));
+        Set<MaterialForm> dormantGas = new LinkedHashSet<>(java.util.List.of(MaterialForm.GAS));
+        Set<MaterialForm> dormantLiquid = new LinkedHashSet<>(java.util.List.of(MaterialForm.FLUID));
 
         addElement(1, "hydrogen", "H", 0x79BAFF, 14.01, MaterialState.GAS, dormantGas, false);
         addElement(2, "helium", "He", 0xF0DF8A, 0.95, MaterialState.GAS, dormantGas, false);
@@ -196,8 +185,8 @@ public class MaterialRegistry {
 
         addElement(31, "gallium", "Ga", 0x96B8CA, 302.91, MaterialState.SOLID, dormantSolid, false);
         addElement(32, "germanium", "Ge", 0x6E7382, 1211.4, MaterialState.SOLID, dormantSolid, false);
-        addElement(33, "arsenic", "As", 0x767E88, 1090.0, MaterialState.SOLID, EnumSet.of(MaterialForm.DUST), false);
-        addElement(34, "selenium", "Se", 0x9E6E72, 494.0, MaterialState.SOLID, EnumSet.of(MaterialForm.DUST), false);
+        addElement(33, "arsenic", "As", 0x767E88, 1090.0, MaterialState.SOLID, new LinkedHashSet<>(java.util.List.of(MaterialForm.DUST)), false);
+        addElement(34, "selenium", "Se", 0x9E6E72, 494.0, MaterialState.SOLID, new LinkedHashSet<>(java.util.List.of(MaterialForm.DUST)), false);
         addElement(35, "bromine", "Br", 0x8C2D19, 265.8, MaterialState.LIQUID, dormantLiquid, false);
         addElement(36, "krypton", "Kr", 0x7BE0D6, 115.79, MaterialState.GAS, dormantGas, false);
         addElement(37, "rubidium", "Rb", 0xD0B8C2, 312.46, MaterialState.SOLID, dormantSolid, false);
@@ -217,8 +206,8 @@ public class MaterialRegistry {
         addElement(50, "tin", "Sn", 0xA7B5BF, 505.08, MaterialState.SOLID, dormantSolid, false);
 
         addElement(51, "antimony", "Sb", 0x7A83A3, 903.78, MaterialState.SOLID, dormantSolid, false);
-        addElement(52, "tellurium", "Te", 0x96929E, 722.66, MaterialState.SOLID, EnumSet.of(MaterialForm.DUST), false);
-        addElement(53, "iodine", "I", 0x4F2B63, 386.85, MaterialState.SOLID, EnumSet.of(MaterialForm.DUST), false);
+        addElement(52, "tellurium", "Te", 0x96929E, 722.66, MaterialState.SOLID, new LinkedHashSet<>(java.util.List.of(MaterialForm.DUST)), false);
+        addElement(53, "iodine", "I", 0x4F2B63, 386.85, MaterialState.SOLID, new LinkedHashSet<>(java.util.List.of(MaterialForm.DUST)), false);
         addElement(54, "xenon", "Xe", 0x5E8BFF, 161.4, MaterialState.GAS, dormantGas, false);
         addElement(55, "cesium", "Cs", 0xE8C868, 301.59, MaterialState.SOLID, dormantSolid, false);
         addElement(56, "barium", "Ba", 0xC4C6BA, 1000.0, MaterialState.SOLID, dormantSolid, false);
@@ -253,7 +242,7 @@ public class MaterialRegistry {
         addElement(82, "lead", "Pb", 0x4E5569, 600.61, MaterialState.SOLID, dormantSolid, false);
         addElement(83, "bismuth", "Bi", 0x9E82A3, 544.7, MaterialState.SOLID, dormantSolid, false);
         addElement(84, "polonium", "Po", 0x96A49A, 527.0, MaterialState.SOLID, dormantSolid, false);
-        addElement(85, "astatine", "At", 0x706680, 575.0, MaterialState.SOLID, EnumSet.of(MaterialForm.DUST), false);
+        addElement(85, "astatine", "At", 0x706680, 575.0, MaterialState.SOLID, new LinkedHashSet<>(java.util.List.of(MaterialForm.DUST)), false);
         addElement(86, "radon", "Rn", 0x78E0A8, 202.0, MaterialState.GAS, dormantGas, false);
         addElement(87, "francium", "Fr", 0xB8AA9E, 300.0, MaterialState.SOLID, dormantSolid, false);
         addElement(88, "radium", "Ra", 0x9CE0A8, 973.0, MaterialState.SOLID, dormantSolid, false);
@@ -288,12 +277,12 @@ public class MaterialRegistry {
         addElement(114, "flerovium", "Fl", 0x8E96A6, 200.0, MaterialState.SOLID, dormantSolid, false);
         addElement(115, "moscovium", "Mc", 0x9294A4, 670.0, MaterialState.SOLID, dormantSolid, false);
         addElement(116, "livermorium", "Lv", 0x9692A2, 700.0, MaterialState.SOLID, dormantSolid, false);
-        addElement(117, "tennessine", "Ts", 0x847C96, 700.0, MaterialState.SOLID, EnumSet.of(MaterialForm.DUST), false);
+        addElement(117, "tennessine", "Ts", 0x847C96, 700.0, MaterialState.SOLID, new LinkedHashSet<>(java.util.List.of(MaterialForm.DUST)), false);
         addElement(118, "oganesson", "Og", 0x9D7BFF, 325.0, MaterialState.GAS, dormantGas, false);
     }
 
     private void registerCoreAlloys() {
-        EnumSet<MaterialForm> alloyForms = EnumSet.of(MaterialForm.DUST, MaterialForm.INGOT, MaterialForm.PLATE, MaterialForm.WIRE, MaterialForm.FLUID);
+        Set<MaterialForm> alloyForms = new LinkedHashSet<>(java.util.List.of(MaterialForm.DUST, MaterialForm.INGOT, MaterialForm.PLATE, MaterialForm.WIRE, MaterialForm.FLUID));
         registerCompound(new MaterialDefinition(0, "steel", "FeC", 0x65768F, 1780.0, MaterialState.SOLID, alloyForms, false));
         registerCompound(new MaterialDefinition(0, "bronze", "CuSn", 0xC78B46, 1223.0, MaterialState.SOLID, alloyForms, false));
         registerCompound(new MaterialDefinition(0, "brass", "CuZn", 0xD4B44C, 1203.0, MaterialState.SOLID, alloyForms, false));
@@ -304,12 +293,12 @@ public class MaterialRegistry {
     }
 
     private void addElement(int z, String id, String symbol, int colorHex, double meltingPointK,
-                            MaterialState state, EnumSet<MaterialForm> forms, boolean activeByDefault) {
+                            MaterialState state, Set<MaterialForm> forms, boolean activeByDefault) {
         MaterialDefinition def = new MaterialDefinition(z, id, symbol, colorHex, meltingPointK, state, forms, activeByDefault);
         materialsById.put(id, def);
         elementsByZ.put(z, def);
         activeFlags.put(id, activeByDefault);
-        activeForms.put(id, EnumSet.copyOf(forms));
+        activeForms.put(id, new LinkedHashSet<>(forms));
     }
 
     public void registerCompound(MaterialDefinition def) {
@@ -319,9 +308,9 @@ public class MaterialRegistry {
             elementsByZ.put(def.atomicNumber(), def);
         }
         activeFlags.put(def.id(), def.activeByDefault());
-        EnumSet<MaterialForm> formSet = def.forms().isEmpty()
-                ? EnumSet.noneOf(MaterialForm.class)
-                : EnumSet.copyOf(def.forms());
+        Set<MaterialForm> formSet = def.forms().isEmpty()
+                ? new LinkedHashSet<>()
+                : new LinkedHashSet<>(def.forms());
         activeForms.put(def.id(), formSet);
     }
 
@@ -332,7 +321,7 @@ public class MaterialRegistry {
             return false;
         }
         activeFlags.put(id, true);
-        EnumSet<MaterialForm> merged = activeForms.computeIfAbsent(id, k -> EnumSet.noneOf(MaterialForm.class));
+        Set<MaterialForm> merged = activeForms.computeIfAbsent(id, k -> new LinkedHashSet<>());
         if (extraForms != null) {
             merged.addAll(extraForms);
         }

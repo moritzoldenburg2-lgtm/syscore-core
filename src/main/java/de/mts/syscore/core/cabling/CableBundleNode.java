@@ -1,7 +1,7 @@
 package de.mts.syscore.core.cabling;
 
 import de.mts.syscore.core.cabling.TrayStrand.CableMedia;
-import de.mts.syscore.core.power.VoltageTier;
+import de.mts.syscore.api.power.VoltageTier;
 
 import java.util.Arrays;
 import java.util.Objects;

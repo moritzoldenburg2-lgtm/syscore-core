@@ -1,6 +1,6 @@
 package de.mts.syscore.core.data;
 
-import de.mts.syscore.core.api.LockoutReason;
+import de.mts.syscore.api.LockoutReason;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph.LayerKey;
 

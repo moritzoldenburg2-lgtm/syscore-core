@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.client.render;
 
-import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.api.MediumType;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 
 /**

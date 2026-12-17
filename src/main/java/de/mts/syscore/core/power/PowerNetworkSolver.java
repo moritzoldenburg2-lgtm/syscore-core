@@ -1,7 +1,10 @@
 package de.mts.syscore.core.power;
 
+import de.mts.syscore.api.power.PhaseConfig;
+import de.mts.syscore.api.power.PowerSpec;
+
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.LockoutReason;
+import de.mts.syscore.api.LockoutReason;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph.LayerKey;
 

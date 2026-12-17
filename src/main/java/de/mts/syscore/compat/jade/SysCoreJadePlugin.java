@@ -1,9 +1,9 @@
 package de.mts.syscore.compat.jade;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineControlEndpoint;
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineControlEndpoint;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.core.data.DataDeviceNode;
 import de.mts.syscore.core.power.PowerNode;
 import de.mts.syscore.platform.block.AbstractSysCoreBlock;
@@ -85,7 +85,7 @@ public class SysCoreJadePlugin implements IWailaPlugin {
                 data.putDouble("pHz", node.getActualFrequencyHz());
             }
 
-            if (be instanceof CableConduitBlockEntity cable && cable.getMediumType() == de.mts.syscore.core.api.MediumType.DATA) {
+            if (be instanceof CableConduitBlockEntity cable && cable.getMediumType() == de.mts.syscore.api.MediumType.DATA) {
                 data.putDouble("dLoad", cable.getLastLoad());
                 data.putDouble("dCap", cable.getCapacity());
                 DataDeviceNode dn = cable.getDataNode(null);

@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.client.screen;
 
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.core.recipe.RecipeCatalogService;
 import de.mts.syscore.core.recipe.RecipeCatalogService.CatalogEntry;
 import de.mts.syscore.core.recipe.RecipeCatalogService.StackEntry;

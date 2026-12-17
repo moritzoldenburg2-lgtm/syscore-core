@@ -1,6 +1,8 @@
 package de.mts.syscore.core.power;
 
-import de.mts.syscore.core.api.LockoutReason;
+import de.mts.syscore.api.power.PhaseConfig;
+
+import de.mts.syscore.api.LockoutReason;
 
 /**
  * Pluggable protection or metering middleware mounted on a busbar output port.

@@ -1,12 +1,12 @@
 package de.mts.syscore.platform.client.render;
 
-import de.mts.syscore.core.api.DirectionAxis;
-import de.mts.syscore.core.api.MachineState;
-import de.mts.syscore.core.api.NodePos;
-import de.mts.syscore.core.multiblock.MultiblockPattern;
-import de.mts.syscore.core.multiblock.MultiblockRegistry;
-import de.mts.syscore.core.multiblock.MultiblockValidationResult;
-import de.mts.syscore.core.multiblock.StructureIndex;
+import de.mts.syscore.api.DirectionAxis;
+import de.mts.syscore.api.MachineState;
+import de.mts.syscore.api.NodePos;
+import de.mts.syscore.api.multiblock.MultiblockPattern;
+import de.mts.syscore.api.multiblock.MultiblockBlueprintRegistry;
+import de.mts.syscore.api.multiblock.MultiblockValidationResult;
+import de.mts.syscore.api.multiblock.StructureIndex;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import de.mts.syscore.platform.item.ArGogglesItem;
 import de.mts.syscore.platform.network.AutoBuildStepPayload;
@@ -159,13 +159,7 @@ public final class ArVisionClientRenderer {
     }
 
     private static MultiblockPattern findPatternForController(String blockId) {
-        for (MultiblockPattern pattern : MultiblockRegistry.getInstance().getAllPatterns()) {
-            boolean matches = pattern.getRequirements().stream()
-                    .anyMatch(req -> req.isController() && req.matchesBlock(blockId));
-            if (matches) {
-                return pattern;
-            }
-        }
-        return null;
+        return MultiblockBlueprintRegistry.instance().findByController(blockId)
+                .map(bp -> bp.pattern()).orElse(null);
     }
 }

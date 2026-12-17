@@ -1,7 +1,7 @@
 package de.mts.syscore.platform.client.ui;
 
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;

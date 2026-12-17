@@ -1,9 +1,9 @@
 package de.mts.syscore.core.data;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.ControlEndpoint;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.TelemetryNode;
+import de.mts.syscore.api.ControlEndpoint;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.TelemetryNode;
 
 import java.util.ArrayList;
 import java.util.Collections;

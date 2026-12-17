@@ -41,11 +41,12 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    archivesName = 'syscore-core'
 }
 
 // Mojang ships Java 25 to end users in 26.1, so mods should target Java 25.
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java { withSourcesJar() }
 
 neoForge {
     // Specify the version of NeoForge to use.
@@ -175,6 +176,8 @@ publishing {
     publications {
         register('mavenJava', MavenPublication) {
             from components.java
+            groupId = 'de.mts.syscore'
+            artifactId = 'syscore-core'
         }
     }
     repositories {

@@ -1,5 +1,7 @@
 package de.mts.syscore.core.power;
 
+import de.mts.syscore.api.power.PowerSpec;
+
 /**
  * Pure-Java contract for any participant in a SysCore electrical topology graph.
  */

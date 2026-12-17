@@ -1,9 +1,9 @@
 package de.mts.syscore.platform.client.screen;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.core.material.MaterialDefinition;
-import de.mts.syscore.core.material.MaterialForm;
+import de.mts.syscore.api.MaterialForm;
 import de.mts.syscore.core.material.MaterialRegistry;
 import de.mts.syscore.core.material.MaterialState;
 import de.mts.syscore.platform.client.ui.PeriodicTableIcons;
@@ -410,11 +410,9 @@ public class PeriodicTableScreen extends Screen {
         }
         lines.add(Component.literal(title).withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY)));
 
-        String catKey = switch (form) {
-            case FLUID -> "ui.syscore.periodic_table.cat_fluid";
-            case GAS -> "ui.syscore.periodic_table.cat_gas";
-            default -> "ui.syscore.periodic_table.cat_item";
-        };
+        String catKey = form == MaterialForm.FLUID ? "ui.syscore.periodic_table.cat_fluid"
+                : form == MaterialForm.GAS ? "ui.syscore.periodic_table.cat_gas"
+                : "ui.syscore.periodic_table.cat_item";
         lines.add(Component.translatable(catKey).withStyle(Style.EMPTY.withColor(SysCoreUiTheme.ACCENT_GLOW)));
 
         if (!realStack.isEmpty()) {

@@ -1,6 +1,6 @@
 package de.mts.syscore.core.power;
 
-import de.mts.syscore.core.api.LockoutReason;
+import de.mts.syscore.api.LockoutReason;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;

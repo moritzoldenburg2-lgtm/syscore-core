@@ -1,10 +1,13 @@
 package de.mts.syscore.core.power;
 
-import de.mts.syscore.core.api.ControlEndpoint;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
-import de.mts.syscore.core.api.ModularBay;
-import de.mts.syscore.core.api.TelemetryNode;
+import de.mts.syscore.api.power.PhaseConfig;
+import de.mts.syscore.api.power.PowerSpec;
+
+import de.mts.syscore.api.ControlEndpoint;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
+import de.mts.syscore.api.ModularBay;
+import de.mts.syscore.api.TelemetryNode;
 
 import java.util.ArrayList;
 import java.util.Collections;

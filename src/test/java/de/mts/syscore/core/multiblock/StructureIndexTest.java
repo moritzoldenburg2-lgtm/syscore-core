@@ -1,7 +1,7 @@
-package de.mts.syscore.core.multiblock;
+package de.mts.syscore.api.multiblock;
 
-import de.mts.syscore.core.api.DirectionAxis;
-import de.mts.syscore.core.api.NodePos;
+import de.mts.syscore.api.DirectionAxis;
+import de.mts.syscore.api.NodePos;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

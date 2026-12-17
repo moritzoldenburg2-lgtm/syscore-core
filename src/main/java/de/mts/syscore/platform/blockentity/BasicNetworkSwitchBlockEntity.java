@@ -1,14 +1,14 @@
 package de.mts.syscore.platform.blockentity;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
-import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
+import de.mts.syscore.api.MediumType;
 import de.mts.syscore.core.cabling.TrayStrand.CableMedia;
 import de.mts.syscore.core.data.DataDeviceNode;
 import de.mts.syscore.core.data.DataSolveResult;
 import de.mts.syscore.core.data.SwitchNode;
-import de.mts.syscore.platform.capability.SysCoreCapabilities;
+import de.mts.syscore.api.platform.SysCoreCapabilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;

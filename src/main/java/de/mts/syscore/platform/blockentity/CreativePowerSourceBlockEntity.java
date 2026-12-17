@@ -1,13 +1,13 @@
 package de.mts.syscore.platform.blockentity;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.LockoutReason;
+import de.mts.syscore.api.LockoutReason;
 import de.mts.syscore.core.power.FrequencyProfile;
-import de.mts.syscore.core.power.PhaseConfig;
+import de.mts.syscore.api.power.PhaseConfig;
 import de.mts.syscore.core.power.PowerNode;
 import de.mts.syscore.core.power.PowerSolveResult;
-import de.mts.syscore.core.power.PowerSpec;
-import de.mts.syscore.platform.capability.SysCoreCapabilities;
+import de.mts.syscore.api.power.PowerSpec;
+import de.mts.syscore.api.platform.SysCoreCapabilities;
 import de.mts.syscore.platform.network.WorldNetworkBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;

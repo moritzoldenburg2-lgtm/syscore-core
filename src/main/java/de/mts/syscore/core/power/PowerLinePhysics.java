@@ -1,5 +1,7 @@
 package de.mts.syscore.core.power;
 
+import de.mts.syscore.api.power.VoltageTier;
+
 import java.util.Objects;
 
 /**

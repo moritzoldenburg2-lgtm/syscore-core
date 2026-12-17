@@ -1,7 +1,7 @@
 package de.mts.syscore.platform.registry;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.api.MediumType;
 import de.mts.syscore.core.machine.ProcessMachineType;
 import de.mts.syscore.core.machine.Tier1MachineType;
 import de.mts.syscore.platform.block.AutocrafterBlock;

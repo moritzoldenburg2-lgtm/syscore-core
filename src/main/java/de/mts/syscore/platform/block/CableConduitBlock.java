@@ -1,8 +1,8 @@
 package de.mts.syscore.platform.block;
 
-import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.api.MediumType;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
-import de.mts.syscore.platform.capability.SysCoreCapabilities;
+import de.mts.syscore.api.platform.SysCoreCapabilities;
 import de.mts.syscore.platform.network.WorldNetworkBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

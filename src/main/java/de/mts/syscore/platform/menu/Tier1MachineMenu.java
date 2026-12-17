@@ -1,7 +1,7 @@
 package de.mts.syscore.platform.menu;
 
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.core.machine.Tier1MachineType;
 import de.mts.syscore.platform.blockentity.Tier1MachineBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -261,8 +261,8 @@ public class Tier1MachineMenu extends AbstractContainerMenu {
     }
 
     public LockoutReason getLockoutReason() {
-        int idx = Math.clamp(data.get(3), 0, LockoutReason.values().length - 1);
-        return LockoutReason.values()[idx];
+        int idx = Math.clamp(data.get(3), 0, LockoutReason.values().size() - 1);
+        return LockoutReason.values().get(idx);
     }
 
     public double getVoltageV() {

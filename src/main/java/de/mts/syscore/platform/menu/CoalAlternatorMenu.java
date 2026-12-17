@@ -1,7 +1,7 @@
 package de.mts.syscore.platform.menu;
 
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.platform.blockentity.CoalAlternatorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -111,8 +111,8 @@ public class CoalAlternatorMenu extends AbstractContainerMenu {
 
     public LockoutReason getLockoutReason() {
         int ord = data.get(4);
-        LockoutReason[] vals = LockoutReason.values();
-        return (ord >= 0 && ord < vals.length) ? vals[ord] : LockoutReason.NONE;
+        java.util.List<LockoutReason> vals = LockoutReason.values();
+        return (ord >= 0 && ord < vals.size()) ? vals.get(ord) : LockoutReason.NONE;
     }
 
     public double getVoltageV() {

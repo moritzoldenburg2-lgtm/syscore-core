@@ -1,8 +1,8 @@
 package de.mts.syscore;
 
-import de.mts.syscore.core.api.ControlEndpoint;
-import de.mts.syscore.core.api.NodePos;
-import de.mts.syscore.core.api.TelemetryNode;
+import de.mts.syscore.api.ControlEndpoint;
+import de.mts.syscore.api.NodePos;
+import de.mts.syscore.api.TelemetryNode;
 import de.mts.syscore.core.cabling.CableBundleNode;
 import de.mts.syscore.core.cabling.TrayStrand;
 import de.mts.syscore.core.cabling.TrayStrand.CableMedia;

@@ -1,11 +1,11 @@
 package de.mts.syscore.platform.block;
 
-import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.api.MediumType;
 import de.mts.syscore.core.cabling.TrayStrand.CableMedia;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
 import de.mts.syscore.platform.blockentity.CableTrayBlockEntity;
 import de.mts.syscore.platform.blockentity.CableTrayBlockEntity.RemovedStrandItems;
-import de.mts.syscore.platform.capability.SysCoreCapabilities;
+import de.mts.syscore.api.platform.SysCoreCapabilities;
 import de.mts.syscore.platform.item.PowerSpliceItem;
 import de.mts.syscore.platform.item.WrenchItem;
 import de.mts.syscore.platform.network.WorldNetworkBridge;

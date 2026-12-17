@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.item;
 
-import de.mts.syscore.core.api.LockoutReason;
+import de.mts.syscore.api.LockoutReason;
 import de.mts.syscore.platform.block.AbstractSysCoreBlock;
 import de.mts.syscore.platform.block.CableConduitBlock;
 import de.mts.syscore.platform.blockentity.AbstractSysCoreBlockEntity;

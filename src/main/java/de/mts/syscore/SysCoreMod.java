@@ -1,9 +1,8 @@
 package de.mts.syscore;
 
-import de.mts.syscore.core.api.NodePos;
-import de.mts.syscore.core.multiblock.MultiblockPattern;
-import de.mts.syscore.core.multiblock.MultiblockRegistry;
-import de.mts.syscore.core.multiblock.PatternRequirement;
+import de.mts.syscore.api.NodePos;
+import de.mts.syscore.api.multiblock.MultiblockPattern;
+import de.mts.syscore.api.multiblock.PatternRequirement;
 import de.mts.syscore.datagen.SysCoreDataGenerators;
 import de.mts.syscore.platform.manual.ManualReloadListener;
 import de.mts.syscore.platform.registry.ModBlockEntities;
@@ -60,6 +59,16 @@ public class SysCoreMod {
         modEventBus.addListener(ModCapabilities::onRegisterCapabilities);
         modEventBus.addListener(SysCoreDataGenerators::onGatherClientData);
         modEventBus.addListener(de.mts.syscore.registry.tool.ToolEvents::onCommonSetup);
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
+            de.mts.syscore.api.conduit.CableTrayRegistry.registerPowerCable(
+                    Identifier.fromNamespaceAndPath(SysCoreConstants.MOD_ID, "power_cable_230v"),
+                    new de.mts.syscore.api.conduit.PowerCableSpec(
+                            de.mts.syscore.api.power.VoltageTier.AC_230V, 3_680L, 0.002, 0xC87A42, false));
+            de.mts.syscore.api.multiblock.MultiblockBlueprintRegistry registry =
+                    de.mts.syscore.api.multiblock.MultiblockBlueprintRegistry.instance();
+            modEventBus.post(new de.mts.syscore.api.platform.RegisterMultiblockBlueprintsEvent(registry));
+            registry.freeze();
+        }));
 
         NeoForge.EVENT_BUS.addListener(this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(de.mts.syscore.registry.tool.ToolEvents::onLivingIncomingDamage);

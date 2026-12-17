@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.blockentity;
 
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.core.crafting.ExtendedWorkbenchLogic;
 import de.mts.syscore.core.crafting.ExtendedWorkbenchLogic.RecipePreset;
 import de.mts.syscore.platform.block.ExtendedWorkbenchBlock;

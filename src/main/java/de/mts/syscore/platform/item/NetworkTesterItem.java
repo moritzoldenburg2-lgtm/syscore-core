@@ -1,7 +1,7 @@
 package de.mts.syscore.platform.item;
 
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MediumType;
 import de.mts.syscore.core.data.DataDeviceNode;
 import de.mts.syscore.core.power.PowerNode;
 import de.mts.syscore.platform.blockentity.AutocrafterBlockEntity;
@@ -10,7 +10,7 @@ import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
 import de.mts.syscore.platform.blockentity.CableTrayBlockEntity;
 import de.mts.syscore.platform.blockentity.CreativePowerSourceBlockEntity;
 import de.mts.syscore.platform.blockentity.Tier1MachineBlockEntity;
-import de.mts.syscore.platform.capability.SysCoreCapabilities;
+import de.mts.syscore.api.platform.SysCoreCapabilities;
 import de.mts.syscore.platform.network.WorldNetworkBridge;
 import de.mts.syscore.platform.registry.ModSounds;
 import de.mts.syscore.platform.vfx.VfxDispatcher;

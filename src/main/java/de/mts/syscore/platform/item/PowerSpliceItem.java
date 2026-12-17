@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.item;
 
-import de.mts.syscore.core.api.MediumType;
+import de.mts.syscore.api.MediumType;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
 import de.mts.syscore.platform.blockentity.CableTrayBlockEntity;
 import net.minecraft.core.BlockPos;

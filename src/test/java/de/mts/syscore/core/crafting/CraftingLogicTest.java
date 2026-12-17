@@ -1,6 +1,6 @@
 package de.mts.syscore.core.crafting;
 
-import de.mts.syscore.core.api.DirectionAxis;
+import de.mts.syscore.api.DirectionAxis;
 import de.mts.syscore.core.crafting.ExtendedWorkbenchLogic.RecipePreset;
 import de.mts.syscore.core.manual.ManualChapter;
 import de.mts.syscore.core.manual.ManualRegistry;

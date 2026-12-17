@@ -1,8 +1,8 @@
 package de.mts.syscore.platform.blockentity;
 
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.MachineState;
-import de.mts.syscore.core.api.NodePos;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.MachineState;
+import de.mts.syscore.api.NodePos;
 import de.mts.syscore.platform.block.AbstractSysCoreBlock;
 import de.mts.syscore.platform.network.WorldNetworkBridge;
 import net.minecraft.core.BlockPos;

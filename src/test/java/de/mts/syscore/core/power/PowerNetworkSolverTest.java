@@ -1,8 +1,10 @@
 package de.mts.syscore.core.power;
 
 import de.mts.syscore.SysCoreConstants;
-import de.mts.syscore.core.api.LockoutReason;
-import de.mts.syscore.core.api.NodePos;
+import de.mts.syscore.api.LockoutReason;
+import de.mts.syscore.api.NodePos;
+import de.mts.syscore.api.power.PhaseConfig;
+import de.mts.syscore.api.power.PowerSpec;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph;
 import de.mts.syscore.core.graph.ZeroTickTopologyGraph.LayerKey;
 import org.junit.jupiter.api.Test;
@@ -148,49 +150,6 @@ class PowerNetworkSolverTest {
         assertEquals(45.0, result.ampsL1(), 0.25);
         assertEquals(45.0, result.ampsNeutral(), 0.25);
         assertEquals(LockoutReason.PHASE_IMBALANCE, result.lockoutReason());
-    }
-
-    @Test
-    void busbarBreakerTripAndReset() {
-        ZeroTickTopologyGraph<PowerNode, PowerSpec> graph = new ZeroTickTopologyGraph<>();
-        LayerKey srcKey = new LayerKey(new NodePos(0, 0, 0), "power");
-        LayerKey busKey = new LayerKey(new NodePos(1, 0, 0), "power");
-        LayerKey loadKey = new LayerKey(new NodePos(2, 0, 0), "power");
-
-        BusbarNode busbar = new BusbarNode("bus1", cable400V63A(), FrequencyProfile.STANDARD_50HZ, 8);
-        BreakerMiddleware breaker = new BreakerMiddleware("cb16", 16.0);
-        busbar.addInputPort("in0");
-        busbar.configureOutputPort("out0", PhaseConfig.THREE_PHASE_N);
-        busbar.addOutputMiddleware("out0", breaker);
-
-        // ~20A per phase exceeds 16A breaker
-        PowerNode heavyLoad = new SimplePowerNode("heavy", PowerNode.PowerRole.CONSUMER, cable400V63A(),
-                FrequencyProfile.STANDARD_50HZ, 14000.0, 50.0, true);
-
-        graph.addNode(srcKey, new SimplePowerNode("src", PowerNode.PowerRole.SOURCE, cable400V63A(),
-                FrequencyProfile.STANDARD_50HZ, 0.0, 50.0, true));
-        graph.addNode(busKey, busbar);
-        graph.addNode(loadKey, heavyLoad);
-        graph.connect(srcKey, busKey, cable400V63A());
-        graph.connect(busKey, loadKey, cable400V63A());
-
-        PowerNetworkSolver solver = new PowerNetworkSolver();
-        PowerSolveResult tripped = solver.solveComponent(graph, graph.getConnectedComponents().get(0));
-        assertEquals(LockoutReason.OVERCURRENT, tripped.lockoutReason());
-        assertTrue(breaker.isTripped());
-
-        // Replace heavy load with light load (~5A); breaker must stay tripped until reset()
-        PowerNode lightLoad = new SimplePowerNode("light", PowerNode.PowerRole.CONSUMER, cable400V63A(),
-                FrequencyProfile.STANDARD_50HZ, 3500.0, 50.0, true);
-        graph.addNode(loadKey, lightLoad);
-        PowerSolveResult stillTripped = solver.solveComponent(graph, graph.getConnectedComponents().get(0));
-        assertEquals(LockoutReason.OVERCURRENT, stillTripped.lockoutReason());
-
-        // Manual reset clears lockout
-        assertTrue(busbar.resetLockout());
-        assertFalse(breaker.isTripped());
-        PowerSolveResult recovered = solver.solveComponent(graph, graph.getConnectedComponents().get(0));
-        assertEquals(LockoutReason.NONE, recovered.lockoutReason());
     }
 
     // ---- Parallel alternator ampacity (sources sum their rated currents) ----

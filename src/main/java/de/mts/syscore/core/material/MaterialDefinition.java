@@ -1,5 +1,8 @@
 package de.mts.syscore.core.material;
 
+import java.util.LinkedHashSet;
+import de.mts.syscore.api.MaterialForm;
+
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Objects;
@@ -24,6 +27,6 @@ public record MaterialDefinition(
         Objects.requireNonNull(standardState, "standardState");
         forms = (forms == null || forms.isEmpty())
                 ? Collections.emptySet()
-                : Collections.unmodifiableSet(EnumSet.copyOf(forms));
+                : Collections.unmodifiableSet(new LinkedHashSet<>(forms));
     }
 }

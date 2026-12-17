@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.client.screen;
 
-import de.mts.syscore.core.api.LockoutReason;
+import de.mts.syscore.api.LockoutReason;
 import de.mts.syscore.platform.blockentity.ProcessMachineBlockEntity;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme;
 import de.mts.syscore.platform.client.ui.SysCoreUiTheme.GhostIcon;

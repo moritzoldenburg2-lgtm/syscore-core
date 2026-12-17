@@ -1,6 +1,6 @@
 package de.mts.syscore.platform.audio;
 
-import de.mts.syscore.core.api.MachineState;
+import de.mts.syscore.api.MachineState;
 import de.mts.syscore.platform.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
