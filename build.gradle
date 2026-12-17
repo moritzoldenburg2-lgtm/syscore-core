@@ -110,6 +110,12 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+
+    // Boots registries/FML for JUnit so item/recipe logic (tool remainders, tool rack) is unit-testable.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
 }
 
 // Sets up a dependency configuration called 'localRuntime'.
@@ -136,6 +142,9 @@ dependencies {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // unitTest{} moves the working dir into build/; tests resolve src/... paths relative to the project
+    def projectDirFile = projectDir
+    doFirst { workingDir = projectDirFile }
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

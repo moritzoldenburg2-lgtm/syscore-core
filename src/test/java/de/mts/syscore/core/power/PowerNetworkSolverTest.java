@@ -192,4 +192,64 @@ class PowerNetworkSolverTest {
         PowerSolveResult recovered = solver.solveComponent(graph, graph.getConnectedComponents().get(0));
         assertEquals(LockoutReason.NONE, recovered.lockoutReason());
     }
+
+    // ---- Parallel alternator ampacity (sources sum their rated currents) ----
+
+    private static PowerSpec alternator230V16A() {
+        PowerSpec core = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
+        return new PowerSpec(core.nominalVoltageV(), 16.0, core.phaseConfig(), core.nominalFrequencyHz(), 0.01);
+    }
+
+    /** Cable far above the summed alternator rating so only the source ampacity can trip. */
+    private static PowerSpec heavyCable230V() {
+        PowerSpec core = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
+        return new PowerSpec(core.nominalVoltageV(), 200.0, core.phaseConfig(), core.nominalFrequencyHz(), 0.01);
+    }
+
+    private PowerSolveResult solveAlternators(int alternators, double loadWatts) {
+        PowerSpec load = SysCoreConstants.CORE_VOLTAGE_TIER.toPowerSpec();
+        ZeroTickTopologyGraph<PowerNode, PowerSpec> graph = new ZeroTickTopologyGraph<>();
+        LayerKey loadKey = new LayerKey(new NodePos(0, 0, 0), "power");
+        graph.addNode(loadKey, new SimplePowerNode("load", PowerNode.PowerRole.CONSUMER, load,
+                FrequencyProfile.STANDARD_50HZ, loadWatts, 50.0, true));
+        for (int i = 0; i < alternators; i++) {
+            LayerKey key = new LayerKey(new NodePos(i + 1, 0, 0), "power");
+            graph.addNode(key, new SimplePowerNode("alt" + i, PowerNode.PowerRole.SOURCE, alternator230V16A(),
+                    FrequencyProfile.STANDARD_50HZ, 0.0, 50.0, true));
+            graph.connect(key, loadKey, heavyCable230V());
+        }
+        return new PowerNetworkSolver().solveComponent(graph, graph.getConnectedComponents().get(0));
+    }
+
+    @Test
+    void singleAlternatorOverloadsAtMoreThanItsRatedCurrent() {
+        // 5000 W / 230 V = ~21.7 A > 16 A
+        PowerSolveResult result = solveAlternators(1, 5000.0);
+        assertEquals(LockoutReason.OVERCURRENT, result.lockoutReason());
+        assertEquals(LockoutReason.OVERCURRENT, result.nodeLockouts().get("alt0"));
+    }
+
+    @Test
+    void parallelAlternatorsSumTheirRatedCurrent() {
+        // Same 21.7 A load is fine with two (32 A) or three (48 A) alternators in parallel
+        assertEquals(LockoutReason.NONE, solveAlternators(2, 5000.0).lockoutReason());
+        assertEquals(LockoutReason.NONE, solveAlternators(3, 5000.0).lockoutReason());
+    }
+
+    @Test
+    void parallelAlternatorsStillLockOutWhenSummedCurrentIsExceeded() {
+        // 8000 W / 230 V = ~34.8 A > 2 x 16 A
+        PowerSolveResult result = solveAlternators(2, 8000.0);
+        assertEquals(LockoutReason.OVERCURRENT, result.lockoutReason());
+        assertEquals(LockoutReason.OVERCURRENT, result.nodeLockouts().get("alt0"));
+        assertEquals(LockoutReason.OVERCURRENT, result.nodeLockouts().get("alt1"));
+        // ... but three in parallel (48 A) carry it
+        assertEquals(LockoutReason.NONE, solveAlternators(3, 8000.0).lockoutReason());
+    }
+
+    @Test
+    void parallelAlternatorsAtExactlyRatedSumDoNotTrip() {
+        // 32 A * 230 V = 7360 W exactly
+        assertEquals(LockoutReason.NONE, solveAlternators(2, 7360.0).lockoutReason());
+    }
 }
