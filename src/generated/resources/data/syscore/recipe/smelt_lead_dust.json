@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.7,
-  "ingredient": "syscore:lead_dust",
+  "ingredient": "#c:dusts/lead",
   "result": {
     "id": "syscore:lead_ingot"
   }

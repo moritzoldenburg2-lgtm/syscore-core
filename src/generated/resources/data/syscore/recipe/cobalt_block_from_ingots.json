@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:cobalt_ingot"
+    "#": "#c:ingots/cobalt"
   },
   "pattern": [
     "###",

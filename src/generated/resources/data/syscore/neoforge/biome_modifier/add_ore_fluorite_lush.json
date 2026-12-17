@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "fluorite"
+    }
+  ],
   "type": "neoforge:add_features",
   "biomes": "#syscore:has_ore/ore_fluorite_lush",
   "features": "syscore:ore_fluorite_lush",

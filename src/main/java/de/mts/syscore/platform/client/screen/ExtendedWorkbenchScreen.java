@@ -162,7 +162,7 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
     }
 
     /**
-     * Exposes the dynamic Left Adjacent Inventory Panel (+ N/E/S/W tabs) and Right Recipe Presets Panel
+     * Exposes the dynamic Left Adjacent Inventory Panel (+ N/E/S/W tabs), Top Tool Rack Bar, and Right Recipe Presets Panel
      * so JEI shifts its item list overlay cleanly out of the way!
      */
     public List<Rect2i> getExtraGuiAreas() {
@@ -170,16 +170,27 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
         int leftX = this.leftPos - shape.panelWidth();
         int tabPadLeft = sideDockedTabs ? TAB_SIZE : 0;
         int tabPadTop = sideDockedTabs ? 0 : TAB_SIZE;
-        List<Rect2i> areas = new ArrayList<>(2);
+        List<Rect2i> areas = new ArrayList<>(3);
         areas.add(new Rect2i(
                 leftX - tabPadLeft,
                 this.topPos - tabPadTop,
                 shape.panelWidth() + tabPadLeft,
                 Math.max(shape.panelHeight(), sideDockedTabs ? 114 : shape.panelHeight()) + tabPadTop
         ));
+        areas.add(new Rect2i(this.leftPos, this.topPos - 25, MAIN_WIDTH, 25));
         areas.add(new Rect2i(this.leftPos + MAIN_WIDTH, this.topPos, RIGHT_PANEL_WIDTH, MAIN_HEIGHT));
         return areas;
     }
+
+    private static final GhostIcon[] TOOL_RACK_GHOST_ICONS = {
+            GhostIcon.TOOL_HAMMER,
+            GhostIcon.TOOL_WIRE_CUTTER,
+            GhostIcon.TOOL_FILE,
+            GhostIcon.TOOL_MORTAR,
+            GhostIcon.TOOL_SAW,
+            GhostIcon.TOOL_WRENCH,
+            GhostIcon.TOOL_SCREWDRIVER
+    };
 
     private void sendMenuButton(int buttonId) {
         var gameMode = Minecraft.getInstance().gameMode;
@@ -278,6 +289,18 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
     }
 
     private void drawCenterWorkbenchPanel(GuiGraphicsExtractor gui, int x, int y) {
+        // Integrated 176x26px T0 Tool Rack docked seamlessly directly above the Extended Workbench header bar
+        SysCoreUiTheme.drawTopDockedPanel(gui, x, y - 25, MAIN_WIDTH, ExtendedWorkbenchMenu.TOOL_RACK_PANEL_HEIGHT);
+        for (int i = 0; i < ExtendedWorkbenchMenu.TOOL_RACK_SLOTS; i++) {
+            int sx = x + ExtendedWorkbenchMenu.TOOL_RACK_X + i * 18;
+            int sy = y + ExtendedWorkbenchMenu.TOOL_RACK_Y;
+            SysCoreUiTheme.drawSlotFrame(gui, sx, sy);
+            int menuSlotIdx = ExtendedWorkbenchMenu.TOOL_RACK_SLOT_START + i;
+            if (menuSlotIdx < menu.slots.size() && !menu.getSlot(menuSlotIdx).hasItem()) {
+                SysCoreUiTheme.drawGhostIcon(gui, sx, sy, TOOL_RACK_GHOST_ICONS[i]);
+            }
+        }
+
         SysCoreUiTheme.drawIndustrialFrame(gui, x, y, MAIN_WIDTH, MAIN_HEIGHT);
 
         MachineState wbState = (menu.hasCraftingResult() || menu.getAdjacentInventoryCount() > 0)
@@ -418,6 +441,27 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
         if (!this.menu.getCarried().isEmpty()) {
             return;
         }
+
+        // Empty Tool Rack category orientation tooltip
+        de.mts.syscore.platform.crafting.ToolRackCategory[] categories = de.mts.syscore.platform.crafting.ToolRackCategory.values();
+        for (int i = 0; i < ExtendedWorkbenchMenu.TOOL_RACK_SLOTS; i++) {
+            int sx = this.leftPos + ExtendedWorkbenchMenu.TOOL_RACK_X + i * 18;
+            int sy = this.topPos + ExtendedWorkbenchMenu.TOOL_RACK_Y;
+            int menuSlotIdx = ExtendedWorkbenchMenu.TOOL_RACK_SLOT_START + i;
+            if (mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17) {
+                if (menuSlotIdx < menu.slots.size() && !menu.getSlot(menuSlotIdx).hasItem()) {
+                    List<Component> tip = List.of(
+                            Component.translatable(categories[i].tooltipKey())
+                                    .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_PRIMARY)),
+                            Component.translatable("ui.syscore.workbench.tool_slot.hint")
+                                    .withStyle(Style.EMPTY.withColor(SysCoreUiTheme.TEXT_SECONDARY))
+                    );
+                    gui.setComponentTooltipForNextFrame(this.font, tip, mouseX, mouseY);
+                    return;
+                }
+            }
+        }
+
         ExtendedWorkbenchBlockEntity be = menu.getBlockEntity();
         if (be == null) {
             return;
@@ -548,6 +592,9 @@ public class ExtendedWorkbenchScreen extends AbstractContainerScreen<ExtendedWor
         int topY = guiTop - (sideDockedTabs ? 0 : TAB_SIZE);
         int rightX = guiLeft + MAIN_WIDTH + RIGHT_PANEL_WIDTH;
         if (mouseX >= leftX && mouseX < guiLeft && mouseY >= topY && mouseY < guiTop + Math.max(shape.panelHeight(), 114)) {
+            return false;
+        }
+        if (mouseX >= guiLeft && mouseX < guiLeft + MAIN_WIDTH && mouseY >= guiTop - 25 && mouseY < guiTop) {
             return false;
         }
         if (mouseX >= guiLeft && mouseX < rightX && mouseY >= guiTop && mouseY < guiTop + MAIN_HEIGHT) {

@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.6,
-  "ingredient": "syscore:bronze_dust",
+  "ingredient": "#c:dusts/bronze",
   "result": {
     "id": "syscore:bronze_ingot"
   }

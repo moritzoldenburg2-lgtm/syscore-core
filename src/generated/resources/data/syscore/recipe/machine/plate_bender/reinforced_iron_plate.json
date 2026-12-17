@@ -4,15 +4,15 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:iron_plate"
+      "tag": "c:plates/iron"
     },
     {
       "amount": 4,
-      "id": "syscore:iron_screw"
+      "tag": "c:screws/iron"
     },
     {
       "amount": 1,
-      "id": "syscore:iron_rod"
+      "tag": "c:rods/iron"
     }
   ],
   "item_outputs": [

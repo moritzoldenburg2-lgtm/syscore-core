@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:osmiridium_ingot"
+    "#c:ingots/osmiridium"
   ],
   "result": {
     "count": 9,

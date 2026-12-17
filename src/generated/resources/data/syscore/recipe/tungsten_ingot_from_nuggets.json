@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:tungsten_nugget"
+    "#": "#c:nuggets/tungsten"
   },
   "pattern": [
     "###",

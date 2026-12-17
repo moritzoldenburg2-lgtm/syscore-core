@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:magnesium_plate"
+      "tag": "c:plates/magnesium"
     }
   ],
   "item_outputs": [

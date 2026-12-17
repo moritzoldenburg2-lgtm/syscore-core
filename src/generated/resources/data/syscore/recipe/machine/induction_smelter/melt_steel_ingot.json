@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:steel_ingot"
+      "tag": "c:ingots/steel"
     }
   ],
   "machine": "induction_smelter",

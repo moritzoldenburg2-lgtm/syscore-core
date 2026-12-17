@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:uranium_dust"
+      "tag": "c:dusts/uranium"
     }
   ],
   "machine": "induction_smelter",

@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:deepslate_osmium_ore"
+      "tag": "c:ores/osmium"
     }
   ],
   "item_outputs": [

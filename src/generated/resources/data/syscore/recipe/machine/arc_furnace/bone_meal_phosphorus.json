@@ -8,7 +8,7 @@
     },
     {
       "amount": 1,
-      "id": "syscore:graphite_dust"
+      "tag": "c:dusts/graphite"
     }
   ],
   "item_outputs": [

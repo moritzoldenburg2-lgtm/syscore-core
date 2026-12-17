@@ -1,0 +1,62 @@
+{
+  "parent": "syscore:progression/first_power_230v",
+  "criteria": {
+    "has_crusher": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:crusher"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_plate_bender": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:plate_bender"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_wiremill": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:wiremill"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.t1a_machinery.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:crusher"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.t1a_machinery.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_crusher"
+    ],
+    [
+      "has_plate_bender"
+    ],
+    [
+      "has_wiremill"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

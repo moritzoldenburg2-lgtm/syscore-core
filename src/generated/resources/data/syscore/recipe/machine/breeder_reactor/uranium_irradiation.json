@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:uranium_pellet"
+      "tag": "c:pellets/uranium"
     }
   ],
   "item_outputs": [

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:soldering_alloy_nugget"
+    "#": "#c:nuggets/soldering_alloy"
   },
   "pattern": [
     "###",

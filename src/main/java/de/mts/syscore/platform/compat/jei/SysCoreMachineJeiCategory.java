@@ -107,22 +107,24 @@ public class SysCoreMachineJeiCategory implements IRecipeCategory<CatalogEntry> 
             // Compact 3x2 item input grid (x=6..60, y=8..44) + up to 2 fluid input slots (x=62) for Assembler & Plate Bender
             for (int i = 0; i < Math.min(6, itemIns.size()); i++) {
                 StackEntry entry = itemIns.get(i);
-                ItemStack stack = resolveItemStack(entry.id(), entry.amount());
-                if (!stack.isEmpty()) {
+                List<ItemStack> stacks = resolveItemStacks(entry);
+                if (!stacks.isEmpty()) {
                     int sx = 6 + (i % 3) * 18;
                     int sy = itemIns.size() > 3 ? (8 + (i / 3) * 18) : 18;
-                    builder.addInputSlot(sx, sy).add(stack);
+                    builder.addInputSlot(sx, sy).addItemStacks(stacks);
                 }
             }
             for (int i = 0; i < Math.min(2, fluidIns.size()); i++) {
                 StackEntry entry = fluidIns.get(i);
-                Fluid fluid = resolveFluid(entry.id());
-                if (fluid != Fluids.EMPTY) {
+                List<Fluid> fluids = resolveFluids(entry);
+                if (!fluids.isEmpty()) {
                     long cap = Math.max(1000L, entry.amount());
-                    builder.addInputSlot(62, 8 + i * 18)
-                            .setFluidRenderer(cap, false, 16, 16)
-                            .add(fluid, entry.amount());
-                    addContainerAlias(builder.addInvisibleIngredients(RecipeIngredientRole.INPUT), fluid);
+                    var slot = builder.addInputSlot(62, 8 + i * 18)
+                            .setFluidRenderer(cap, false, 16, 16);
+                    for (Fluid fluid : fluids) {
+                        slot.add(fluid, entry.amount());
+                        addContainerAlias(builder.addInvisibleIngredients(RecipeIngredientRole.INPUT), fluid);
+                    }
                 }
             }
             for (int i = 0; i < Math.min(4, itemOuts.size()); i++) {
@@ -137,28 +139,30 @@ public class SysCoreMachineJeiCategory implements IRecipeCategory<CatalogEntry> 
             return;
         }
 
-        // 1. Item Inputs (up to 2 slots)
+        // 1. Item Inputs (up to 2 slots, with full #c: tag cycling)
         for (int i = 0; i < Math.min(2, itemIns.size()); i++) {
             StackEntry entry = itemIns.get(i);
-            ItemStack stack = resolveItemStack(entry.id(), entry.amount());
-            if (!stack.isEmpty()) {
+            List<ItemStack> stacks = resolveItemStacks(entry);
+            if (!stacks.isEmpty()) {
                 int sx = showFluidColumns ? (8 + i * 19) : (16 + i * 20);
-                builder.addInputSlot(sx, 18).add(stack);
+                builder.addInputSlot(sx, 18).addItemStacks(stacks);
             }
         }
 
-        // 2. Fluid / Gas Inputs (up to 2 tanks) + invisible Bucket / Gas Canister lookup aliases
+        // 2. Fluid / Gas Inputs (up to 2 tanks, with full #c: tag cycling) + invisible Bucket / Gas Canister lookup aliases
         for (int i = 0; i < Math.min(2, fluidIns.size()); i++) {
             StackEntry entry = fluidIns.get(i);
-            Fluid fluid = resolveFluid(entry.id());
-            if (fluid != Fluids.EMPTY) {
+            List<Fluid> fluids = resolveFluids(entry);
+            if (!fluids.isEmpty()) {
                 int fx = 48;
                 int fy = 8 + i * 20;
                 long cap = Math.max(1000L, entry.amount());
-                builder.addInputSlot(fx, fy)
-                        .setFluidRenderer(cap, false, 16, 16)
-                        .add(fluid, entry.amount());
-                addContainerAlias(builder.addInvisibleIngredients(RecipeIngredientRole.INPUT), fluid);
+                var slot = builder.addInputSlot(fx, fy)
+                        .setFluidRenderer(cap, false, 16, 16);
+                for (Fluid fluid : fluids) {
+                    slot.add(fluid, entry.amount());
+                    addContainerAlias(builder.addInvisibleIngredients(RecipeIngredientRole.INPUT), fluid);
+                }
             }
         }
 
@@ -298,7 +302,61 @@ public class SysCoreMachineJeiCategory implements IRecipeCategory<CatalogEntry> 
         return "230V AC";
     }
 
+    private static List<ItemStack> resolveItemStacks(StackEntry entry) {
+        int count = Math.max(1, entry.amount());
+        if (!entry.tag().isEmpty()) {
+            Identifier tagLoc = Identifier.tryParse(entry.tag());
+            if (tagLoc != null) {
+                var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tagLoc);
+                var optSet = BuiltInRegistries.ITEM.get(tagKey);
+                if (optSet.isPresent()) {
+                    List<ItemStack> list = new java.util.ArrayList<>();
+                    for (var holder : optSet.get()) {
+                        if (holder.value() != Items.AIR) {
+                            list.add(new ItemStack(holder.value(), count));
+                        }
+                    }
+                    if (!list.isEmpty()) {
+                        return list;
+                    }
+                }
+            }
+        }
+        ItemStack single = resolveItemStack(entry.id(), count);
+        return single.isEmpty() ? List.of() : List.of(single);
+    }
+
+    private static List<Fluid> resolveFluids(StackEntry entry) {
+        if (!entry.tag().isEmpty()) {
+            Identifier tagLoc = Identifier.tryParse(entry.tag());
+            if (tagLoc != null) {
+                var tagKey = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID, tagLoc);
+                var optSet = BuiltInRegistries.FLUID.get(tagKey);
+                if (optSet.isPresent()) {
+                    List<Fluid> list = new java.util.ArrayList<>();
+                    for (var holder : optSet.get()) {
+                        Fluid f = holder.value();
+                        if (f != Fluids.EMPTY && f.isSource(f.defaultFluidState())) {
+                            list.add(f);
+                        }
+                    }
+                    if (!list.isEmpty()) {
+                        return list;
+                    }
+                }
+            }
+        }
+        Fluid single = resolveFluid(entry.id());
+        return single == Fluids.EMPTY ? List.of() : List.of(single);
+    }
+
     private static ItemStack resolveItemStack(String rawId, int count) {
+        if (rawId == null || rawId.isBlank()) {
+            return ItemStack.EMPTY;
+        }
+        if (rawId.startsWith("#")) {
+            rawId = de.mts.syscore.core.recipe.RecipeCatalogService.resolveTagOrItemPreview(rawId);
+        }
         Identifier id = Identifier.tryParse(rawId.contains(":") ? rawId : ("syscore:" + rawId));
         if (id == null) {
             return ItemStack.EMPTY;
@@ -308,6 +366,12 @@ public class SysCoreMachineJeiCategory implements IRecipeCategory<CatalogEntry> 
     }
 
     private static Fluid resolveFluid(String rawId) {
+        if (rawId == null || rawId.isBlank()) {
+            return Fluids.EMPTY;
+        }
+        if (rawId.startsWith("#")) {
+            rawId = de.mts.syscore.core.recipe.RecipeCatalogService.resolveTagOrItemPreview(rawId);
+        }
         Identifier id = Identifier.tryParse(rawId.contains(":") ? rawId : ("syscore:" + rawId));
         if (id == null) {
             return Fluids.EMPTY;

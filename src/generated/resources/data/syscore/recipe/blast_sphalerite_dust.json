@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.7,
-  "ingredient": "syscore:sphalerite_dust",
+  "ingredient": "#c:dusts/sphalerite",
   "result": {
     "id": "syscore:zinc_ingot"
   }

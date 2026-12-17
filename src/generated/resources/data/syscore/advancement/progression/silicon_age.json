@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/heavy_metallurgy",
+  "criteria": {
+    "has_silicon_wafer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:silicon_wafer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.silicon_age.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:silicon_wafer"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.silicon_age.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_silicon_wafer"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:tungsten_dust"
+      "tag": "c:dusts/tungsten"
     }
   ],
   "machine": "arc_furnace",

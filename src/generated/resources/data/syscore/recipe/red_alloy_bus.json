@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:red_alloy_wire",
-    "syscore:red_alloy_wire",
+    "#c:wires/red_alloy",
+    "#c:wires/red_alloy",
     "syscore:rubber_sheet",
     "syscore:dielectric_compound"
   ],

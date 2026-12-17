@@ -1,0 +1,49 @@
+{
+  "parent": "syscore:progression/industrial_assembly",
+  "criteria": {
+    "has_arc_smelter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:arc_smelter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_chemical_reactor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:chemical_reactor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.heavy_metallurgy.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:arc_smelter"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.heavy_metallurgy.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_arc_smelter"
+    ],
+    [
+      "has_chemical_reactor"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

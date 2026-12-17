@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:tantalum_dust"
+      "tag": "c:dusts/tantalum"
     }
   ],
   "machine": "arc_furnace",

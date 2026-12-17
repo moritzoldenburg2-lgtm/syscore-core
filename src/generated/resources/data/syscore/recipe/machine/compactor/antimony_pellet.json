@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:antimony_dust"
+      "tag": "c:dusts/antimony"
     }
   ],
   "item_outputs": [

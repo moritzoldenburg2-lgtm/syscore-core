@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:steel_ingot"
+    "#": "#c:ingots/steel"
   },
   "pattern": [
     "###",

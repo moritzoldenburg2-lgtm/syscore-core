@@ -37,6 +37,17 @@ public final class ModCapabilities {
                 ModBlockEntities.AUTOCRAFTER.get(),
                 (be, side) -> be.getItemHandler()
         );
+        event.registerBlockEntity(
+                Capabilities.Item.BLOCK,
+                ModBlockEntities.COAL_ALTERNATOR_230V.get(),
+                (be, side) -> be.getItemHandler()
+        );
+
+        event.registerBlockEntity(
+                Capabilities.Energy.BLOCK,
+                ModBlockEntities.FE_AC_INVERTER.get(),
+                (be, side) -> be.getEnergyHandler(side)
+        );
 
         event.registerBlockEntity(
                 Capabilities.Fluid.BLOCK,
@@ -47,6 +58,11 @@ public final class ModCapabilities {
                 Capabilities.Fluid.BLOCK,
                 ModBlockEntities.BASIC_FLUID_TANK.get(),
                 (be, side) -> be.getFluidHandler()
+        );
+        event.registerBlockEntity(
+                Capabilities.Fluid.BLOCK,
+                ModBlockEntities.WATER_PUMP.get(),
+                (be, side) -> be.getFluidHandler(side)
         );
         event.registerBlockEntity(
                 Capabilities.Fluid.BLOCK,
@@ -81,6 +97,21 @@ public final class ModCapabilities {
         );
         event.registerBlockEntity(
                 SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.COAL_ALTERNATOR_230V.get(),
+                (be, side) -> be
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.FE_AC_INVERTER.get(),
+                (be, side) -> be
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
+                ModBlockEntities.WATER_PUMP.get(),
+                (be, side) -> be
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.POWER_NODE,
                 ModBlockEntities.TIER1_MACHINE.get(),
                 (be, side) -> be
         );
@@ -95,7 +126,7 @@ public final class ModCapabilities {
                 (be, side) -> be
         );
 
-        // DATA_NODE (1 Gbps P2P Copper, Cable Tray, Machine Endpoints)
+        // DATA_NODE (1 Gbps P2P Copper, Cable Tray, 4-Port Switch, Machine Endpoints)
         event.registerBlockEntity(
                 SysCoreCapabilities.DATA_NODE,
                 ModBlockEntities.CABLE_CONDUIT.get(),
@@ -104,6 +135,11 @@ public final class ModCapabilities {
         event.registerBlockEntity(
                 SysCoreCapabilities.DATA_NODE,
                 ModBlockEntities.CABLE_TRAY.get(),
+                (be, side) -> be.getDataNode(side)
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.DATA_NODE,
+                ModBlockEntities.BASIC_NETWORK_SWITCH.get(),
                 (be, side) -> be.getDataNode(side)
         );
         event.registerBlockEntity(
@@ -131,6 +167,11 @@ public final class ModCapabilities {
         event.registerBlockEntity(
                 SysCoreCapabilities.FLUID_NODE,
                 ModBlockEntities.BASIC_FLUID_TANK.get(),
+                (be, side) -> be.getFluidNode(side)
+        );
+        event.registerBlockEntity(
+                SysCoreCapabilities.FLUID_NODE,
+                ModBlockEntities.WATER_PUMP.get(),
                 (be, side) -> be.getFluidNode(side)
         );
         event.registerBlockEntity(

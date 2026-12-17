@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 72,
-      "id": "syscore:molten_silicone_rubber"
+      "tag": "c:fluids/molten_silicone_rubber"
     }
   ],
   "item_outputs": [

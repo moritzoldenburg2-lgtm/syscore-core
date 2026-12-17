@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "syscore:circuit_mv",
+    "C": "#c:circuits/mv",
     "D": "#c:tools/screwdrivers",
-    "G": "syscore:gold_foil",
+    "G": "#c:foils/gold",
     "O": "syscore:rubber_ring",
-    "P": "syscore:aluminum_plate",
+    "P": "#c:plates/aluminum",
     "W": "syscore:silicon_wafer"
   },
   "pattern": [

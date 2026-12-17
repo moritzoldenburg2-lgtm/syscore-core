@@ -4,9 +4,9 @@
   "key": {
     "B": "minecraft:chest",
     "C": "minecraft:crafting_table",
-    "P": "syscore:bronze_plate",
-    "R": "syscore:iron_rod",
-    "S": "syscore:iron_plate",
+    "P": "#c:plates/bronze",
+    "R": "#c:rods/iron",
+    "S": "#c:plates/iron",
     "W": "#c:tools/wrenches"
   },
   "pattern": [

@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.6,
-  "ingredient": "syscore:red_alloy_dust",
+  "ingredient": "#c:dusts/red_alloy",
   "result": {
     "id": "syscore:red_alloy_ingot"
   }

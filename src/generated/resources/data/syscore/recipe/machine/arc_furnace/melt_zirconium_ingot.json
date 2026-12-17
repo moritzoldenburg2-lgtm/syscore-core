@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:zirconium_ingot"
+      "tag": "c:ingots/zirconium"
     }
   ],
   "machine": "arc_furnace",

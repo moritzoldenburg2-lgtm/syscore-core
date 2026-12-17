@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "monazite"
+    }
+  ],
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "syscore:ore_monazite",
+  "step": "underground_ores"
+}

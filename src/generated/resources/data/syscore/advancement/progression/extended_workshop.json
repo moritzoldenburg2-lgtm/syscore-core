@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/first_steel",
+  "criteria": {
+    "has_extended_workbench": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:extended_workbench"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.extended_workshop.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:extended_workbench"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.extended_workshop.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_extended_workbench"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

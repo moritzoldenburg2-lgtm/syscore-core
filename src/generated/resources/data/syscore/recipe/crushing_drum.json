@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:iron_bolt",
-    "G": "syscore:steel_gear",
+    "B": "#c:bolts/iron",
+    "G": "#c:gears/steel",
     "K": "syscore:ball_bearing",
     "P": "syscore:reinforced_iron_plate",
-    "R": "syscore:steel_rod"
+    "R": "#c:rods/steel"
   },
   "pattern": [
     "BPB",

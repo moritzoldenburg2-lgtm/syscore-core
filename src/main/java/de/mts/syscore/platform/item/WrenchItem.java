@@ -100,6 +100,17 @@ public class WrenchItem extends CraftingToolItem {
             return InteractionResult.SUCCESS;
         }
 
+        if (be instanceof de.mts.syscore.platform.blockentity.FeAcInverterBlockEntity inverterBe) {
+            var newMode = inverterBe.toggleMode();
+            level.playSound(null, pos, ModSounds.RELAY_CLICK.get(), SoundSource.BLOCKS, 0.75f, 1.15f);
+            player.sendOverlayMessage(Component.translatable(
+                    newMode == de.mts.syscore.platform.blockentity.FeAcInverterBlockEntity.Mode.FE_TO_AC
+                            ? "ui.syscore.inverter.mode_fe_to_ac"
+                            : "ui.syscore.inverter.mode_ac_to_fe"
+            ));
+            return InteractionResult.SUCCESS;
+        }
+
         // 4. Right-Click on a directional machine: rotate 90 degrees clockwise
         if (state.hasProperty(AbstractSysCoreBlock.FACING)) {
             BlockState rotated = state.rotate(level, pos, Rotation.CLOCKWISE_90);

@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/primitive_logic",
+  "criteria": {
+    "has_simple_processor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:simple_processor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.nether_precision.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:simple_processor"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.nether_precision.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_simple_processor"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

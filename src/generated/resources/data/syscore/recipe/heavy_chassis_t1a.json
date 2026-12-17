@@ -4,7 +4,7 @@
   "key": {
     "F": "syscore:machine_frame_lv",
     "P": "syscore:reinforced_iron_plate",
-    "S": "syscore:bronze_screw"
+    "S": "#c:screws/bronze"
   },
   "pattern": [
     "SPS",

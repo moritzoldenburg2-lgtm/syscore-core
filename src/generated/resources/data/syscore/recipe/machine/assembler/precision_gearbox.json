@@ -8,15 +8,15 @@
     },
     {
       "amount": 1,
-      "id": "syscore:steel_gear"
+      "tag": "c:gears/steel"
     },
     {
       "amount": 1,
-      "id": "syscore:bronze_gear"
+      "tag": "c:gears/bronze"
     },
     {
       "amount": 1,
-      "id": "syscore:brass_small_gear"
+      "tag": "c:small_gears/brass"
     },
     {
       "amount": 2,

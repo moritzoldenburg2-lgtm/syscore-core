@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:magnesium_ingot"
+      "tag": "c:ingots/magnesium"
     }
   ],
   "machine": "induction_smelter",

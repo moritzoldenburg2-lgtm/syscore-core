@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "id": "syscore:liquid_mercury"
+      "tag": "c:fluids/liquid_mercury"
     }
   ],
   "fluid_outputs": [

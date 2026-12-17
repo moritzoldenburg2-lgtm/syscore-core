@@ -57,9 +57,14 @@ public final class RecipeCatalogService {
             "syscore:nuclear_cell"
     );
 
-    public record StackEntry(String id, int amount) {
+    public record StackEntry(String id, String tag, int amount) {
         public StackEntry {
             Objects.requireNonNull(id, "id");
+            tag = tag == null ? "" : tag;
+        }
+
+        public StackEntry(String id, int amount) {
+            this(id, "", amount);
         }
     }
 
@@ -333,6 +338,9 @@ public final class RecipeCatalogService {
         for (StackEntry s : list) {
             JsonObject o = new JsonObject();
             o.addProperty("id", s.id());
+            if (!s.tag().isEmpty()) {
+                o.addProperty("tag", s.tag());
+            }
             o.addProperty("amount", s.amount());
             arr.add(o);
         }
@@ -346,7 +354,25 @@ public final class RecipeCatalogService {
         List<StackEntry> out = new ArrayList<>(arr.size());
         for (JsonElement el : arr) {
             JsonObject o = el.getAsJsonObject();
-            out.add(new StackEntry(o.get("id").getAsString(), o.get("amount").getAsInt()));
+            String tagVal = o.has("tag") && !o.get("tag").getAsString().isBlank()
+                    ? o.get("tag").getAsString().trim()
+                    : "";
+            if (tagVal.startsWith("#")) {
+                tagVal = tagVal.substring(1);
+            }
+            String rawId;
+            if (o.has("id") && !o.get("id").getAsString().isBlank()) {
+                String idStr = o.get("id").getAsString().trim();
+                if (idStr.startsWith("#") && tagVal.isEmpty()) {
+                    tagVal = idStr.substring(1);
+                }
+                rawId = resolveTagOrItemPreview(idStr);
+            } else if (!tagVal.isEmpty()) {
+                rawId = resolveTagOrItemPreview("#" + tagVal);
+            } else {
+                continue;
+            }
+            out.add(new StackEntry(rawId, tagVal, o.get("amount").getAsInt()));
         }
         return out;
     }
@@ -500,7 +526,8 @@ public final class RecipeCatalogService {
         }
         if (el.isJsonPrimitive()) {
             String raw = el.getAsString();
-            return List.of(new StackEntry(resolveTagOrItemPreview(raw), count));
+            String tag = raw.startsWith("#") ? raw.substring(1) : "";
+            return List.of(new StackEntry(resolveTagOrItemPreview(raw), tag, count));
         }
         if (el.isJsonArray() && !el.getAsJsonArray().isEmpty()) {
             return extractSingleIngredient(el.getAsJsonArray().get(0), count);
@@ -508,17 +535,18 @@ public final class RecipeCatalogService {
         if (el.isJsonObject()) {
             JsonObject obj = el.getAsJsonObject();
             if (obj.has("item")) {
-                return List.of(new StackEntry(obj.get("item").getAsString(), count));
+                return List.of(new StackEntry(obj.get("item").getAsString(), "", count));
             }
             if (obj.has("tag")) {
-                return List.of(new StackEntry(resolveTagOrItemPreview("#" + obj.get("tag").getAsString()), count));
+                String tag = obj.get("tag").getAsString();
+                return List.of(new StackEntry(resolveTagOrItemPreview("#" + tag), tag, count));
             }
         }
         return List.of();
     }
 
-    private static String resolveTagOrItemPreview(String raw) {
-        if (!raw.startsWith("#")) {
+    public static String resolveTagOrItemPreview(String raw) {
+        if (raw == null || !raw.startsWith("#")) {
             return raw;
         }
         String tag = raw.substring(1);
@@ -536,12 +564,63 @@ public final class RecipeCatalogService {
         if (tag.equals("c:tools/wrenches")) return "syscore:wrench";
         if (tag.equals("c:tools/screwdrivers")) return "syscore:iron_screwdriver";
         if (tag.equals("c:tools/saws")) return "syscore:iron_hand_saw";
+        if (tag.equals("c:tools/shear")) return "syscore:titanium_shears";
         if (tag.equals("c:ingots/iron")) return "minecraft:iron_ingot";
         if (tag.equals("c:ingots/copper")) return "minecraft:copper_ingot";
         if (tag.equals("c:ingots/gold")) return "minecraft:gold_ingot";
         if (tag.equals("c:nuggets/iron")) return "minecraft:iron_nugget";
         if (tag.equals("c:nuggets/gold")) return "minecraft:gold_nugget";
+        if (tag.equals("c:raw_materials/iron")) return "minecraft:raw_iron";
+        if (tag.equals("c:raw_materials/copper")) return "minecraft:raw_copper";
+        if (tag.equals("c:raw_materials/gold")) return "minecraft:raw_gold";
+        if (tag.equals("c:raw_materials/graphite") || tag.equals("c:raw_materials/carbon")) return "syscore:graphite";
+        if (tag.equals("c:raw_materials/sulfur")) return "syscore:sulfur";
+        if (tag.startsWith("c:raw_materials/")) return "syscore:raw_" + tag.substring("c:raw_materials/".length());
+        if (tag.equals("c:gems/quartz")) return "minecraft:quartz";
+        if (tag.equals("c:gems/lapis")) return "minecraft:lapis_lazuli";
+        if (tag.equals("c:gems/diamond")) return "minecraft:diamond";
+        if (tag.equals("c:gems/emerald")) return "minecraft:emerald";
+        if (tag.equals("c:gems/fluorite")) return "syscore:fluorite_crystal";
+        if (tag.equals("c:gems/cinnabar")) return "syscore:cinnabar_crystal";
+        if (tag.equals("c:gems/salt") || tag.equals("c:gems/rock_salt")) return "syscore:rock_salt";
+        if (tag.startsWith("c:gems/")) return "syscore:" + tag.substring("c:gems/".length());
+        if (tag.startsWith("c:ores/")) {
+            String oreMat = tag.substring("c:ores/".length());
+            if (Set.of("iron", "copper", "gold", "coal", "redstone", "lapis", "diamond", "emerald").contains(oreMat)) {
+                return "minecraft:" + oreMat + "_ore";
+            }
+            if ("quartz".equals(oreMat)) return "minecraft:nether_quartz_ore";
+            if ("tin".equals(oreMat)) return "syscore:cassiterite_ore";
+            if ("lead".equals(oreMat)) return "syscore:galena_ore";
+            if ("zinc".equals(oreMat)) return "syscore:sphalerite_ore";
+            if ("aluminum".equals(oreMat) || "aluminium".equals(oreMat)) return "syscore:bauxite_ore";
+            if ("nickel".equals(oreMat) || "cobalt".equals(oreMat)) return "syscore:pentlandite_ore";
+            if ("titanium".equals(oreMat)) return "syscore:ilmenite_ore";
+            if ("chromium".equals(oreMat)) return "syscore:chromite_ore";
+            if ("mercury".equals(oreMat)) return "syscore:cinnabar_ore";
+            if ("thorium".equals(oreMat)) return "syscore:monazite_ore";
+            if ("tungsten".equals(oreMat) || "wolframite".equals(oreMat)) return "syscore:deepslate_wolframite_ore";
+            if ("niobium".equals(oreMat) || "tantalum".equals(oreMat) || "coltan".equals(oreMat)) return "syscore:deepslate_coltan_ore";
+            if ("uranium".equals(oreMat) || "uraninite".equals(oreMat)) return "syscore:deepslate_uraninite_ore";
+            if ("osmium".equals(oreMat)) return "syscore:deepslate_osmium_ore";
+            return "syscore:" + oreMat + "_ore";
+        }
+        if (tag.startsWith("c:storage_blocks/")) {
+            String mat = tag.substring("c:storage_blocks/".length());
+            if (mat.startsWith("raw_")) {
+                String rm = mat.substring(4);
+                if (Set.of("iron", "copper", "gold").contains(rm)) return "minecraft:raw_" + rm + "_block";
+                return "syscore:" + mat + "_block";
+            }
+            if (Set.of("iron", "copper", "gold", "coal", "redstone", "lapis", "diamond", "emerald", "quartz").contains(mat)) {
+                return "minecraft:" + mat + "_block";
+            }
+            return "syscore:" + mat + "_block";
+        }
         if (tag.equals("c:dusts/carbon")) return "syscore:graphite_dust";
+        if (tag.equals("c:dusts/kelp_ash")) return "syscore:kelp_ash";
+        if (tag.equals("c:dusts/salt")) return "syscore:rock_salt";
+        if (tag.equals("c:dusts/ender_pearl")) return "syscore:ender_dust";
         if (tag.equals("c:rods/carbon")) return "syscore:carbon_rod";
         if (tag.startsWith("c:circuits/")) return "syscore:circuit_" + tag.substring("c:circuits/".length());
         if (tag.startsWith("c:reinforced_plates/")) return "syscore:reinforced_" + tag.substring("c:reinforced_plates/".length()) + "_plate";
@@ -556,6 +635,23 @@ public final class RecipeCatalogService {
         if (tag.startsWith("c:small_gears/")) return "syscore:" + tag.substring("c:small_gears/".length()) + "_small_gear";
         if (tag.startsWith("c:bolts/")) return "syscore:" + tag.substring("c:bolts/".length()) + "_bolt";
         if (tag.startsWith("c:screws/")) return "syscore:" + tag.substring("c:screws/".length()) + "_screw";
+        if (tag.startsWith("c:coils/")) return "syscore:" + tag.substring("c:coils/".length()) + "_coil";
+        if (tag.startsWith("c:springs/")) return "syscore:" + tag.substring("c:springs/".length()) + "_spring";
+        if (tag.startsWith("c:pellets/")) return "syscore:" + tag.substring("c:pellets/".length()) + "_pellet";
+        if (tag.startsWith("c:electrodes/")) return "syscore:" + tag.substring("c:electrodes/".length()) + "_electrode";
+        if (tag.startsWith("c:boules/")) return "syscore:" + tag.substring("c:boules/".length()) + "_boule";
+        if (tag.startsWith("c:wafers/")) return "syscore:" + tag.substring("c:wafers/".length()) + "_wafer";
+        if (tag.startsWith("c:meshes/")) return "syscore:" + tag.substring("c:meshes/".length()) + "_mesh";
+        if (tag.startsWith("c:catalysts/")) return "syscore:" + tag.substring("c:catalysts/".length()) + "_catalyst_mesh";
+        if (tag.startsWith("c:fibers/")) return "syscore:" + tag.substring("c:fibers/".length()) + "_fiber";
+        if (tag.startsWith("c:ampoules/")) return "syscore:" + tag.substring("c:ampoules/".length()) + "_ampoule";
+        if (tag.equals("c:fluids/water")) return "minecraft:water";
+        if (tag.equals("c:fluids/lava")) return "minecraft:lava";
+        if (tag.startsWith("c:fluids/")) return "syscore:" + tag.substring("c:fluids/".length());
+        if (tag.startsWith("c:gases/")) {
+            String g = tag.substring("c:gases/".length());
+            return g.endsWith("_gas") ? ("syscore:" + g) : ("syscore:" + g + "_gas");
+        }
         return "minecraft:iron_ingot";
     }
 

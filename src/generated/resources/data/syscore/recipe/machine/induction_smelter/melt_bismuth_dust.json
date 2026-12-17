@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:bismuth_dust"
+      "tag": "c:dusts/bismuth"
     }
   ],
   "machine": "induction_smelter",

@@ -6,6 +6,8 @@
     "syscore:rock_salt",
     "syscore:graphite",
     "syscore:sulfur",
-    "syscore:iodine"
+    "syscore:iodine",
+    "minecraft:lapis_lazuli",
+    "minecraft:quartz"
   ]
 }

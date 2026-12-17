@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/root",
+  "criteria": {
+    "has_steel_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:steel_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.first_steel.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:steel_ingot"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.first_steel.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_steel_ingot"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:thorium_dust"
+      "tag": "c:dusts/thorium"
     }
   ],
   "item_outputs": [

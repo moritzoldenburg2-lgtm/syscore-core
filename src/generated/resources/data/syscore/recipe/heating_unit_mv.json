@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "syscore:cupronickel_coil",
+    "C": "#c:coils/cupronickel",
     "E": "syscore:carbon_electrode",
-    "P": "syscore:aluminum_plate"
+    "P": "#c:plates/aluminum"
   },
   "pattern": [
     "CEC",

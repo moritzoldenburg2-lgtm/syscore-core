@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:zirconium_dust"
+      "tag": "c:dusts/zirconium"
     },
     {
       "amount": 1,
-      "id": "syscore:carbon_electrode"
+      "tag": "c:electrodes/carbon"
     }
   ],
   "item_outputs": [

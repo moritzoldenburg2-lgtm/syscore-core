@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_wolframite"
+      "tag": "c:raw_materials/wolframite"
     }
   ],
   "item_outputs": [

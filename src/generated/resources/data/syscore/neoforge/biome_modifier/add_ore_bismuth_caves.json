@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "bismuth"
+    }
+  ],
   "type": "neoforge:add_features",
   "biomes": "#syscore:has_ore/ore_bismuth_caves",
   "features": "syscore:ore_bismuth_caves",

@@ -4,17 +4,17 @@
   "fluid_inputs": [
     {
       "amount": 100,
-      "id": "syscore:raw_latex"
+      "tag": "c:fluids/raw_latex"
     }
   ],
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:graphite_dust"
+      "tag": "c:dusts/carbon"
     },
     {
       "amount": 2,
-      "id": "syscore:copper_wire"
+      "tag": "c:wires/copper"
     },
     {
       "amount": 1,

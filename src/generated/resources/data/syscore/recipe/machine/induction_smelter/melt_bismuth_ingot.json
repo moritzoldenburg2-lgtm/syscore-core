@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:bismuth_ingot"
+      "tag": "c:ingots/bismuth"
     }
   ],
   "machine": "induction_smelter",

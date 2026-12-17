@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:palladium_wire"
+      "tag": "c:wires/palladium"
     }
   ],
   "item_outputs": [

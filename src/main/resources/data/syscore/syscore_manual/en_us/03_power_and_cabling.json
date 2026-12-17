@@ -2,30 +2,30 @@
   "chapterId": "03_power_and_cabling",
   "namespace": "syscore",
   "sortOrder": 3,
-  "title": "3. 230V & Cabling",
+  "title": "3. 230V & Data",
   "category": "engineering",
   "pages": [
     {
-      "title": "230V AC / 50Hz Grid & Energy Buffers",
-      "iconItemId": "syscore:power_cable_230v",
+      "title": "230V AC / 50Hz Grid, Muffes & Lockouts",
+      "iconItemId": "syscore:coal_alternator_230v",
       "cards": [
-        { "item": "syscore:power_cable_230v", "label": "230V Power Cable", "sub": "32 A Point-to-Point" },
-        { "item": "syscore:power_splice_muffe", "label": "Power Splice Muffe", "sub": "Enable Power Branches" },
-        { "item": "syscore:creative_power_source", "label": "Creative Source", "sub": "Test Supply" },
-        { "item": "syscore:network_tester", "label": "Network Tester", "sub": "Inspect V / A / Hz" }
+        { "item": "syscore:coal_alternator_230v", "label": "Coal Alternator", "sub": "230V / 50Hz / 16 A" },
+        { "item": "syscore:power_cable_230v", "label": "230V Power Cable", "sub": "Max 32 A Point-to-Point" },
+        { "item": "syscore:power_splice_muffe", "label": "Splice Muffe", "sub": "Unlocks T-Branches" },
+        { "item": "syscore:fe_ac_inverter", "label": "FE/230V Inverter", "sub": "Modpack Bridge (32 A)" }
       ],
-      "body": "• All SysCore Core machines operate directly on 230V AC (50 Hz, 32 A per single cable). Cables connect strictly end-to-end; install a Power Splice Muffe on a 230V cable to branch T-junctions.\n• Every machine includes a persistent internal smoothing capacitor (8,000–32,000 FE): disconnecting a cable keeps the stored energy intact!"
+      "body": "• Power cables connect end-to-end by default. Install a 230V Power Splice Muffe onto a power cable or tray power lane to unlock T-branches and junctions.\n• Overcurrent (> 32 A on a cable or generator overload) trips a latched Lockout (red LED): reduce load and click with the Engineer's Wrench to reset."
     },
     {
-      "title": "Cable Tray: Isolated 8-Lane Routing",
-      "iconItemId": "syscore:cable_tray",
+      "title": "Cable Tray (8 Lanes) & 4-Port Basic Switch",
+      "iconItemId": "syscore:basic_network_switch",
       "cards": [
         { "item": "syscore:cable_tray", "label": "Cable Tray", "sub": "8 Isolated Lanes" },
-        { "item": "syscore:power_cable_230v", "label": "+230V Strand", "sub": "Point-to-Point Pull" },
-        { "item": "syscore:copper_data_cable", "label": "+Cat Data Strand", "sub": "Isolated P2P Link" },
-        { "item": "syscore:power_splice_muffe", "label": "Power Splice Muffe", "sub": "Power Branch Only" }
+        { "item": "syscore:copper_data_cable", "label": "Copper Data Cable", "sub": "1 Gbps Point-to-Point" },
+        { "item": "syscore:basic_network_switch", "label": "4-Port Switch", "sub": "4 Gbps | +1 ms Latency" },
+        { "item": "syscore:network_tester", "label": "Network Tester", "sub": "Live Diagnostics" }
       ],
-      "body": "• Shift + Right-click Point A then Point B on a Cable Tray network with a Power or Data cable to pull an isolated end-to-end strand along the shortest tray path (or Right-click to place single strands).\n• Up to 8 independent strands run through one tray without cross-connecting.\n• Fluid pipes always run separately from electrical/IT cable trays."
+      "body": "• Data cables are strictly point-to-point (Muffes cannot be used on data cables!). Deploy the 4-Port Basic Network Switch to connect up to 4 data lines without split errors.\n• Inside Cable Trays, Shift+Right-Click Start A and Target B to pull up to 8 completely isolated power and data lanes through the same tray."
     }
   ]
 }

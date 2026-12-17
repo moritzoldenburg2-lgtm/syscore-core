@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_pentlandite"
+      "tag": "c:raw_materials/pentlandite"
     }
   ],
   "item_outputs": [

@@ -3,12 +3,16 @@ package de.mts.syscore.platform.registry;
 import de.mts.syscore.SysCoreConstants;
 import de.mts.syscore.platform.blockentity.AutocrafterBlockEntity;
 import de.mts.syscore.platform.blockentity.BasicFluidTankBlockEntity;
+import de.mts.syscore.platform.blockentity.BasicNetworkSwitchBlockEntity;
 import de.mts.syscore.platform.blockentity.CableConduitBlockEntity;
 import de.mts.syscore.platform.blockentity.CableTrayBlockEntity;
+import de.mts.syscore.platform.blockentity.CoalAlternatorBlockEntity;
 import de.mts.syscore.platform.blockentity.CreativePowerSourceBlockEntity;
 import de.mts.syscore.platform.blockentity.ExtendedWorkbenchBlockEntity;
+import de.mts.syscore.platform.blockentity.FeAcInverterBlockEntity;
 import de.mts.syscore.platform.blockentity.ProcessMachineBlockEntity;
 import de.mts.syscore.platform.blockentity.Tier1MachineBlockEntity;
+import de.mts.syscore.platform.blockentity.WaterPumpBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -40,6 +44,30 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("creative_power_source", () -> new BlockEntityType<>(
                     (pos, state) -> new CreativePowerSourceBlockEntity(ModBlockEntities.CREATIVE_POWER_SOURCE.get(), pos, state),
                     ModBlocks.CREATIVE_POWER_SOURCE.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalAlternatorBlockEntity>> COAL_ALTERNATOR_230V =
+            BLOCK_ENTITIES.register("coal_alternator_230v", () -> new BlockEntityType<>(
+                    (pos, state) -> new CoalAlternatorBlockEntity(ModBlockEntities.COAL_ALTERNATOR_230V.get(), pos, state),
+                    ModBlocks.COAL_ALTERNATOR_230V.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FeAcInverterBlockEntity>> FE_AC_INVERTER =
+            BLOCK_ENTITIES.register("fe_ac_inverter", () -> new BlockEntityType<>(
+                    (pos, state) -> new FeAcInverterBlockEntity(ModBlockEntities.FE_AC_INVERTER.get(), pos, state),
+                    ModBlocks.FE_AC_INVERTER.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterPumpBlockEntity>> WATER_PUMP =
+            BLOCK_ENTITIES.register("water_pump", () -> new BlockEntityType<>(
+                    (pos, state) -> new WaterPumpBlockEntity(ModBlockEntities.WATER_PUMP.get(), pos, state),
+                    ModBlocks.WATER_PUMP.get()
+            ));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicNetworkSwitchBlockEntity>> BASIC_NETWORK_SWITCH =
+            BLOCK_ENTITIES.register("basic_network_switch", () -> new BlockEntityType<>(
+                    (pos, state) -> new BasicNetworkSwitchBlockEntity(ModBlockEntities.BASIC_NETWORK_SWITCH.get(), pos, state),
+                    ModBlocks.BASIC_NETWORK_SWITCH.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BasicFluidTankBlockEntity>> BASIC_FLUID_TANK =

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:bismuth_block"
+    "#c:storage_blocks/bismuth"
   ],
   "result": {
     "count": 9,

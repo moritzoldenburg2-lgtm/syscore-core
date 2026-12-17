@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:brass_plate"
+      "tag": "c:plates/brass"
     },
     {
       "amount": 1,
-      "id": "syscore:brass_rod"
+      "tag": "c:rods/brass"
     }
   ],
   "item_outputs": [

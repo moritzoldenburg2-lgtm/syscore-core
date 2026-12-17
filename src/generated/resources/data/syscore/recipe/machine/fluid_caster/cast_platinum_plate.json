@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_platinum"
+      "tag": "c:fluids/molten_platinum"
     }
   ],
   "item_outputs": [

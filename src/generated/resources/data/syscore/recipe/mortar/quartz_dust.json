@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:quartz",
+    "#c:gems/quartz",
     "#c:tools/mortars"
   ],
   "result": {

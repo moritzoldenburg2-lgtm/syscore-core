@@ -4,17 +4,17 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_ptfe"
+      "tag": "c:fluids/molten_ptfe"
     },
     {
       "amount": 100,
-      "id": "syscore:liquid_helium"
+      "tag": "c:fluids/liquid_helium"
     }
   ],
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:niobium_wire"
+      "tag": "c:wires/niobium"
     }
   ],
   "item_outputs": [

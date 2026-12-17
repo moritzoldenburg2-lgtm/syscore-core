@@ -6,33 +6,34 @@
   "category": "crafting",
   "pages": [
     {
-      "title": "Erweiterte Werkbank: Nachbar-Inventare",
+      "title": "Erweiterte Werkbank: Integrierte Werkzeugleiste",
       "iconItemId": "syscore:extended_workbench",
       "cards": [
-        { "item": "syscore:extended_workbench", "label": "Erw. Werkbank", "sub": "3D-Crafting-Grid" },
-        { "item": "minecraft:chest", "label": "Truhe / Doppeltruhe", "sub": "Bis 54 Slots links" },
-        { "item": "minecraft:ender_chest", "label": "Endertruhe", "sub": "N / O / S / W" },
-        { "item": "minecraft:barrel", "label": "Fass & Trichter", "sub": "Dynamische Größe" }
+        { "item": "syscore:extended_workbench", "label": "Erw. Werkbank", "sub": "7-Slot Tool Rack oben" },
+        { "item": "syscore:steel_forge_hammer", "label": "Schmiedehammer", "sub": "Auto-Mitbenutzung" },
+        { "item": "syscore:steel_metal_file", "label": "Feile & Säge", "sub": "-1 Haltbarkeit/Craft" },
+        { "item": "minecraft:chest", "label": "N/O/S/W-Truhen", "sub": "Bis 54 Slots links" }
       ],
-      "body": "• Alle Items im 3x3-Feld bleiben dauerhaft gespeichert und liegen sichtbar in 3D mittig auf den 9 Arbeitsfeldern.\n• Stelle Truhen, Doppeltruhen, Fässer oder Endertruhen an Nord-, Ost-, Süd- oder Westseite: Links erscheint sofort das passende Nachbar-Inventar (bis zu 54 Slots ohne Scrollbalken), umschaltbar über die N/E/S/W-Tabs."
+      "body": "• Direkt über der Titelleiste sitzt das integrierte 7-Slot Tool Rack für Hammer, Drahtschneider, Feile, Mörser, Handsäge, Schraubenschlüssel und Schraubendreher.\n• Dort abgelegte Werkzeuge werden beim 3x3-Craften automatisch mitbenutzt (-1 Haltbarkeit pro Craft), ohne dass du sie ins 3x3-Gitter legen musst!"
     },
     {
-      "title": "Erweiterte Werkbank: 8 Rezept-Presets",
+      "title": "Rezept-Presets & JEI-Rezepttransfer (+)",
       "iconItemId": "syscore:extended_workbench",
       "cards": [
-        { "item": "syscore:extended_workbench", "label": "Linksklick Preset", "sub": "Rezept laden / speichern" },
-        { "item": "syscore:iron_gear", "label": "Shift + Linksklick", "sub": "Vorlage überschreiben" }
+        { "item": "syscore:extended_workbench", "label": "8 Rezept-Presets", "sub": "Rechts speichern & laden" },
+        { "item": "syscore:basic_gearbox", "label": "JEI [+] Transfer", "sub": "Zieht aus Truhen & Inv." }
       ],
-      "body": "Rechts neben dem Crafting-Fenster stehen alle 8 Rezept-Presets untereinander:\n• Speichern: Lege ein Rezept ins 3x3-Gitter und klicke auf einen freien '[+ Speichern]'-Slot (oder Shift + Linksklick zum Überschreiben).\n• Laden: Linksklick zieht die Zutaten direkt aus Spielerinventar und angeschlossener Nachbar-Truhe ins 3x3-Feld. Rechtsklick löscht das Preset."
+      "body": "• Rechts stehen 8 persistente Rezept-Presets zur Verfügung: Klick lädt Materialien direkt aus Spielerinventar und angrenzenden N/O/S/W-Truhen.\n• Sowohl Presets als auch der JEI-[+]-Transfer erkennen Werkzeuge im oberen Tool Rack automatisch und lassen deren Platz im 3x3-Gitter frei."
     },
     {
-      "title": "Autocrafter (230V): Schritt-für-Schritt",
+      "title": "Autocrafter (Tier 2): Automatisierung & Werkzeuge",
       "iconItemId": "syscore:autocrafter",
       "cards": [
-        { "item": "syscore:autocrafter", "label": "230V Autocrafter", "sub": "Vollautomatisch" },
-        { "item": "syscore:power_cable_230v", "label": "230V Anschluss", "sub": "8.000 FE Puffer" }
+        { "item": "syscore:autocrafter", "label": "Autocrafter (T2)", "sub": "230V AC Automatik" },
+        { "item": "syscore:copper_data_cable", "label": "Datenkabel", "sub": "1 Gbit/s P2P-Netz" },
+        { "item": "syscore:basic_network_switch", "label": "4-Port Switch", "sub": "4 Gbit/s Verteilung" }
       ],
-      "body": "Der Autocrafter ist in 3 klar beschriftete Zonen aufgeteilt:\n1. Vorlage (links): Lege hier einmalig das gewünschte 1x1-, 2x2- oder 3x3-Rezeptmuster aus. Daneben zeigt die Vorschau-Box sofort das Ergebnis-Item ('x' leert die Vorlage).\n2. Lager (Mitte): Hier kommen die Rohstoffe hinein (per Shift-Klick oder Trichter/Rohr) — die Vorlage links wird NICHT verbraucht!\n3. Out (rechts): Fertige Produkte + AUTO-Schalter zum Pausieren."
+      "body": "1. Vorlage (links): 3x3-Ghost-Muster festlegen (wird niemals verbraucht).\n2. Lager (Mitte): Rohstoffe und ggf. T0-Handwerkzeuge per Trichter zuführen — Werkzeuge und Eimer verbleiben nach dem Craften mit reduzierter Haltbarkeit im Eingangspuffer!\n3. Out (rechts): Fertige Baugruppen entnehmen."
     }
   ]
 }

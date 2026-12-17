@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:tin_dust"
+      "tag": "c:dusts/tin"
     }
   ],
   "machine": "induction_smelter",

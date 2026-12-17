@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:iridium_pellet"
+      "tag": "c:pellets/iridium"
     },
     {
       "amount": 1,
-      "id": "syscore:carbon_electrode"
+      "tag": "c:electrodes/carbon"
     }
   ],
   "item_outputs": [

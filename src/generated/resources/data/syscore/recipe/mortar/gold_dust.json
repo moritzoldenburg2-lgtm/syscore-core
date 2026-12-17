@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:gold_ingot",
+    "#c:ingots/gold",
     "#c:tools/mortars"
   ],
   "result": {

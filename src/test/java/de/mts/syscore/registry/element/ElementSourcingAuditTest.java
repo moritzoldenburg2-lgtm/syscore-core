@@ -300,22 +300,22 @@ class ElementSourcingAuditTest {
                     case "syscore:machine_processing" -> {
                         if (obj.has("item_inputs")) {
                             for (JsonElement e : obj.getAsJsonArray("item_inputs")) {
-                                ins.add(e.getAsJsonObject().get("id").getAsString());
+                                ins.add(entryRef(e.getAsJsonObject()));
                             }
                         }
                         if (obj.has("fluid_inputs")) {
                             for (JsonElement e : obj.getAsJsonArray("fluid_inputs")) {
-                                ins.add(e.getAsJsonObject().get("id").getAsString());
+                                ins.add(entryRef(e.getAsJsonObject()));
                             }
                         }
                         if (obj.has("item_outputs")) {
                             for (JsonElement e : obj.getAsJsonArray("item_outputs")) {
-                                outs.add(e.getAsJsonObject().get("id").getAsString());
+                                outs.add(entryRef(e.getAsJsonObject()));
                             }
                         }
                         if (obj.has("fluid_outputs")) {
                             for (JsonElement e : obj.getAsJsonArray("fluid_outputs")) {
-                                outs.add(e.getAsJsonObject().get("id").getAsString());
+                                outs.add(entryRef(e.getAsJsonObject()));
                             }
                         }
                     }
@@ -333,7 +333,8 @@ class ElementSourcingAuditTest {
         try (Stream<Path> namespaces = Files.list(dataDir)) {
             for (Path nsPath : namespaces.filter(Files::isDirectory).toList()) {
                 String ns = nsPath.getFileName().toString();
-                Path itemTagRoot = nsPath.resolve("tags/item");
+                for (String kind : java.util.List.of("tags/item", "tags/fluid")) {
+                Path itemTagRoot = nsPath.resolve(kind);
                 if (!Files.isDirectory(itemTagRoot)) continue;
                 try (Stream<Path> walk = Files.walk(itemTagRoot)) {
                     for (Path f : walk.filter(p -> p.toString().endsWith(".json")).toList()) {
@@ -342,12 +343,17 @@ class ElementSourcingAuditTest {
                         for (JsonElement el : parseJson(f).getAsJsonArray("values")) {
                             members.add(el.getAsString());
                         }
-                        tags.put(ns + ":" + rel, members);
+                        tags.computeIfAbsent(ns + ":" + rel, k -> new LinkedHashSet<>()).addAll(members);
                     }
+                }
                 }
             }
         }
         return tags;
+    }
+
+    private static String entryRef(JsonObject entry) {
+        return entry.has("id") ? entry.get("id").getAsString() : "#" + entry.get("tag").getAsString();
     }
 
     private static JsonObject parseJson(Path path) throws IOException {

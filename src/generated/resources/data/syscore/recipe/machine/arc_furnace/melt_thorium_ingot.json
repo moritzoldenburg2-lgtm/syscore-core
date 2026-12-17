@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:thorium_ingot"
+      "tag": "c:ingots/thorium"
     }
   ],
   "machine": "arc_furnace",

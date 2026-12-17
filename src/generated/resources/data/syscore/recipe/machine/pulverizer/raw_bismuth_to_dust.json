@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_bismuth"
+      "tag": "c:raw_materials/bismuth"
     }
   ],
   "item_outputs": [

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:iron_bolt",
+    "B": "#c:bolts/iron",
     "C": "syscore:insulated_copper_cable",
     "S": "syscore:rubber_sheet"
   },

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:cupronickel_ingot"
+    "#c:ingots/cupronickel"
   ],
   "result": {
     "count": 9,

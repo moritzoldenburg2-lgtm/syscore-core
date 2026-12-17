@@ -4,13 +4,13 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "id": "syscore:sulfuric_acid"
+      "tag": "c:fluids/sulfuric_acid"
     }
   ],
   "item_inputs": [
     {
       "amount": 4,
-      "id": "minecraft:raw_copper"
+      "tag": "c:raw_materials/copper"
     }
   ],
   "item_outputs": [

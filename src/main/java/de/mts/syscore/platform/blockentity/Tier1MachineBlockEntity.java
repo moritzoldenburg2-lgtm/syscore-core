@@ -378,7 +378,6 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         if (!(level instanceof ServerLevel serverLevel)) {
             return true;
         }
-        String fluidId = BuiltInRegistries.FLUID.getKey(resource.getFluid()).toString();
         Collection<RecipeHolder<SysCoreMachineRecipe>> all =
                 serverLevel.recipeAccess().recipeMap().byType(ModRecipes.MACHINE_PROCESSING_TYPE.get());
         for (RecipeHolder<SysCoreMachineRecipe> holder : all) {
@@ -387,7 +386,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
                 continue;
             }
             for (SysCoreMachineRecipe.CountedEntry fi : r.fluidInputs()) {
-                if (fluidId.equals(fi.id())) {
+                if (fi.matchesFluid(resource.getFluid())) {
                     return true;
                 }
             }
@@ -523,17 +522,20 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             resetIdleProgress();
             return;
         }
-        Map<String, Integer> fluidInputs = supportsFluidInputs() ? collectFluidInputCounts() : Map.of();
+        double energyMult = de.mts.syscore.config.SysCoreCommonConfig.machineEnergyMultiplier();
+        double timeMult = de.mts.syscore.config.SysCoreCommonConfig.machineTimeMultiplier();
 
         // 1. Try data-driven SysCoreMachineRecipe matching any mechanical category mapped to this Tier1MachineType
-        Optional<MatchedWork> datagenMatch = findMatchingDatagenOrFurnaceWork(serverLevel, inputs, fluidInputs);
+        Optional<MatchedWork> datagenMatch = findMatchingDatagenOrFurnaceWork(serverLevel);
         if (datagenMatch.isPresent()) {
             MatchedWork work = datagenMatch.get();
             if (!canFitCountedOutputs(work.outputs())) {
                 resetIdleProgress();
                 return;
             }
-            int fePerTick = Math.max(1, (int) Math.round((work.energyFe() / (double) Math.max(1, work.ticks())) * cycleRate / efficiency));
+            int scaledEnergyFe = Math.max(1, (int) Math.round(work.energyFe() * energyMult));
+            int scaledTicks = Math.max(1, (int) Math.round(work.ticks() * timeMult));
+            int fePerTick = Math.max(1, (int) Math.round((scaledEnergyFe / (double) scaledTicks) * cycleRate / efficiency));
             if (!consumeBufferedEnergyFe(serverLevel, lineHealthy, fePerTick)) {
                 if (machineState == MachineState.RUNNING) {
                     machineState = MachineState.IDLE;
@@ -544,8 +546,8 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             if (!work.key().equals(activeDatagenRecipeKey)) {
                 activeDatagenRecipeKey = work.key();
                 datagenProgressTicks = 0.0;
-                datagenTargetTicks = Math.max(1, work.ticks());
             }
+            datagenTargetTicks = scaledTicks;
             if (machineState != MachineState.RUNNING) {
                 machineState = MachineState.RUNNING;
                 updateBlockStateFlags(true, false);
@@ -575,7 +577,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             resetIdleProgress();
             return;
         }
-        int fePerTick = Math.max(1, (int) Math.round((machineType.getBasePowerWatts() / 40.0) * cycleRate / efficiency));
+        int fePerTick = Math.max(1, (int) Math.round(((machineType.getBasePowerWatts() * energyMult) / 40.0) * cycleRate / efficiency));
         if (!consumeBufferedEnergyFe(serverLevel, lineHealthy, fePerTick)) {
             if (machineState == MachineState.RUNNING) {
                 machineState = MachineState.IDLE;
@@ -588,13 +590,13 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         MachineState prev = this.machineState;
         boolean completed;
         if (lineHealthy) {
-            completed = logic.advanceWork(1.0, new HashMap<>(inputs), outputs, RecipeRegistry.getInstance());
+            completed = logic.advanceWork(1.0 / Math.max(0.1, timeMult), new HashMap<>(inputs), outputs, RecipeRegistry.getInstance());
             this.machineState = logic.getMachineState();
         } else {
             // Running off internal capacitor while unplugged from 230V AC line
             BlueprintRecipe bp = bpOpt.get();
             this.machineState = MachineState.RUNNING;
-            datagenTargetTicks = Math.max(1, bp.baseDurationTicks());
+            datagenTargetTicks = Math.max(1, (int) Math.round(bp.baseDurationTicks() * timeMult));
             datagenProgressTicks += 1.0;
             completed = datagenProgressTicks >= datagenTargetTicks;
             if (completed) {
@@ -651,13 +653,10 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
     ) {
     }
 
-    private Optional<MatchedWork> findMatchingDatagenWork(
-            ServerLevel serverLevel,
-            Map<String, Integer> inputs,
-            Map<String, Integer> fluidInputs
-    ) {
+    private Optional<MatchedWork> findMatchingDatagenWork(ServerLevel serverLevel) {
         Collection<RecipeHolder<SysCoreMachineRecipe>> all =
                 serverLevel.recipeAccess().recipeMap().byType(ModRecipes.MACHINE_PROCESSING_TYPE.get());
+        int inputLimit = machineType.getInputSlotCount();
         RecipeHolder<SysCoreMachineRecipe> best = null;
         int bestInputWeight = -1;
         for (RecipeHolder<SysCoreMachineRecipe> holder : all) {
@@ -671,25 +670,21 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             if (!r.fluidInputs().isEmpty() && !supportsFluidInputs()) {
                 continue;
             }
-            boolean satisfied = true;
+            if (!SysCoreMachineRecipe.satisfiesItemHandler(r.itemInputs(), inventory, 0, inputLimit)) {
+                continue;
+            }
+            if (!r.fluidInputs().isEmpty() && !SysCoreMachineRecipe.satisfiesFluidHandler(r.fluidInputs(), inputFluids, INPUT_FLUID_TANKS)) {
+                continue;
+            }
             int weight = 0;
             for (SysCoreMachineRecipe.CountedEntry req : r.itemInputs()) {
-                if (inputs.getOrDefault(req.id(), 0) < req.amount()) {
-                    satisfied = false;
-                    break;
-                }
-                weight += req.amount() * 10;
+                // Concrete ID matches get slight priority (+1) over generic tag matches when equal count
+                weight += req.amount() * 10 + (req.isTag() ? 0 : 1);
             }
-            if (satisfied && !r.fluidInputs().isEmpty()) {
-                for (SysCoreMachineRecipe.CountedEntry freq : r.fluidInputs()) {
-                    if (fluidInputs.getOrDefault(freq.id(), 0) < freq.amount()) {
-                        satisfied = false;
-                        break;
-                    }
-                    weight += freq.amount();
-                }
+            for (SysCoreMachineRecipe.CountedEntry freq : r.fluidInputs()) {
+                weight += freq.amount();
             }
-            if (satisfied && weight > bestInputWeight) {
+            if (weight > bestInputWeight) {
                 best = holder;
                 bestInputWeight = weight;
             }
@@ -708,12 +703,8 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         return Optional.empty();
     }
 
-    private Optional<MatchedWork> findMatchingDatagenOrFurnaceWork(
-            ServerLevel serverLevel,
-            Map<String, Integer> inputs,
-            Map<String, Integer> fluidInputs
-    ) {
-        Optional<MatchedWork> datagen = findMatchingDatagenWork(serverLevel, inputs, fluidInputs);
+    private Optional<MatchedWork> findMatchingDatagenOrFurnaceWork(ServerLevel serverLevel) {
+        Optional<MatchedWork> datagen = findMatchingDatagenWork(serverLevel);
         if (datagen.isPresent() || machineType != Tier1MachineType.ELECTRIC_FURNACE) {
             return datagen;
         }
@@ -777,19 +768,6 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
         return map;
     }
 
-    private Map<String, Integer> collectFluidInputCounts() {
-        Map<String, Integer> map = new HashMap<>();
-        for (int i = 0; i < INPUT_FLUID_TANKS; i++) {
-            FluidResource res = inputFluids.getResource(i);
-            int amt = inputFluids.getAmountAsInt(i);
-            if (!res.isEmpty() && amt > 0) {
-                String id = BuiltInRegistries.FLUID.getKey(res.getFluid()).toString();
-                map.merge(id, amt, Integer::sum);
-            }
-        }
-        return map;
-    }
-
     private boolean canFitCountedOutputs(List<SysCoreMachineRecipe.CountedEntry> outputs) {
         Item[] simItem = new Item[OUTPUT_SLOT_COUNT];
         int[] simCount = new int[OUTPUT_SLOT_COUNT];
@@ -831,7 +809,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             for (int i = 0; i < inputLimit && remaining > 0; i++) {
                 ItemResource res = inventory.getResource(i);
                 int amt = inventory.getAmountAsInt(i);
-                if (!res.isEmpty() && amt > 0 && BuiltInRegistries.ITEM.getKey(res.getItem()).toString().equals(entry.id())) {
+                if (!res.isEmpty() && amt > 0 && entry.matchesItem(res.getItem())) {
                     int take = Math.min(amt, remaining);
                     int next = amt - take;
                     inventory.set(i, next > 0 ? res : ItemResource.EMPTY, next);
@@ -850,7 +828,7 @@ public class Tier1MachineBlockEntity extends AbstractSysCoreBlockEntity
             for (int i = 0; i < INPUT_FLUID_TANKS && remaining > 0; i++) {
                 FluidResource res = inputFluids.getResource(i);
                 int amt = inputFluids.getAmountAsInt(i);
-                if (!res.isEmpty() && amt > 0 && BuiltInRegistries.FLUID.getKey(res.getFluid()).toString().equals(entry.id())) {
+                if (!res.isEmpty() && amt > 0 && entry.matchesFluid(res.getFluid())) {
                     int take = Math.min(amt, remaining);
                     int next = amt - take;
                     inputFluids.set(i, next > 0 ? res : FluidResource.EMPTY, next);

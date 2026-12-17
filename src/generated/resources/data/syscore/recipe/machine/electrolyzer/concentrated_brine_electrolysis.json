@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "id": "syscore:concentrated_brine"
+      "tag": "c:fluids/concentrated_brine"
     }
   ],
   "fluid_outputs": [

@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "C": "syscore:insulated_copper_cable",
-    "E": "syscore:ender_dust",
-    "R": "syscore:red_alloy_foil",
+    "E": "#c:dusts/ender_pearl",
+    "R": "#c:foils/red_alloy",
     "S": "syscore:rubber_sheet",
-    "T": "syscore:tin_foil"
+    "T": "#c:foils/tin"
   },
   "pattern": [
     "RTR",

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:zirconium_block"
+    "#c:storage_blocks/zirconium"
   ],
   "result": {
     "count": 9,

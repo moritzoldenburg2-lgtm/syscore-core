@@ -1,0 +1,10 @@
+{
+  "values": {
+    "syscore:rubber_log": {
+      "stripped_block": "syscore:stripped_rubber_log"
+    },
+    "syscore:rubber_wood": {
+      "stripped_block": "syscore:stripped_rubber_log"
+    }
+  }
+}

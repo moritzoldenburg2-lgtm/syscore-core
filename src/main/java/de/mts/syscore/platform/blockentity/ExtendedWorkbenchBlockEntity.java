@@ -62,6 +62,7 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
     private static final Logger LOGGER = LoggerFactory.getLogger(ExtendedWorkbenchBlockEntity.class);
 
     public static final int GRID_SIZE = ExtendedWorkbenchLogic.GRID_SIZE;
+    public static final int TOOL_RACK_SIZE = de.mts.syscore.platform.crafting.ToolRackCategory.SLOT_COUNT;
     public static final int PRESET_COUNT = ExtendedWorkbenchLogic.MAX_PRESETS;
     public static final int ENDER_CHEST_SLOTS = 27;
 
@@ -82,6 +83,14 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         protected void onContentsChanged(int index, ItemStack previousContents) {
             super.onContentsChanged(index, previousContents);
             syncSlotToLogic(index);
+            markUpdated();
+        }
+    };
+
+    private final ItemStacksResourceHandler toolRack = new ItemStacksResourceHandler(TOOL_RACK_SIZE) {
+        @Override
+        protected void onContentsChanged(int index, ItemStack previousContents) {
+            super.onContentsChanged(index, previousContents);
             markUpdated();
         }
     };
@@ -111,6 +120,24 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
 
     public ItemStacksResourceHandler getCraftingGridHandler() {
         return craftingGrid;
+    }
+
+    public ItemStacksResourceHandler getToolRackHandler() {
+        return toolRack;
+    }
+
+    public ItemStack getToolRackStack(int slot) {
+        if (slot < 0 || slot >= TOOL_RACK_SIZE) {
+            return ItemStack.EMPTY;
+        }
+        ItemResource res = toolRack.getResource(slot);
+        int amt = toolRack.getAmountAsInt(slot);
+        return (res.isEmpty() || amt <= 0) ? ItemStack.EMPTY : res.toStack(amt);
+    }
+
+    public boolean hasToolInRack(de.mts.syscore.platform.crafting.ToolRackCategory category) {
+        int idx = category.ordinal();
+        return !toolRack.getResource(idx).isEmpty() && toolRack.getAmountAsInt(idx) > 0;
     }
 
     public ResourceHandler<ItemResource> getItemHandler() {
@@ -478,7 +505,14 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         }
         CraftingInput input = CraftingInput.ofPositioned(3, 3, stacks).input();
         Optional<RecipeHolder<CraftingRecipe>> match = serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, serverLevel);
-        return match.map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY);
+        if (match.isPresent()) {
+            return match.get().value().assemble(input);
+        }
+        return de.mts.syscore.platform.crafting.ToolRackRecipeResolver.resolve(
+                stacks,
+                de.mts.syscore.platform.crafting.ToolRackRecipeResolver.snapshotRack(toolRack),
+                serverLevel
+        ).map(de.mts.syscore.platform.crafting.ToolRackRecipeResolver.VirtualToolMatch::assembledResult).orElse(ItemStack.EMPTY);
     }
 
     @Override
@@ -489,6 +523,13 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
                 if (!stack.isEmpty()) {
                     Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
                     craftingGrid.set(i, ItemResource.EMPTY, 0);
+                }
+            }
+            for (int i = 0; i < TOOL_RACK_SIZE; i++) {
+                ItemStack toolStack = getToolRackStack(i);
+                if (!toolStack.isEmpty()) {
+                    Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), toolStack);
+                    toolRack.set(i, ItemResource.EMPTY, 0);
                 }
             }
         }
@@ -519,13 +560,14 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
         if (menuTypeSupplier == null) {
             return null;
         }
-        return new ExtendedWorkbenchMenu(menuTypeSupplier.get(), containerId, playerInventory, craftingGrid, this);
+        return new ExtendedWorkbenchMenu(menuTypeSupplier.get(), containerId, playerInventory, craftingGrid, toolRack, this);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         craftingGrid.serialize(output.child("CraftingGrid"));
+        toolRack.serialize(output.child("ToolRack"));
         for (int p = 0; p < PRESET_COUNT; p++) {
             output.putString("Preset_" + p, logic.getPreset(p).serialize());
         }
@@ -536,6 +578,7 @@ public class ExtendedWorkbenchBlockEntity extends AbstractSysCoreBlockEntity imp
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         input.child("CraftingGrid").ifPresent(craftingGrid::deserialize);
+        input.child("ToolRack").ifPresent(toolRack::deserialize);
         syncAllSlotsToLogic();
         for (int p = 0; p < PRESET_COUNT; p++) {
             String raw = input.getStringOr("Preset_" + p, "");

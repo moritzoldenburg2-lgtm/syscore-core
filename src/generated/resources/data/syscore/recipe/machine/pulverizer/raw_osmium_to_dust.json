@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_osmium"
+      "tag": "c:raw_materials/osmium"
     }
   ],
   "item_outputs": [

@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:osmiridium_plate"
+      "tag": "c:plates/osmiridium"
     },
     {
       "amount": 1,
-      "id": "syscore:osmiridium_rod"
+      "tag": "c:rods/osmiridium"
     }
   ],
   "item_outputs": [

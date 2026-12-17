@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:lead_dust"
+      "tag": "c:dusts/lead"
     }
   ],
   "item_outputs": [

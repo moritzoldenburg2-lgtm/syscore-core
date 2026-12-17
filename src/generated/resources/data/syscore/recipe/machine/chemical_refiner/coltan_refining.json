@@ -4,13 +4,13 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "id": "syscore:fluorine_gas"
+      "tag": "c:gases/fluorine"
     }
   ],
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:coltan_dust"
+      "tag": "c:dusts/coltan"
     }
   ],
   "item_outputs": [

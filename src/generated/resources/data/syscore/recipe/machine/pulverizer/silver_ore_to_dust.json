@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:silver_ore"
+      "tag": "c:ores/silver"
     }
   ],
   "item_outputs": [

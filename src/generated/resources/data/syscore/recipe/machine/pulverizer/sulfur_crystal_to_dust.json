@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:sulfur"
+      "tag": "c:gems/sulfur"
     }
   ],
   "item_outputs": [

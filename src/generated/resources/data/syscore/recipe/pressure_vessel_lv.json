@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:brass_bolt",
+    "B": "#c:bolts/brass",
     "O": "syscore:rubber_ring",
     "P": "syscore:reinforced_steel_plate",
     "T": "syscore:basic_fluid_tank"

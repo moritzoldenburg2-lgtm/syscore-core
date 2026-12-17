@@ -10,11 +10,11 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     {
       "amount": 1,
-      "id": "syscore:tin_ingot"
+      "tag": "c:ingots/tin"
     }
   ],
   "machine": "induction_smelter",

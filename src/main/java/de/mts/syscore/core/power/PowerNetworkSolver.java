@@ -248,14 +248,30 @@ public class PowerNetworkSolver {
                 - (ampsL1 * ampsL2) - (ampsL2 * ampsL3) - (ampsL3 * ampsL1);
         double ampsNeutral = primaryIsDc ? 0.0 : Math.sqrt(Math.max(0.0, neutralRadicand));
 
+        double totalSourceMaxAmps = 0.0;
+        for (PowerNode src : sources) {
+            if (src.getPowerSpec().maxCurrentA() > 0.0) {
+                totalSourceMaxAmps += src.getPowerSpec().maxCurrentA();
+            }
+        }
+
         double maxPhaseCurrent = Math.max(ampsL1, Math.max(ampsL2, ampsL3));
-        if (maxPhaseCurrent > minCableMaxAmps) {
+        boolean cableOverload = maxPhaseCurrent > minCableMaxAmps;
+        boolean sourceOverload = totalSourceMaxAmps > 0.0 && maxPhaseCurrent > totalSourceMaxAmps;
+        if (cableOverload || sourceOverload) {
             if (globalLockout == LockoutReason.NONE) {
                 globalLockout = LockoutReason.OVERCURRENT;
             }
-            for (PowerNode conduit : conduits) {
-                if (maxPhaseCurrent > conduit.getPowerSpec().maxCurrentA()) {
-                    nodeLockouts.put(conduit.getNodeId(), LockoutReason.OVERCURRENT);
+            if (cableOverload) {
+                for (PowerNode conduit : conduits) {
+                    if (maxPhaseCurrent > conduit.getPowerSpec().maxCurrentA()) {
+                        nodeLockouts.put(conduit.getNodeId(), LockoutReason.OVERCURRENT);
+                    }
+                }
+            }
+            if (sourceOverload) {
+                for (PowerNode src : sources) {
+                    nodeLockouts.put(src.getNodeId(), LockoutReason.OVERCURRENT);
                 }
             }
         } else if (hasThreePhaseNetwork && !primaryIsDc && ampsNeutral > (NEUTRAL_IMBALANCE_RATIO * minCableMaxAmps)) {

@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:niobium_dust"
+      "tag": "c:dusts/niobium"
     }
   ],
   "machine": "arc_furnace",

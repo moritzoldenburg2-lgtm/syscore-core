@@ -77,7 +77,15 @@ public final class SysCoreUiTheme {
         OUTPUT_SPARK,
         CRAFT_GRID,
         PATTERN_MATRIX,
-        CHEST_LINK
+        CHEST_LINK,
+        FUEL_FLAME,
+        TOOL_HAMMER,
+        TOOL_WIRE_CUTTER,
+        TOOL_FILE,
+        TOOL_MORTAR,
+        TOOL_SAW,
+        TOOL_WRENCH,
+        TOOL_SCREWDRIVER
     }
 
     private SysCoreUiTheme() {
@@ -261,7 +269,72 @@ public final class SysCoreUiTheme {
                 gui.fill(slotX + 3, slotY + 7, slotX + 13, slotY + 8, c);
                 gui.fill(slotX + 7, slotY + 6, slotX + 9, slotY + 9, c);
             }
+            case FUEL_FLAME -> {
+                gui.fill(slotX + 7, slotY + 3, slotX + 9, slotY + 6, c);
+                gui.fill(slotX + 5, slotY + 6, slotX + 11, slotY + 10, c);
+                gui.fill(slotX + 4, slotY + 9, slotX + 12, slotY + 12, c);
+                gui.fill(slotX + 6, slotY + 12, slotX + 10, slotY + 13, c);
+            }
+            case TOOL_HAMMER -> {
+                gui.fill(slotX + 4, slotY + 3, slotX + 12, slotY + 7, c);
+                gui.fill(slotX + 7, slotY + 7, slotX + 9, slotY + 13, c);
+            }
+            case TOOL_WIRE_CUTTER -> {
+                gui.fill(slotX + 5, slotY + 3, slotX + 7, slotY + 7, c);
+                gui.fill(slotX + 9, slotY + 3, slotX + 11, slotY + 7, c);
+                gui.fill(slotX + 6, slotY + 7, slotX + 10, slotY + 9, c);
+                gui.fill(slotX + 4, slotY + 9, slotX + 6, slotY + 13, c);
+                gui.fill(slotX + 10, slotY + 9, slotX + 12, slotY + 13, c);
+            }
+            case TOOL_FILE -> {
+                gui.fill(slotX + 7, slotY + 2, slotX + 9, slotY + 10, c);
+                gui.fill(slotX + 6, slotY + 10, slotX + 10, slotY + 14, c);
+            }
+            case TOOL_MORTAR -> {
+                gui.fill(slotX + 9, slotY + 3, slotX + 11, slotY + 7, c);
+                gui.fill(slotX + 3, slotY + 7, slotX + 13, slotY + 9, c);
+                gui.fill(slotX + 4, slotY + 9, slotX + 12, slotY + 12, c);
+                gui.fill(slotX + 5, slotY + 12, slotX + 11, slotY + 13, c);
+            }
+            case TOOL_SAW -> {
+                gui.fill(slotX + 3, slotY + 5, slotX + 13, slotY + 8, c);
+                gui.fill(slotX + 4, slotY + 8, slotX + 5, slotY + 9, c);
+                gui.fill(slotX + 7, slotY + 8, slotX + 8, slotY + 9, c);
+                gui.fill(slotX + 10, slotY + 8, slotX + 11, slotY + 9, c);
+                gui.fill(slotX + 11, slotY + 8, slotX + 13, slotY + 12, c);
+            }
+            case TOOL_WRENCH -> {
+                gui.fill(slotX + 5, slotY + 3, slotX + 7, slotY + 6, c);
+                gui.fill(slotX + 9, slotY + 3, slotX + 11, slotY + 6, c);
+                gui.fill(slotX + 6, slotY + 5, slotX + 10, slotY + 7, c);
+                gui.fill(slotX + 7, slotY + 7, slotX + 9, slotY + 13, c);
+            }
+            case TOOL_SCREWDRIVER -> {
+                gui.fill(slotX + 7, slotY + 3, slotX + 9, slotY + 9, c);
+                gui.fill(slotX + 6, slotY + 9, slotX + 10, slotY + 13, c);
+            }
         }
+    }
+
+    /**
+     * Draws a top-docked Industrial Slate bar (e.g. 176x26px Extended Workbench Tool Rack) with 1px micro-chamfer
+     * on the top-left and top-right corners and seamless flush docking into the main panel header below.
+     */
+    public static void drawTopDockedPanel(GuiGraphicsExtractor gui, int x, int y, int width, int height) {
+        gui.fill(x + 1, y + 1, x + width - 1, y + height, PANEL_BASE);
+        // Top & side 1px BORDER_DEEP (top-left & top-right outermost pixels stay transparent for 1px micro-chamfer)
+        gui.fill(x + 1, y, x + width - 1, y + 1, BORDER_DEEP);
+        gui.fill(x, y + 1, x + 1, y + height, BORDER_DEEP);
+        gui.fill(x + width - 1, y + 1, x + width, y + height, BORDER_DEEP);
+        // Top/left BEVEL_HIGHLIGHT & right SLOT_RECESSED
+        gui.fill(x + 2, y + 1, x + width - 2, y + 2, BEVEL_HIGHLIGHT);
+        gui.fill(x + 1, y + 2, x + 2, y + height - 1, BEVEL_HIGHLIGHT);
+        gui.fill(x + width - 2, y + 2, x + width - 1, y + height - 1, SLOT_RECESSED);
+        // Top-left & top-right diagonally inset chamfer pixels
+        gui.fill(x + 1, y + 1, x + 2, y + 2, BORDER_DEEP);
+        gui.fill(x + width - 2, y + 1, x + width - 1, y + 2, BORDER_DEEP);
+        // Bottom 1px seam separating docked bar cleanly from header below
+        gui.fill(x + 1, y + height - 1, x + width - 1, y + height, BORDER_DEEP);
     }
 
     /**

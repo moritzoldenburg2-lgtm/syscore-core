@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "syscore:graphite_dust",
+    "G": "#c:dusts/carbon",
     "P": "minecraft:paper",
-    "W": "syscore:copper_wire"
+    "W": "#c:wires/copper"
   },
   "pattern": [
     " P ",

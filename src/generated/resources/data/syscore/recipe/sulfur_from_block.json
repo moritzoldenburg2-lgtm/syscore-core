@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:sulfur_block"
+    "#c:storage_blocks/sulfur"
   ],
   "result": {
     "count": 9,

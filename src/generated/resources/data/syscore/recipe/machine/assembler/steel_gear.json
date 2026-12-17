@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:steel_plate"
+      "tag": "c:plates/steel"
     },
     {
       "amount": 1,
-      "id": "syscore:steel_rod"
+      "tag": "c:rods/steel"
     }
   ],
   "item_outputs": [

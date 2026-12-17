@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:tantalum_dust"
+      "tag": "c:dusts/tantalum"
     },
     {
       "amount": 1,
-      "id": "syscore:carbon_electrode"
+      "tag": "c:electrodes/carbon"
     }
   ],
   "item_outputs": [

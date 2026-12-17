@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "syscore:brass_gear",
+    "G": "#c:gears/brass",
     "H": "syscore:rubber_hose",
     "M": "syscore:motor_mv",
     "O": "syscore:rubber_ring",
-    "P": "syscore:steel_plate"
+    "P": "#c:plates/steel"
   },
   "pattern": [
     "OPO",

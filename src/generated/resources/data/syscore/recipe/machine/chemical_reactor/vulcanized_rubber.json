@@ -14,7 +14,7 @@
     },
     {
       "amount": 1,
-      "id": "syscore:sulfur_dust"
+      "tag": "c:dusts/sulfur"
     }
   ],
   "machine": "chemical_reactor",

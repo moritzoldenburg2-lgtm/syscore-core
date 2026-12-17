@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_antimony"
+      "tag": "c:raw_materials/antimony"
     }
   ],
   "item_outputs": [

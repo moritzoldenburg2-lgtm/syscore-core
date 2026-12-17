@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "cinnabar"
+    }
+  ],
   "type": "neoforge:add_features",
   "biomes": "#syscore:has_ore/ore_cinnabar_hydrothermal",
   "features": "syscore:ore_cinnabar_hydrothermal",

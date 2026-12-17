@@ -4,9 +4,9 @@
   "ingredients": [
     "minecraft:clay_ball",
     "minecraft:clay_ball",
-    "syscore:graphite_dust",
+    "#c:dusts/carbon",
     "minecraft:blaze_powder",
-    "syscore:quartz_dust"
+    "#c:dusts/quartz"
   ],
   "result": {
     "count": 2,

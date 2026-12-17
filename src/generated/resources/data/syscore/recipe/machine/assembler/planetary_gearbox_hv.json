@@ -8,15 +8,15 @@
     },
     {
       "amount": 2,
-      "id": "syscore:titanium_gear"
+      "tag": "c:gears/titanium"
     },
     {
       "amount": 2,
-      "id": "syscore:cobalt_small_gear"
+      "tag": "c:small_gears/cobalt"
     },
     {
       "amount": 2,
-      "id": "syscore:tungsten_rod"
+      "tag": "c:rods/tungsten"
     },
     {
       "amount": 4,

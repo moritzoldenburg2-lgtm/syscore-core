@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_gold"
+      "tag": "c:fluids/molten_gold"
     }
   ],
   "item_outputs": [

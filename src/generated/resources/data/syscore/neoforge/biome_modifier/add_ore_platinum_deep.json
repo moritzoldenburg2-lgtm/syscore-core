@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "platinum"
+    }
+  ],
   "type": "neoforge:add_features",
   "biomes": "#syscore:has_ore/ore_platinum_deep",
   "features": "syscore:ore_platinum_deep",

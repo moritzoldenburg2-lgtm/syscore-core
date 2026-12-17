@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:nickel_block"
+    "#c:storage_blocks/nickel"
   ],
   "result": {
     "count": 9,

@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/root",
+  "criteria": {
+    "has_rubber_droplet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:rubber_droplet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.rubber_tapping.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:rubber_droplet"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.rubber_tapping.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_rubber_droplet"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

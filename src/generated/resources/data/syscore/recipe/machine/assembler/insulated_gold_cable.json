@@ -4,13 +4,13 @@
   "fluid_inputs": [
     {
       "amount": 72,
-      "id": "syscore:molten_vulcanized_rubber"
+      "tag": "c:fluids/molten_vulcanized_rubber"
     }
   ],
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:gold_wire"
+      "tag": "c:wires/gold"
     }
   ],
   "item_outputs": [

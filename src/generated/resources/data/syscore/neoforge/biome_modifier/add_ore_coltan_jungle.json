@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "coltan"
+    }
+  ],
   "type": "neoforge:add_features",
   "biomes": "#syscore:has_ore/ore_coltan_jungle",
   "features": "syscore:ore_coltan_jungle",

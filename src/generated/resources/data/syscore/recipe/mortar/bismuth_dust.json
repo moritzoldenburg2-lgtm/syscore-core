@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:bismuth_ingot",
+    "#c:ingots/bismuth",
     "#c:tools/mortars"
   ],
   "result": {

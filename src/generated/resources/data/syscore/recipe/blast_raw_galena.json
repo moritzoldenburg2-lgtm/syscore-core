@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.7,
-  "ingredient": "syscore:raw_galena",
+  "ingredient": "#c:raw_materials/galena",
   "result": {
     "id": "syscore:lead_ingot"
   }

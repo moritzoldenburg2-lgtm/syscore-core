@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:bismuth_nugget"
+    "#": "#c:nuggets/bismuth"
   },
   "pattern": [
     "###",

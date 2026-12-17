@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:tin_ingot"
+    "#": "#c:ingots/tin"
   },
   "pattern": [
     "###",

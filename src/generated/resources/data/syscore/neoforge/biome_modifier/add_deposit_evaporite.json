@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "evaporite"
+    }
+  ],
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "syscore:deposit_evaporite",
+  "step": "underground_ores"
+}

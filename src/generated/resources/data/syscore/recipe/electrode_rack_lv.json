@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:bronze_plate",
+    "B": "#c:plates/bronze",
     "C": "syscore:insulated_silver_cable",
     "E": "syscore:carbon_electrode",
     "O": "syscore:rubber_ring"

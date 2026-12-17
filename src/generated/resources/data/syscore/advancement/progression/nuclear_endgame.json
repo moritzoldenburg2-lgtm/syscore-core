@@ -1,0 +1,49 @@
+{
+  "parent": "syscore:progression/cryogenic_engineering",
+  "criteria": {
+    "has_nuclear_cell": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:nuclear_cell"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_plutonium_pellet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:plutonium_pellet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.nuclear_endgame.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:nuclear_cell"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.nuclear_endgame.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_nuclear_cell"
+    ],
+    [
+      "has_plutonium_pellet"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

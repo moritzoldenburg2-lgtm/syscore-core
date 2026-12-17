@@ -29,6 +29,14 @@ sourceSets.main.resources {
 repositories {
     maven { url = 'https://maven-central.storage-download.googleapis.com/maven2' }
     maven { url = 'https://maven.blamejared.com/' }
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://api.modrinth.com/maven' }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
     mavenCentral()
 }
 
@@ -115,6 +123,10 @@ configurations {
 dependencies {
     compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     localRuntime 'mezz.jei:jei-26.1.2-neoforge:29.54.0.123'
+
+    // Strictly optional Modpack soft-integrations (zero runtime dependency when absent)
+    compileOnly 'maven.modrinth:jade:26.1.12+neoforge'
+    compileOnly 'maven.modrinth:curios:15.0.1+26.1.2'
 
     testImplementation 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'

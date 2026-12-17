@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:raw_platinum"
+    "#": "#c:raw_materials/platinum"
   },
   "pattern": [
     "###",

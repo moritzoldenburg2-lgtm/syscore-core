@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:platinum_ingot"
+    "#c:ingots/platinum"
   ],
   "result": {
     "count": 9,

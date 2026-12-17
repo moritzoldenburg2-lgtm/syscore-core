@@ -4,13 +4,13 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "id": "syscore:sulfuric_acid"
+      "tag": "c:fluids/sulfuric_acid"
     }
   ],
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:wolframite_dust"
+      "tag": "c:dusts/wolframite"
     }
   ],
   "item_outputs": [

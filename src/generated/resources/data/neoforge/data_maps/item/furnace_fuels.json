@@ -1,0 +1,13 @@
+{
+  "values": {
+    "#syscore:rubber_logs": {
+      "burn_time": 300
+    },
+    "syscore:rubber_planks": {
+      "burn_time": 300
+    },
+    "syscore:rubber_sapling": {
+      "burn_time": 100
+    }
+  }
+}

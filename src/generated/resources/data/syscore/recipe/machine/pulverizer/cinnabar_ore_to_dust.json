@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:cinnabar_ore"
+      "tag": "c:ores/cinnabar"
     }
   ],
   "item_outputs": [

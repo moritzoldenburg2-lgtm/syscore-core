@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:raw_platinum_block"
+    "#c:storage_blocks/raw_platinum"
   ],
   "result": {
     "count": 9,

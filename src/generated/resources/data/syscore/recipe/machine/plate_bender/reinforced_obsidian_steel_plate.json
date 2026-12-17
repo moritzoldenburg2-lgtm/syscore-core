@@ -8,11 +8,11 @@
     },
     {
       "amount": 2,
-      "id": "syscore:obsidian_dust"
+      "tag": "c:dusts/obsidian"
     },
     {
       "amount": 4,
-      "id": "syscore:steel_screw"
+      "tag": "c:screws/steel"
     }
   ],
   "item_outputs": [

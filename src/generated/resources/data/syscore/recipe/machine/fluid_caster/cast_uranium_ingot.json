@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_uranium"
+      "tag": "c:fluids/molten_uranium"
     }
   ],
   "item_outputs": [

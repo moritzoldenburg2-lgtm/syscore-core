@@ -5,7 +5,7 @@
     "syscore:raw_rubber_dust",
     "syscore:raw_rubber_dust",
     "syscore:raw_rubber_dust",
-    "syscore:sulfur_dust"
+    "#c:dusts/sulfur"
   ],
   "result": {
     "count": 1,

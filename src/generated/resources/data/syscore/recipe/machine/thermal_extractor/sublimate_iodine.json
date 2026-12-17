@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:iodine"
+      "tag": "c:gems/iodine"
     }
   ],
   "machine": "thermal_extractor",

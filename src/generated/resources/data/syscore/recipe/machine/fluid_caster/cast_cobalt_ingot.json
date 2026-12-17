@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_cobalt"
+      "tag": "c:fluids/molten_cobalt"
     }
   ],
   "item_outputs": [

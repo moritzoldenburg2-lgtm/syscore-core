@@ -108,6 +108,18 @@ public class NetworkTesterItem extends Item {
         if (be instanceof CreativePowerSourceBlockEntity creative) {
             return creative.buildStatusMessage();
         }
+        if (be instanceof de.mts.syscore.platform.blockentity.CoalAlternatorBlockEntity alt) {
+            return alt.buildStatusMessage();
+        }
+        if (be instanceof de.mts.syscore.platform.blockentity.FeAcInverterBlockEntity inv) {
+            return inv.buildStatusMessage();
+        }
+        if (be instanceof de.mts.syscore.platform.blockentity.WaterPumpBlockEntity pump) {
+            return pump.buildStatusMessage();
+        }
+        if (be instanceof de.mts.syscore.platform.blockentity.BasicNetworkSwitchBlockEntity sw) {
+            return sw.buildStatusMessage();
+        }
         if (be instanceof BasicFluidTankBlockEntity tank) {
             return tank.buildStatusMessage();
         }

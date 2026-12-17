@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "id": "syscore:chlorine_gas"
+      "tag": "c:gases/chlorine"
     }
   ],
   "fluid_outputs": [

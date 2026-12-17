@@ -3,8 +3,8 @@
   "category": "misc",
   "ingredients": [
     "syscore:phenolic_board",
-    "syscore:red_alloy_foil",
-    "syscore:red_alloy_foil",
+    "#c:foils/red_alloy",
+    "#c:foils/red_alloy",
     "syscore:dielectric_compound",
     "syscore:rubber_droplet"
   ],

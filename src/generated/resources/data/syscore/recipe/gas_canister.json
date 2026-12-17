@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:brass_bolt",
-    "G": "minecraft:glass_pane",
+    "B": "#c:bolts/brass",
+    "G": "#c:glass_panes",
     "O": "syscore:rubber_ring",
-    "P": "syscore:steel_plate"
+    "P": "#c:plates/steel"
   },
   "pattern": [
     "BO ",

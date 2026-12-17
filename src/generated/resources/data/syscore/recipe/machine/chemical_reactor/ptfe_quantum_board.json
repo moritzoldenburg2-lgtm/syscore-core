@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 288,
-      "id": "syscore:molten_ptfe"
+      "tag": "c:fluids/molten_ptfe"
     }
   ],
   "item_inputs": [
@@ -14,7 +14,7 @@
     },
     {
       "amount": 2,
-      "id": "syscore:platinum_foil"
+      "tag": "c:foils/platinum"
     }
   ],
   "item_outputs": [

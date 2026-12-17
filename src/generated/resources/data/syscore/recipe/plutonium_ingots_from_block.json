@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:plutonium_block"
+    "#c:storage_blocks/plutonium"
   ],
   "result": {
     "count": 9,

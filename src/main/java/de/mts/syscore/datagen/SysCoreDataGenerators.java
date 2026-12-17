@@ -54,6 +54,8 @@ public final class SysCoreDataGenerators {
     private static final List<String> NEW_SURVIVAL_CORE_BLOCKS = List.of(
             "power_cable_230v", "cable_tray",
             "basic_fluid_tank",
+            "water_pump", "basic_network_switch",
+            "coal_alternator_230v", "fe_ac_inverter",
             "wood_extractor",
             "arc_smelter", "fluid_caster", "electrolyzer",
             "chemical_reactor", "cryo_separator", "nuclear_cell"
@@ -62,6 +64,8 @@ public final class SysCoreDataGenerators {
     private static final List<String> CORE_MACHINE_BLOCKS = List.of(
             "power_cable_230v", "copper_data_cable", "basic_fluid_pipe", "cable_tray",
             "basic_fluid_tank",
+            "water_pump", "basic_network_switch",
+            "coal_alternator_230v", "fe_ac_inverter",
             "crusher", "plate_bender", "wiremill", "electric_furnace", "assembler",
             "wood_extractor",
             "arc_smelter", "fluid_caster", "electrolyzer", "chemical_reactor", "cryo_separator", "nuclear_cell",
@@ -77,6 +81,8 @@ public final class SysCoreDataGenerators {
         event.addProvider(new WorldgenProvider(output));
         event.addProvider(new LootTablesProvider(output));
         event.addProvider(new TagsDataProvider(output));
+        event.addProvider(new DataMapsProvider(output));
+        event.addProvider(new AdvancementProvider(output));
         event.addProvider(new ElementRecipeProvider(output));
         event.addProvider(new LocalizationProvider(output));
     }
@@ -459,68 +465,66 @@ public final class SysCoreDataGenerators {
         public CompletableFuture<?> run(CachedOutput cache) {
             List<CompletableFuture<?>> futures = new ArrayList<>();
             Set<String> registeredModifierFeatures = new LinkedHashSet<>();
-            Set<String> sortedNativeFeatures = new TreeSet<>();
 
+            // All 7 Native Elemental Ores -> individual per-ore Overworld & Boost BiomeModifiers gated by syscore:worldgen_enabled
             for (OreMaterial ore : OreMaterial.values()) {
                 OreMaterial.WorldgenRule base = ore.baseWorldgen();
                 futures.add(saveConfiguredOreFeature(cache, base.featureId(), ore, base.veinSize(), base.airDiscardChance()));
                 futures.add(savePlacedOreFeature(cache, base.featureId(), base.countPerChunk(), base.distribution(), base.minY(), base.maxY()));
                 String baseId = "syscore:" + base.featureId();
                 registerUniqueModifierFeature(registeredModifierFeatures, baseId);
-                sortedNativeFeatures.add(baseId);
+                futures.add(saveBaseOverworldBiomeModifier(cache, base.featureId(), ore.oreId()));
 
                 for (OreMaterial.BiomeBoostRule boost : ore.biomeBoosts()) {
                     futures.add(saveConfiguredOreFeature(cache, boost.featureId(), ore, boost.veinSize(), boost.airDiscardChance()));
                     futures.add(savePlacedOreFeature(cache, boost.featureId(), boost.countPerChunk(), boost.distribution(), boost.minY(), boost.maxY()));
                     registerUniqueModifierFeature(registeredModifierFeatures, "syscore:" + boost.featureId());
-                    emitBoostBiomeModifierAndTag(cache, futures, boost);
+                    emitBoostBiomeModifierAndTag(cache, futures, boost, ore.oreId());
                 }
             }
 
-            // Master Overworld BiomeModifier for all 7 Native Elemental Ores (deterministically sorted)
-            JsonArray overworldFeatures = new JsonArray();
-            sortedNativeFeatures.forEach(overworldFeatures::add);
-            JsonObject overworldBm = new JsonObject();
-            overworldBm.addProperty("type", "neoforge:add_features");
-            overworldBm.addProperty("biomes", "#minecraft:is_overworld");
-            overworldBm.add("features", overworldFeatures);
-            overworldBm.addProperty("step", "underground_ores");
-            futures.add(DataProvider.saveStable(cache, overworldBm,
-                    root.resolve("data/syscore/neoforge/biome_modifier/add_native_overworld_ores.json")));
-
-            // Pillar 1: All 13 Compound Mineral Ores + 1 Evaporite Deposit + Biome Boosts
-            Set<String> sortedCompoundFeatures = new TreeSet<>();
+            // Pillar 1: All 13 Compound Mineral Ores + 1 Evaporite Deposit + Biome Boosts gated by syscore:worldgen_enabled
             for (CompoundMineral min : CompoundMineral.values()) {
                 OreMaterial.WorldgenRule base = min.baseWorldgen();
                 futures.add(saveConfiguredCompoundFeature(cache, base.featureId(), min, base.veinSize(), base.airDiscardChance()));
                 futures.add(savePlacedOreFeature(cache, base.featureId(), base.countPerChunk(), base.distribution(), base.minY(), base.maxY()));
                 String baseId = "syscore:" + base.featureId();
                 registerUniqueModifierFeature(registeredModifierFeatures, baseId);
-                sortedCompoundFeatures.add(baseId);
+                futures.add(saveBaseOverworldBiomeModifier(cache, base.featureId(), min.mineralId()));
 
                 for (OreMaterial.BiomeBoostRule boost : min.biomeBoosts()) {
                     futures.add(saveConfiguredCompoundFeature(cache, boost.featureId(), min, boost.veinSize(), boost.airDiscardChance()));
                     futures.add(savePlacedOreFeature(cache, boost.featureId(), boost.countPerChunk(), boost.distribution(), boost.minY(), boost.maxY()));
                     registerUniqueModifierFeature(registeredModifierFeatures, "syscore:" + boost.featureId());
-                    emitBoostBiomeModifierAndTag(cache, futures, boost);
+                    emitBoostBiomeModifierAndTag(cache, futures, boost, min.mineralId());
                 }
             }
 
-            JsonArray compoundOverworldFeatures = new JsonArray();
-            sortedCompoundFeatures.forEach(compoundOverworldFeatures::add);
-            JsonObject compoundBm = new JsonObject();
-            compoundBm.addProperty("type", "neoforge:add_features");
-            compoundBm.addProperty("biomes", "#minecraft:is_overworld");
-            compoundBm.add("features", compoundOverworldFeatures);
-            compoundBm.addProperty("step", "underground_ores");
-            futures.add(DataProvider.saveStable(cache, compoundBm,
-                    root.resolve("data/syscore/neoforge/biome_modifier/add_compound_overworld_ores.json")));
-
-            // Rubber Tree Vegetal Decoration Worldgen (deduplicated biome tag -> zero FeatureSorter cycles!)
+            // Rubber Tree Vegetal Decoration Worldgen (deduplicated biome tag + syscore:worldgen_enabled condition)
             registerUniqueModifierFeature(registeredModifierFeatures, "syscore:rubber_trees");
             emitRubberTreeWorldgen(cache, futures);
 
             return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+        }
+
+        private static JsonArray buildWorldgenCondition(String configKey) {
+            JsonArray conds = new JsonArray();
+            JsonObject c = new JsonObject();
+            c.addProperty("type", "syscore:worldgen_enabled");
+            c.addProperty("feature", configKey);
+            conds.add(c);
+            return conds;
+        }
+
+        private CompletableFuture<?> saveBaseOverworldBiomeModifier(CachedOutput cache, String featureId, String configKey) {
+            JsonObject bm = new JsonObject();
+            bm.add("neoforge:conditions", buildWorldgenCondition(configKey));
+            bm.addProperty("type", "neoforge:add_features");
+            bm.addProperty("biomes", "#minecraft:is_overworld");
+            bm.addProperty("features", "syscore:" + featureId);
+            bm.addProperty("step", "underground_ores");
+            return DataProvider.saveStable(cache, bm,
+                    root.resolve("data/syscore/neoforge/biome_modifier/add_" + featureId + ".json"));
         }
 
         private void emitRubberTreeWorldgen(CachedOutput cache, List<CompletableFuture<?>> futures) {
@@ -662,6 +666,7 @@ public final class SysCoreDataGenerators {
                     root.resolve("data/syscore/tags/worldgen/biome/has_rubber_trees.json")));
 
             JsonObject bm = new JsonObject();
+            bm.add("neoforge:conditions", buildWorldgenCondition("rubber_tree"));
             bm.addProperty("type", "neoforge:add_features");
             bm.addProperty("biomes", "#syscore:has_rubber_trees");
             bm.addProperty("features", "syscore:rubber_trees");
@@ -683,7 +688,7 @@ public final class SysCoreDataGenerators {
          * and {@code minecraft:meadow}), the {@code PlacedFeature} is injected at most once per biome.
          */
         private void emitBoostBiomeModifierAndTag(
-                CachedOutput cache, List<CompletableFuture<?>> futures, OreMaterial.BiomeBoostRule boost
+                CachedOutput cache, List<CompletableFuture<?>> futures, OreMaterial.BiomeBoostRule boost, String configKey
         ) {
             Set<String> sortedSelectors = new TreeSet<>(boost.biomeSelectors());
             JsonArray tagValues = new JsonArray();
@@ -695,6 +700,7 @@ public final class SysCoreDataGenerators {
                     root.resolve("data/syscore/tags/worldgen/biome/has_ore/" + boost.featureId() + ".json")));
 
             JsonObject bm = new JsonObject();
+            bm.add("neoforge:conditions", buildWorldgenCondition(configKey));
             bm.addProperty("type", "neoforge:add_features");
             bm.addProperty("biomes", "#syscore:has_ore/" + boost.featureId());
             bm.addProperty("features", "syscore:" + boost.featureId());
@@ -991,10 +997,15 @@ public final class SysCoreDataGenerators {
             JsonObject surv = new JsonObject();
             surv.addProperty("condition", "minecraft:survives_explosion");
             sapConds.add(surv);
-            JsonObject chance = new JsonObject();
-            chance.addProperty("condition", "minecraft:random_chance");
-            chance.addProperty("chance", 0.08);
-            sapConds.add(chance);
+            JsonObject sapBonus = new JsonObject();
+            sapBonus.addProperty("condition", "minecraft:table_bonus");
+            sapBonus.addProperty("enchantment", "minecraft:fortune");
+            JsonArray sapChances = new JsonArray();
+            for (double c : new double[]{0.05, 0.0625, 0.083333336, 0.1}) {
+                sapChances.add(c);
+            }
+            sapBonus.add("chances", sapChances);
+            sapConds.add(sapBonus);
             sapChild.add("conditions", sapConds);
 
             JsonObject alt = new JsonObject();
@@ -1004,15 +1015,61 @@ public final class SysCoreDataGenerators {
             children.add(sapChild);
             alt.add("children", children);
 
-            JsonObject pool = new JsonObject();
-            pool.addProperty("rolls", 1.0);
-            pool.addProperty("bonus_rolls", 0.0);
-            JsonArray entries = new JsonArray();
-            entries.add(alt);
-            pool.add("entries", entries);
+            JsonObject pool1 = new JsonObject();
+            pool1.addProperty("rolls", 1.0);
+            pool1.addProperty("bonus_rolls", 0.0);
+            JsonArray entries1 = new JsonArray();
+            entries1.add(alt);
+            pool1.add("entries", entries1);
+
+            // Pool 2: 2% stick drop (1..2 sticks, Fortune-scaled) when not harvested with Shears or Silk Touch
+            JsonObject pool2 = new JsonObject();
+            pool2.addProperty("rolls", 1.0);
+            pool2.addProperty("bonus_rolls", 0.0);
+            JsonArray p2Conds = new JsonArray();
+            JsonObject notLeafHarvest = new JsonObject();
+            notLeafHarvest.addProperty("condition", "minecraft:inverted");
+            notLeafHarvest.add("term", anyOf.deepCopy());
+            p2Conds.add(notLeafHarvest);
+            pool2.add("conditions", p2Conds);
+
+            JsonObject stickEntry = new JsonObject();
+            stickEntry.addProperty("type", "minecraft:item");
+            stickEntry.addProperty("name", "minecraft:stick");
+            JsonArray stickConds = new JsonArray();
+            JsonObject stickBonus = new JsonObject();
+            stickBonus.addProperty("condition", "minecraft:table_bonus");
+            stickBonus.addProperty("enchantment", "minecraft:fortune");
+            JsonArray stickChances = new JsonArray();
+            for (double c : new double[]{0.02, 0.022222223, 0.025, 0.033333335, 0.1}) {
+                stickChances.add(c);
+            }
+            stickBonus.add("chances", stickChances);
+            stickConds.add(stickBonus);
+            stickEntry.add("conditions", stickConds);
+
+            JsonArray stickFuncs = new JsonArray();
+            JsonObject setCount = new JsonObject();
+            setCount.addProperty("function", "minecraft:set_count");
+            setCount.addProperty("add", false);
+            JsonObject count = new JsonObject();
+            count.addProperty("type", "minecraft:uniform");
+            count.addProperty("min", 1.0);
+            count.addProperty("max", 2.0);
+            setCount.add("count", count);
+            stickFuncs.add(setCount);
+            JsonObject decay = new JsonObject();
+            decay.addProperty("function", "minecraft:explosion_decay");
+            stickFuncs.add(decay);
+            stickEntry.add("functions", stickFuncs);
+
+            JsonArray entries2 = new JsonArray();
+            entries2.add(stickEntry);
+            pool2.add("entries", entries2);
 
             JsonArray pools = new JsonArray();
-            pools.add(pool);
+            pools.add(pool1);
+            pools.add(pool2);
             lt.add("pools", pools);
             lt.addProperty("random_sequence", "syscore:blocks/rubber_leaves");
             return DataProvider.saveStable(cache, lt, root.resolve("data/syscore/loot_table/blocks/rubber_leaves.json"));
@@ -1506,6 +1563,24 @@ public final class SysCoreDataGenerators {
             addTag(blockTags, "syscore:mineable/paxe", "#minecraft:mineable/pickaxe");
             addTag(blockTags, "syscore:mineable/paxe", "#minecraft:mineable/axe");
 
+            // Vanilla c: common helper tags (ensures standalone & headless DAG / catalog tag resolution)
+            addTag(itemTags, "c:cobblestones", "minecraft:cobblestone");
+            addTag(itemTags, "c:cobblestones", "minecraft:cobbled_deepslate");
+            addTag(itemTags, "c:gems", "minecraft:lapis_lazuli");
+            addTag(itemTags, "c:gems/lapis", "minecraft:lapis_lazuli");
+            addTag(itemTags, "c:gems", "minecraft:quartz");
+            addTag(itemTags, "c:gems/quartz", "minecraft:quartz");
+            addTag(itemTags, "c:glass_blocks", "minecraft:glass");
+            addTag(itemTags, "c:glass_panes", "minecraft:glass_pane");
+            addTag(itemTags, "c:rods", "minecraft:stick");
+            addTag(itemTags, "c:rods/wooden", "minecraft:stick");
+            addTag(itemTags, "c:tools/shear", "minecraft:shears");
+            addTag(fluidTags, "c:fluids", "minecraft:water");
+            addTag(fluidTags, "c:fluids/water", "minecraft:water");
+
+            // Curios soft-integration tag (passive when Curios is not installed)
+            addTag(itemTags, "curios:head", "syscore:ar_goggles");
+
             saveTagGroup(cache, blockTags, "block", futures);
             saveTagGroup(cache, itemTags, "item", futures);
             saveTagGroup(cache, fluidTags, "fluid", futures);
@@ -1581,6 +1656,14 @@ public final class SysCoreDataGenerators {
                 }
 
                 @Override
+                public CompletableFuture<?> shapedConditional(
+                        CachedOutput c, String name, List<String> pattern, Map<String, String> keys,
+                        String resultId, int count, String conditionType
+                ) {
+                    return saveShapedConditional(c, name, pattern, keys, resultId, count, conditionType);
+                }
+
+                @Override
                 public CompletableFuture<?> shapeless(CachedOutput c, String name, List<String> ingredients, String resultId, int count) {
                     return saveShapeless(c, name, ingredients, resultId, count);
                 }
@@ -1601,42 +1684,38 @@ public final class SysCoreDataGenerators {
                 }
 
                 @Override
-                public JsonObject entry(String id, int amount) {
-                    return ElementRecipeProvider.entry(id, amount);
+                public JsonObject entry(String idOrTag, int amount) {
+                    return ElementRecipeProvider.entry(idOrTag, amount);
                 }
             });
 
-            // 1. Native Elemental Ore Smelting & Blasting (Strictly FURNACE-tier only — BLAST_ONLY & ARC_FURNACE shortcuts closed!)
+            // 1. Native Elemental Ore Smelting & Blasting via #c:ores/<oreId> (Strictly FURNACE-tier only — BLAST_ONLY & ARC_FURNACE shortcuts closed!)
             for (OreMaterial ore : OreMaterial.values()) {
                 String outId = ElementRegistry.resolveItemId(ore.element(), ore.smeltedForm());
                 SmeltingTier tier = ore.element().smeltingTier();
                 boolean allowFurnace = tier == SmeltingTier.FURNACE || !ore.isMetallic();
                 boolean allowBlast = allowFurnace;
+                String primaryOreBlock = ore.hasStoneOre() ? ore.stoneBlockId() : ore.deepslateBlockId();
+                String oreTag = "#c:ores/" + ore.oreId();
 
-                List<String> oreInputs = new ArrayList<>();
-                if (ore.hasStoneOre()) oreInputs.add(ore.stoneBlockId());
-                if (ore.hasDeepslateOre()) oreInputs.add(ore.deepslateBlockId());
-
-                for (String oreBlock : oreInputs) {
-                    if (allowFurnace) {
-                        futures.add(saveCooking(cache, "smelt_" + oreBlock, "minecraft:smelting",
-                                "syscore:" + oreBlock, outId, ore.smeltXp(), 200));
-                    }
-                    if (allowBlast) {
-                        futures.add(saveCooking(cache, "blast_" + oreBlock, "minecraft:blasting",
-                                "syscore:" + oreBlock, outId, ore.smeltXp(), 100));
-                    }
-                    // Machine Rule 1a: Pulverizer 1x ORE -> 2x DUST (2000 FE, 100t)
-                    if (ore.element().has(ElementForm.DUST)) {
-                        String dustId = ElementRegistry.resolveItemId(ore.element(), ElementForm.DUST);
-                        futures.add(saveMachineRecipe(cache, "pulverizer/" + oreBlock + "_to_dust", "pulverizer",
-                                List.of(entry("syscore:" + oreBlock, 1)), List.of(),
-                                List.of(entry(dustId, 2)), List.of(), 2000, 100));
-                    }
+                if (allowFurnace) {
+                    futures.add(saveCooking(cache, "smelt_" + primaryOreBlock, "minecraft:smelting",
+                            oreTag, outId, ore.smeltXp(), 200));
+                }
+                if (allowBlast) {
+                    futures.add(saveCooking(cache, "blast_" + primaryOreBlock, "minecraft:blasting",
+                            oreTag, outId, ore.smeltXp(), 100));
+                }
+                // Machine Rule 1a: Pulverizer 1x #c:ores/<oreId> -> 2x DUST (2000 FE, 100t)
+                if (ore.element().has(ElementForm.DUST)) {
+                    String dustId = ElementRegistry.resolveItemId(ore.element(), ElementForm.DUST);
+                    futures.add(saveMachineRecipe(cache, "pulverizer/" + primaryOreBlock + "_to_dust", "pulverizer",
+                            List.of(entry(oreTag, 1)), List.of(),
+                            List.of(entry(dustId, 2)), List.of(), 2000, 100));
                 }
             }
 
-            // 2. Iterative 51-Element Compression, Vanilla Smelting/Blasting & All 19 Machine Rules
+            // 2. Iterative 51-Element Compression, Vanilla Smelting/Blasting & All 19 Machine Rules (#c: tag inputs -> syscore:* outputs)
             for (ChemicalElement el : ChemicalElement.values()) {
                 String eid = el.id();
 
@@ -1650,7 +1729,7 @@ public final class SysCoreDataGenerators {
                             cName + "_block_from_" + cName, cName + "_from_block");
                 }
 
-                // Vanilla Smelting / Blasting for RAW & DUST -> INGOT (Strictly FURNACE tier only! BLAST_ONLY & ARC_FURNACE require machines!)
+                // Vanilla Smelting / Blasting for #c:raw_materials & #c:dusts -> INGOT (Strictly FURNACE tier only!)
                 if (el.has(ElementForm.INGOT)) {
                     String ingotId = ElementRegistry.resolveItemId(el, ElementForm.INGOT);
                     SmeltingTier tier = el.smeltingTier();
@@ -1659,30 +1738,30 @@ public final class SysCoreDataGenerators {
                     boolean allowBlast = allowFurnace;
 
                     if (el.has(ElementForm.RAW) && !(el.isVanillaOverride(ElementForm.RAW) && el.isVanillaOverride(ElementForm.INGOT))) {
-                        String rawId = ElementRegistry.resolveItemId(el, ElementForm.RAW);
+                        String rawTag = itemTag(el, ElementForm.RAW);
                         if (allowFurnace) {
-                            futures.add(saveCooking(cache, "smelt_raw_" + eid, "minecraft:smelting", rawId, ingotId, xp, 200));
+                            futures.add(saveCooking(cache, "smelt_raw_" + eid, "minecraft:smelting", rawTag, ingotId, xp, 200));
                         }
                         if (allowBlast) {
-                            futures.add(saveCooking(cache, "blast_raw_" + eid, "minecraft:blasting", rawId, ingotId, xp, 100));
+                            futures.add(saveCooking(cache, "blast_raw_" + eid, "minecraft:blasting", rawTag, ingotId, xp, 100));
                         }
                     }
                     if (el.has(ElementForm.DUST)) {
-                        String dustId = ElementRegistry.resolveItemId(el, ElementForm.DUST);
+                        String dustTag = itemTag(el, ElementForm.DUST);
                         if (allowFurnace) {
-                            futures.add(saveCooking(cache, "smelt_" + eid + "_dust", "minecraft:smelting", dustId, ingotId, xp, 200));
+                            futures.add(saveCooking(cache, "smelt_" + eid + "_dust", "minecraft:smelting", dustTag, ingotId, xp, 200));
                         }
                         if (allowBlast) {
-                            futures.add(saveCooking(cache, "blast_" + eid + "_dust", "minecraft:blasting", dustId, ingotId, xp, 100));
+                            futures.add(saveCooking(cache, "blast_" + eid + "_dust", "minecraft:blasting", dustTag, ingotId, xp, 100));
                         }
                     }
                 }
 
                 // --- Data-Driven Machine Processing Matrix (19 Rules) ---
-                // Rule 1b: Pulverizer (DUST + RAW): 3x RAW -> 4x DUST (2000 FE, 100t)
+                // Rule 1b: Pulverizer (DUST + RAW): 3x #c:raw_materials/<eid> -> 4x DUST (2000 FE, 100t)
                 if (el.has(ElementForm.DUST) && el.has(ElementForm.RAW)) {
                     futures.add(saveMachineRecipe(cache, "pulverizer/raw_" + eid + "_to_dust", "pulverizer",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.RAW), 3)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.RAW), 3)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.DUST), 4)), List.of(), 2000, 100));
                 }
 
@@ -1693,14 +1772,14 @@ public final class SysCoreDataGenerators {
                         if (el.has(srcForm)) {
                             futures.add(saveMachineRecipe(cache,
                                     "pulverizer/" + eid + "_" + srcForm.name().toLowerCase() + "_to_dust", "pulverizer",
-                                    List.of(entry(ElementRegistry.resolveItemId(el, srcForm), 1)), List.of(),
+                                    List.of(entry(itemTag(el, srcForm), 1)), List.of(),
                                     List.of(entry(dustId, 1)), List.of(), 1200, 60));
                         }
                     }
                     if (el.has(ElementForm.PELLET)) {
                         futures.add(saveMachineRecipe(cache,
                                 "pulverizer/" + eid + "_pellet_to_dust", "pulverizer",
-                                List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.PELLET), 2)), List.of(),
+                                List.of(entry(itemTag(el, ElementForm.PELLET), 2)), List.of(),
                                 List.of(entry(dustId, 1)), List.of(), 1200, 60));
                     }
                 }
@@ -1708,47 +1787,48 @@ public final class SysCoreDataGenerators {
                 // Rule 3: Induction Smelter / Arc (MOLTEN + INGOT/DUST): 1x -> 144 mB MOLTEN (energy scales with meltingPointK)
                 if (el.has(ElementForm.MOLTEN)) {
                     String moltenId = ElementRegistry.resolveFluidId(el, ElementForm.MOLTEN);
+                    String moltenTag = fluidOrGasTag(el, ElementForm.MOLTEN);
                     int meltFe = Math.max(1200, el.phaseTransitionK() * 2);
                     String smelterMachine = el.smeltingTier() == SmeltingTier.ARC_FURNACE ? "arc_furnace" : "induction_smelter";
                     for (ElementForm srcForm : List.of(ElementForm.INGOT, ElementForm.DUST)) {
                         if (el.has(srcForm)) {
                             futures.add(saveMachineRecipe(cache,
                                     smelterMachine + "/melt_" + eid + "_" + srcForm.name().toLowerCase(), smelterMachine,
-                                    List.of(entry(ElementRegistry.resolveItemId(el, srcForm), 1)), List.of(),
+                                    List.of(entry(itemTag(el, srcForm), 1)), List.of(),
                                     List.of(), List.of(entry(moltenId, FluidUnits.INGOT_MB)), meltFe, 80));
                         }
                     }
 
-                    // Rule 4: Fluid Caster (MOLTEN -> INGOT/PLATE 144 mB, ROD 72 mB, GEAR 576 mB; 800 FE, 40t)
+                    // Rule 4: Fluid Caster (#c:fluids/molten_* -> INGOT/PLATE 144 mB, ROD 72 mB, GEAR 576 mB; 800 FE, 40t)
                     if (el.has(ElementForm.INGOT)) {
                         futures.add(saveMachineRecipe(cache, "fluid_caster/cast_" + eid + "_ingot", "fluid_caster",
-                                List.of(), List.of(entry(moltenId, FluidUnits.INGOT_MB)),
+                                List.of(), List.of(entry(moltenTag, FluidUnits.INGOT_MB)),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.INGOT), 1)), List.of(), 800, 40));
                     }
                     if (el.has(ElementForm.PLATE)) {
                         futures.add(saveMachineRecipe(cache, "fluid_caster/cast_" + eid + "_plate", "fluid_caster",
-                                List.of(), List.of(entry(moltenId, FluidUnits.INGOT_MB)),
+                                List.of(), List.of(entry(moltenTag, FluidUnits.INGOT_MB)),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.PLATE), 1)), List.of(), 800, 40));
                     }
                     if (el.has(ElementForm.ROD)) {
                         futures.add(saveMachineRecipe(cache, "fluid_caster/cast_" + eid + "_rod", "fluid_caster",
-                                List.of(), List.of(entry(moltenId, FluidUnits.INGOT_MB / 2)),
+                                List.of(), List.of(entry(moltenTag, FluidUnits.INGOT_MB / 2)),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.ROD), 1)), List.of(), 800, 40));
                     }
                     if (el.has(ElementForm.GEAR)) {
                         futures.add(saveMachineRecipe(cache, "fluid_caster/cast_" + eid + "_gear", "fluid_caster",
-                                List.of(), List.of(entry(moltenId, FluidUnits.INGOT_MB * 4)),
+                                List.of(), List.of(entry(moltenTag, FluidUnits.INGOT_MB * 4)),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.GEAR), 1)), List.of(), 800, 40));
                     }
                     // Alkali / water-reactive elements without DUST (e.g. Lithium): cast PELLET (72 mB) & ELECTRODE (288 mB) under inert bath
                     if (!el.has(ElementForm.DUST) && el.has(ElementForm.PELLET)) {
                         futures.add(saveMachineRecipe(cache, "fluid_caster/cast_" + eid + "_pellet", "fluid_caster",
-                                List.of(), List.of(entry(moltenId, FluidUnits.INGOT_MB / 2)),
+                                List.of(), List.of(entry(moltenTag, FluidUnits.INGOT_MB / 2)),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.PELLET), 1)), List.of(), 800, 40));
                     }
                     if (!el.has(ElementForm.DUST) && el.has(ElementForm.ELECTRODE)) {
                         futures.add(saveMachineRecipe(cache, "fluid_caster/cast_" + eid + "_electrode", "fluid_caster",
-                                List.of(), List.of(entry(moltenId, FluidUnits.INGOT_MB * 2)),
+                                List.of(), List.of(entry(moltenTag, FluidUnits.INGOT_MB * 2)),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.ELECTRODE), 1)), List.of(), 1200, 60));
                     }
                 }
@@ -1757,56 +1837,56 @@ public final class SysCoreDataGenerators {
                 if (el.smeltingTier() == SmeltingTier.ARC_FURNACE
                         && el.has(ElementForm.DUST) && el.has(ElementForm.INGOT) && !el.has(ElementForm.PELLET)) {
                     futures.add(saveMachineRecipe(cache, "arc_furnace/smelt_" + eid + "_dust", "arc_furnace",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.DUST), 1),
-                                    entry("syscore:carbon_electrode", 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.DUST), 1),
+                                    entry("#c:electrodes/carbon", 1)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.INGOT), 1)), List.of(),
                             Math.max(4000, el.phaseTransitionK() * 2), 140));
                 }
 
-                // Rule 5: Rolling Mill (INGOT + PLATE): 1x INGOT -> 1x PLATE (1600 FE, 80t)
+                // Rule 5: Rolling Mill (INGOT + PLATE): 1x #c:ingots/<eid> -> 1x PLATE (1600 FE, 80t)
                 if (el.has(ElementForm.INGOT) && el.has(ElementForm.PLATE)) {
                     futures.add(saveMachineRecipe(cache, "rolling_mill/" + eid + "_plate", "rolling_mill",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.INGOT), 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.INGOT), 1)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.PLATE), 1)), List.of(), 1600, 80));
                 }
 
-                // Rule 6: Rolling Mill (PLATE + FOIL): 1x PLATE -> 4x FOIL (1200 FE, 60t)
+                // Rule 6: Rolling Mill (PLATE + FOIL): 1x #c:plates/<eid> -> 4x FOIL (1200 FE, 60t)
                 if (el.has(ElementForm.PLATE) && el.has(ElementForm.FOIL)) {
                     futures.add(saveMachineRecipe(cache, "rolling_mill/" + eid + "_foil", "rolling_mill",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.PLATE), 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.PLATE), 1)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.FOIL), 4)), List.of(), 1200, 60));
                 }
 
-                // Rule 7: Metal Former (INGOT + ROD): 1x INGOT -> 2x ROD (1400 FE, 70t)
+                // Rule 7: Metal Former (INGOT + ROD): 1x #c:ingots/<eid> -> 2x ROD (1400 FE, 70t)
                 if (el.has(ElementForm.INGOT) && el.has(ElementForm.ROD)) {
                     futures.add(saveMachineRecipe(cache, "metal_former/" + eid + "_rod", "metal_former",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.INGOT), 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.INGOT), 1)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.ROD), 2)), List.of(), 1400, 70));
                 } else if (!el.has(ElementForm.INGOT) && el.has(ElementForm.PLATE) && el.has(ElementForm.ROD)) {
                     // Nonmetal Carbon rod from Carbon plate
                     futures.add(saveMachineRecipe(cache, "metal_former/" + eid + "_rod", "metal_former",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.PLATE), 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.PLATE), 1)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.ROD), 2)), List.of(), 1400, 70));
                 }
 
-                // Rule 8: Metal Former (ROD -> 4x BOLT / 1x SPRING; 1000 FE, 50t)
+                // Rule 8: Metal Former (#c:rods/<eid> -> 4x BOLT / 1x SPRING; 1000 FE, 50t)
                 if (el.has(ElementForm.ROD) && el.has(ElementForm.BOLT)) {
                     futures.add(saveMachineRecipe(cache, "metal_former/" + eid + "_bolt", "metal_former",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.ROD), 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.ROD), 1)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.BOLT), 4)), List.of(), 1000, 50));
                 }
                 if (el.has(ElementForm.ROD) && el.has(ElementForm.SPRING)) {
                     futures.add(saveMachineRecipe(cache, "metal_former/" + eid + "_spring", "metal_former",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.ROD), 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.ROD), 1)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.SPRING), 1)), List.of(), 1000, 50));
                 }
 
-                // Rule 9: Assembler (4x PLATE + 1x ROD -> 1x GEAR; 2400 FE, 100t)
+                // Rule 9: Assembler (4x #c:plates/<eid> + 1x #c:rods/<eid> -> 1x GEAR; 2400 FE, 100t)
                 if (el.has(ElementForm.PLATE) && el.has(ElementForm.ROD) && el.has(ElementForm.GEAR)) {
                     futures.add(saveMachineRecipe(cache, "assembler/" + eid + "_gear", "assembler",
                             List.of(
-                                    entry(ElementRegistry.resolveItemId(el, ElementForm.PLATE), 4),
-                                    entry(ElementRegistry.resolveItemId(el, ElementForm.ROD), 1)
+                                    entry(itemTag(el, ElementForm.PLATE), 4),
+                                    entry(itemTag(el, ElementForm.ROD), 1)
                             ), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.GEAR), 1)), List.of(), 2400, 100));
                 }
@@ -1816,30 +1896,31 @@ public final class SysCoreDataGenerators {
                 if (wfOpt.isPresent()) {
                     ElementForm wf = wfOpt.get();
                     String wireId = ElementRegistry.resolveItemId(el, wf);
+                    String wireTag = itemTag(el, wf);
                     if (el.has(ElementForm.INGOT)) {
                         futures.add(saveMachineRecipe(cache, "wiremill/" + eid + "_wire", "wiremill",
-                                List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.INGOT), 1)), List.of(),
+                                List.of(entry(itemTag(el, ElementForm.INGOT), 1)), List.of(),
                                 List.of(entry(wireId, 2)), List.of(), 1600, 80));
                     }
                     if (el.has(ElementForm.COIL)) {
                         futures.add(saveMachineRecipe(cache, "coiler/" + eid + "_coil", "coiler",
-                                List.of(entry(wireId, 8), entry("syscore:iron_rod", 1)), List.of(),
+                                List.of(entry(wireTag, 8), entry("#c:rods/iron", 1)), List.of(),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.COIL), 1)), List.of(), 2000, 100));
                     }
                     if (el.has(ElementForm.MESH)) {
                         futures.add(saveMachineRecipe(cache, "weaving_press/" + eid + "_mesh", "weaving_press",
-                                List.of(entry(wireId, 4)), List.of(),
+                                List.of(entry(wireTag, 4)), List.of(),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.MESH), 1)), List.of(), 2000, 80));
                     }
                     if (el.has(ElementForm.CATALYST)) {
                         futures.add(saveMachineRecipe(cache, "weaving_press/" + eid + "_catalyst_mesh", "weaving_press",
-                                List.of(entry(wireId, 4)), List.of(),
+                                List.of(entry(wireTag, 4)), List.of(),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.CATALYST), 1)), List.of(), 2000, 80));
                     }
                 } else if (el.has(ElementForm.MESH) && el.has(ElementForm.ROD)) {
-                    // Iron mesh from 4x iron_rod when element uses rods instead of power wire
+                    // Iron mesh from 4x #c:rods/iron when element uses rods instead of power wire
                     futures.add(saveMachineRecipe(cache, "weaving_press/" + eid + "_mesh", "weaving_press",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.ROD), 4)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.ROD), 4)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.MESH), 1)), List.of(), 2000, 80));
                 }
 
@@ -1847,11 +1928,11 @@ public final class SysCoreDataGenerators {
                 if (el.has(ElementForm.DUST) && el.has(ElementForm.PELLET)) {
                     String pelletId = ElementRegistry.resolveItemId(el, ElementForm.PELLET);
                     futures.add(saveMachineRecipe(cache, "compactor/" + eid + "_pellet", "compactor",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.DUST), 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.DUST), 1)), List.of(),
                             List.of(entry(pelletId, 2)), List.of(), 1800, 90));
                     if (el.smeltingTier() == SmeltingTier.ARC_FURNACE && el.has(ElementForm.INGOT)) {
                         futures.add(saveMachineRecipe(cache, "arc_furnace/sinter_" + eid + "_ingot", "arc_furnace",
-                                List.of(entry(pelletId, 2), entry("syscore:carbon_electrode", 1)), List.of(),
+                                List.of(entry(itemTag(el, ElementForm.PELLET), 2), entry("#c:electrodes/carbon", 1)), List.of(),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.INGOT), 1)), List.of(),
                                 Math.max(4000, el.phaseTransitionK() * 2), 160));
                     }
@@ -1860,28 +1941,28 @@ public final class SysCoreDataGenerators {
                 // Rule 14: Compactor / Sinter (4x DUST -> 1x ELECTRODE; 3200 FE, 120t)
                 if (el.has(ElementForm.DUST) && el.has(ElementForm.ELECTRODE)) {
                     futures.add(saveMachineRecipe(cache, "compactor/" + eid + "_electrode", "compactor",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.DUST), 4)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.DUST), 4)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.ELECTRODE), 1)), List.of(), 3200, 120));
                 }
 
                 // Rule 15: Extruder (2x DUST -> 4x FIBER; 2400 FE, 100t)
                 if (el.has(ElementForm.DUST) && el.has(ElementForm.FIBER)) {
                     futures.add(saveMachineRecipe(cache, "extruder/" + eid + "_fiber", "extruder",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.DUST), 2)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.DUST), 2)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.FIBER), 4)), List.of(), 2400, 100));
                 }
 
                 // Rule 16: Crystal Grower (576 mB MOLTEN -> 1x BOULE; 16000 FE, 400t)
                 if (el.has(ElementForm.MOLTEN) && el.has(ElementForm.BOULE)) {
                     futures.add(saveMachineRecipe(cache, "crystal_grower/" + eid + "_boule", "crystal_grower",
-                            List.of(), List.of(entry(ElementRegistry.resolveFluidId(el, ElementForm.MOLTEN), FluidUnits.INGOT_MB * 4)),
+                            List.of(), List.of(entry(fluidOrGasTag(el, ElementForm.MOLTEN), FluidUnits.INGOT_MB * 4)),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.BOULE), 1)), List.of(), 16000, 400));
                 }
 
                 // Rule 17: Precision Saw (1x BOULE -> 8x WAFER; 4000 FE, 160t)
                 if (el.has(ElementForm.BOULE) && el.has(ElementForm.WAFER)) {
                     futures.add(saveMachineRecipe(cache, "precision_saw/" + eid + "_wafer", "precision_saw",
-                            List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.BOULE), 1)), List.of(),
+                            List.of(entry(itemTag(el, ElementForm.BOULE), 1)), List.of(),
                             List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.WAFER), 8)), List.of(), 4000, 160));
                 }
 
@@ -1892,7 +1973,7 @@ public final class SysCoreDataGenerators {
                     if (srcFluidForm != null) {
                         futures.add(saveMachineRecipe(cache, "fluid_bottler/" + eid + "_ampoule", "fluid_bottler",
                                 List.of(entry("syscore:empty_ampoule", 1)),
-                                List.of(entry(ElementRegistry.resolveFluidId(el, srcFluidForm), FluidUnits.AMPOULE_MB)),
+                                List.of(entry(fluidOrGasTag(el, srcFluidForm), FluidUnits.AMPOULE_MB)),
                                 List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.AMPOULE), 1)), List.of(), 600, 30));
                     }
                 }
@@ -1901,97 +1982,99 @@ public final class SysCoreDataGenerators {
                 if (el.has(ElementForm.GAS) && el.has(ElementForm.CRYO_LIQUID)) {
                     String gasFluid = ElementRegistry.resolveFluidId(el, ElementForm.GAS);
                     String cryoFluid = ElementRegistry.resolveFluidId(el, ElementForm.CRYO_LIQUID);
+                    String gasTag = fluidOrGasTag(el, ElementForm.GAS);
+                    String cryoTag = fluidOrGasTag(el, ElementForm.CRYO_LIQUID);
                     int cryoMb = FluidUnits.BUCKET_MB / FluidUnits.GAS_TO_CRYO_RATIO; // 100 mB
                     futures.add(saveMachineRecipe(cache, "cryo_condenser/condense_" + eid, "cryo_condenser",
-                            List.of(), List.of(entry(gasFluid, FluidUnits.BUCKET_MB)),
+                            List.of(), List.of(entry(gasTag, FluidUnits.BUCKET_MB)),
                             List.of(), List.of(entry(cryoFluid, cryoMb)), 4800, 100));
                     futures.add(saveMachineRecipe(cache, "cryo_condenser/evaporate_" + eid, "cryo_condenser",
-                            List.of(), List.of(entry(cryoFluid, cryoMb)),
+                            List.of(), List.of(entry(cryoTag, cryoMb)),
                             List.of(), List.of(entry(gasFluid, FluidUnits.BUCKET_MB)), 1200, 40));
                 } else if (el.has(ElementForm.GAS) && !el.has(ElementForm.CRYO_LIQUID)) {
                     // Thermal vaporization for non-cryo elements with a vapor GAS form (Zn, Na, S, I, Hg, Br)
                     String gasFluid = ElementRegistry.resolveFluidId(el, ElementForm.GAS);
                     if (el.has(ElementForm.LIQUID_RT)) {
                         futures.add(saveMachineRecipe(cache, "thermal_extractor/vaporize_" + eid, "thermal_extractor",
-                                List.of(), List.of(entry(ElementRegistry.resolveFluidId(el, ElementForm.LIQUID_RT), FluidUnits.AMPOULE_MB)),
+                                List.of(), List.of(entry(fluidOrGasTag(el, ElementForm.LIQUID_RT), FluidUnits.AMPOULE_MB)),
                                 List.of(), List.of(entry(gasFluid, FluidUnits.BUCKET_MB)), 2000, 80));
                     } else if (el.has(ElementForm.MOLTEN)) {
                         futures.add(saveMachineRecipe(cache, "thermal_extractor/vaporize_" + eid, "thermal_extractor",
-                                List.of(), List.of(entry(ElementRegistry.resolveFluidId(el, ElementForm.MOLTEN), FluidUnits.INGOT_MB)),
+                                List.of(), List.of(entry(fluidOrGasTag(el, ElementForm.MOLTEN), FluidUnits.INGOT_MB)),
                                 List.of(), List.of(entry(gasFluid, FluidUnits.BUCKET_MB)), 2400, 100));
                     } else if (el.has(ElementForm.CRYSTAL)) {
                         futures.add(saveMachineRecipe(cache, "thermal_extractor/sublimate_" + eid, "thermal_extractor",
-                                List.of(entry(ElementRegistry.resolveItemId(el, ElementForm.CRYSTAL), 1)), List.of(),
+                                List.of(entry(itemTag(el, ElementForm.CRYSTAL), 1)), List.of(),
                                 List.of(), List.of(entry(gasFluid, FluidUnits.BUCKET_MB)), 1800, 80));
                     }
                 }
             }
 
             // =====================================================================
-            // 3. Element Sourcing & Refining System (All 4 Deterministic Pillars)
+            // 3. Element Sourcing & Refining System (All 4 Deterministic Pillars, #c: tag inputs)
             // =====================================================================
 
-            // Auxiliary Central Acid Synthesis: 1x sulfur_dust + 500 mB oxygen_gas + 1000 mB water -> 1000 mB sulfuric_acid
+            // Auxiliary Central Acid Synthesis: 1x #c:dusts/sulfur + 500 mB #c:gases/oxygen + 1000 mB #c:fluids/water -> 1000 mB sulfuric_acid
             futures.add(saveMachineRecipe(cache, "chemical_reactor/sulfuric_acid_synthesis", "chemical_reactor",
-                    List.of(entry("syscore:sulfur_dust", 1)),
-                    List.of(entry("syscore:oxygen_gas", 500), entry("minecraft:water", 1000)),
+                    List.of(entry("#c:dusts/sulfur", 1)),
+                    List.of(entry("#c:gases/oxygen", 500), entry("#c:fluids/water", 1000)),
                     List.of(), List.of(entry("syscore:sulfuric_acid", 1000)), 2400, 100));
 
             // Carbon Plate compaction from Graphite Dust
             futures.add(saveMachineRecipe(cache, "compactor/carbon_plate_from_graphite_dust", "compactor",
-                    List.of(entry("syscore:graphite_dust", 2)), List.of(),
+                    List.of(entry("#c:dusts/graphite", 2)), List.of(),
                     List.of(entry("syscore:carbon_plate", 1)), List.of(), 1800, 80));
 
             // --- Pillar 2: Brine, Evaporation & Electrolysis Chain (H, O, Na, K, Cl, Li, Mg, Br, B, F) ---
             futures.add(saveMachineRecipe(cache, "evaporator/water_to_brine", "evaporator",
-                    List.of(), List.of(entry("minecraft:water", 2000)),
+                    List.of(), List.of(entry("#c:fluids/water", 2000)),
                     List.of(), List.of(entry("syscore:brine", 500)), 1600, 160));
             futures.add(saveMachineRecipe(cache, "chemical_mixer/rock_salt_to_brine", "chemical_mixer",
-                    List.of(entry("syscore:rock_salt", 2)), List.of(entry("minecraft:water", 1000)),
+                    List.of(entry("#c:gems/rock_salt", 2)), List.of(entry("#c:fluids/water", 1000)),
                     List.of(), List.of(entry("syscore:brine", 1000)), 800, 40));
             futures.add(saveMachineRecipe(cache, "evaporator/brine_to_concentrated_brine", "evaporator",
-                    List.of(), List.of(entry("syscore:brine", 2000)),
+                    List.of(), List.of(entry("#c:fluids/brine", 2000)),
                     List.of(entry("syscore:rock_salt", 2)), List.of(entry("syscore:concentrated_brine", 500)), 2400, 200));
             futures.add(saveMachineRecipe(cache, "electrolyzer/water_electrolysis", "electrolyzer",
-                    List.of(), List.of(entry("minecraft:water", 1000)),
+                    List.of(), List.of(entry("#c:fluids/water", 1000)),
                     List.of(), List.of(entry("syscore:hydrogen_gas", 1000), entry("syscore:oxygen_gas", 500)), 3200, 80));
             futures.add(saveMachineRecipe(cache, "electrolyzer/rock_salt_electrolysis", "electrolyzer",
-                    List.of(entry("syscore:rock_salt", 4)), List.of(),
+                    List.of(entry("#c:gems/rock_salt", 4)), List.of(),
                     List.of(), List.of(
                             entry("syscore:molten_sodium", 500),
                             entry("syscore:molten_potassium", 250),
                             entry("syscore:chlorine_gas", 750)
                     ), 4800, 120));
             futures.add(saveMachineRecipe(cache, "electrolyzer/concentrated_brine_electrolysis", "electrolyzer",
-                    List.of(), List.of(entry("syscore:concentrated_brine", 1000)),
+                    List.of(), List.of(entry("#c:fluids/concentrated_brine", 1000)),
                     List.of(entry("syscore:magnesium_dust", 2)), List.of(
                             entry("syscore:molten_lithium", 250),
                             entry("syscore:liquid_bromine", 250),
                             entry("syscore:chlorine_gas", 250)
                     ), 6400, 160));
             futures.add(saveMachineRecipe(cache, "arc_furnace/boron_from_borax", "arc_furnace",
-                    List.of(entry("syscore:borax_dust", 2), entry("syscore:magnesium_dust", 2)), List.of(),
+                    List.of(entry("#c:dusts/borax", 2), entry("#c:dusts/magnesium", 2)), List.of(),
                     List.of(entry("syscore:boron_dust", 2)), List.of(), 6000, 140));
             futures.add(saveMachineRecipe(cache, "chemical_reactor/fluorine_from_fluorite", "chemical_reactor",
-                    List.of(entry("syscore:fluorite_crystal", 2)), List.of(entry("syscore:sulfuric_acid", 500)),
+                    List.of(entry("#c:gems/fluorite", 2)), List.of(entry("#c:fluids/sulfuric_acid", 500)),
                     List.of(), List.of(entry("syscore:fluorine_gas", 500)), 4000, 100));
 
             // --- Pillar 3: Vanilla Extractions & 2-Tier Air Separation (Si, P, I, Al, Zr, N, O, Ar, He, Ne, Kr, Xe) ---
             futures.add(saveMachineRecipe(cache, "arc_furnace/quartz_carbothermic_silicon", "arc_furnace",
-                    List.of(entry("minecraft:quartz", 2), entry("syscore:graphite_dust", 1)), List.of(),
+                    List.of(entry("#c:gems/quartz", 2), entry("#c:dusts/graphite", 1)), List.of(),
                     List.of(entry("syscore:silicon_dust", 2)), List.of(), 4800, 120));
             futures.add(saveMachineRecipe(cache, "electrolyzer/clay_early_aluminum", "electrolyzer",
                     List.of(entry("minecraft:clay_ball", 4)), List.of(),
                     List.of(entry("syscore:aluminum_dust", 1), entry("syscore:silicon_dust", 1)),
                     List.of(entry("syscore:oxygen_gas", 250)), 4000, 120));
             futures.add(saveMachineRecipe(cache, "arc_furnace/bone_meal_phosphorus", "arc_furnace",
-                    List.of(entry("minecraft:bone_meal", 4), entry("syscore:graphite_dust", 1)), List.of(),
+                    List.of(entry("minecraft:bone_meal", 4), entry("#c:dusts/graphite", 1)), List.of(),
                     List.of(entry("syscore:phosphorus_dust", 2)), List.of(), 3600, 100));
             futures.add(saveMachineRecipe(cache, "pulverizer/dried_kelp_to_kelp_ash", "pulverizer",
                     List.of(entry("minecraft:dried_kelp", 4)), List.of(),
                     List.of(entry("syscore:kelp_ash", 1)), List.of(), 800, 40));
             futures.add(saveMachineRecipe(cache, "chemical_reactor/iodine_from_kelp_ash", "chemical_reactor",
-                    List.of(entry("syscore:kelp_ash", 4)), List.of(entry("syscore:chlorine_gas", 250)),
+                    List.of(entry("#c:dusts/kelp_ash", 4)), List.of(entry("#c:gases/chlorine", 250)),
                     List.of(entry("syscore:iodine", 2)), List.of(entry("syscore:molten_potassium", 125)), 2400, 80));
             futures.add(saveMachineRecipe(cache, "centrifuge/heavy_mineral_sand", "centrifuge",
                     List.of(entry("minecraft:sand", 8)), List.of(),
@@ -2011,7 +2094,7 @@ public final class SysCoreDataGenerators {
             futures.add(saveMachineRecipe(cache, "air_separator/atmospheric_air_separation", "air_separator",
                     List.of(), List.of(), List.of(), tier1AirOutputs, 2000, 80));
             futures.add(saveMachineRecipe(cache, "cryo_fractionator/trace_noble_gas_fractionation", "cryo_fractionator",
-                    List.of(), List.of(entry("syscore:liquid_nitrogen", 1000), entry("syscore:liquid_argon", 200)),
+                    List.of(), List.of(entry("#c:fluids/liquid_nitrogen", 1000), entry("#c:fluids/liquid_argon", 200)),
                     List.of(), List.of(
                             entry("syscore:neon_gas", 200),
                             entry("syscore:helium_gas", 100),
@@ -2019,81 +2102,74 @@ public final class SysCoreDataGenerators {
                             entry("syscore:xenon_gas", 25)
                     ), 16000, 200));
 
-            // --- Pillar 4.A: Early-Game 1:1 Vanilla Smelting / Blasting Fallbacks (Sn, Pb, Zn) ---
-            Map<CompoundMineral, String> earlyFallbacks = Map.of(
-                    CompoundMineral.CASSITERITE, "syscore:tin_ingot",
-                    CompoundMineral.GALENA, "syscore:lead_ingot",
-                    CompoundMineral.SPHALERITE, "syscore:zinc_ingot"
-            );
-            for (Map.Entry<CompoundMineral, String> fb : earlyFallbacks.entrySet()) {
-                CompoundMineral min = fb.getKey();
-                String outIngot = fb.getValue();
-                List<String> srcIds = List.of(
-                        min.rawOrCrystalItemId(),
-                        min.dustItemId(),
-                        min.stoneBlockId(),
-                        min.deepslateBlockId()
-                );
-                for (String src : srcIds) {
-                    futures.add(saveCooking(cache, "smelt_" + src, "minecraft:smelting", "syscore:" + src, outIngot, 0.7f, 200));
-                    futures.add(saveCooking(cache, "blast_" + src, "minecraft:blasting", "syscore:" + src, outIngot, 0.7f, 100));
+            // --- Pillar 4.A: Early-Game 1:1 Vanilla Smelting / Blasting Fallbacks (Sn, Pb, Zn via #c: tags) ---
+            record EarlySmeltFallback(CompoundMineral mineral, String metalTagKey, String outIngot) {}
+            for (EarlySmeltFallback fb : List.of(
+                    new EarlySmeltFallback(CompoundMineral.CASSITERITE, "tin", "syscore:tin_ingot"),
+                    new EarlySmeltFallback(CompoundMineral.GALENA, "lead", "syscore:lead_ingot"),
+                    new EarlySmeltFallback(CompoundMineral.SPHALERITE, "zinc", "syscore:zinc_ingot")
+            )) {
+                CompoundMineral min = fb.mineral();
+                String outIngot = fb.outIngot();
+                Map<String, String> tagInputs = new LinkedHashMap<>();
+                tagInputs.put(min.rawOrCrystalItemId(), "#c:raw_materials/" + min.mineralId());
+                tagInputs.put(min.dustItemId(), "#c:dusts/" + min.mineralId());
+                tagInputs.put(min.stoneBlockId(), "#c:ores/" + fb.metalTagKey());
+                for (Map.Entry<String, String> src : tagInputs.entrySet()) {
+                    futures.add(saveCooking(cache, "smelt_" + src.getKey(), "minecraft:smelting", src.getValue(), outIngot, 0.7f, 200));
+                    futures.add(saveCooking(cache, "blast_" + src.getKey(), "minecraft:blasting", src.getValue(), outIngot, 0.7f, 100));
                 }
             }
 
-            // --- Pillar 4.B: Step 1 Pulverizer Crushing for all 13 Compound Ores ---
+            // --- Pillar 4.B: Step 1 Pulverizer Crushing for all 13 Compound Ores (#c: tag inputs) ---
             for (CompoundMineral min : CompoundMineral.values()) {
                 if (min.isEvaporite()) {
                     continue;
                 }
                 String dustId = min.fullDustId();
-                if (min.hasStoneBlock()) {
-                    futures.add(saveMachineRecipe(cache, "pulverizer/" + min.stoneBlockId() + "_to_dust", "pulverizer",
-                            List.of(entry("syscore:" + min.stoneBlockId(), 1)), List.of(),
-                            List.of(entry(dustId, 2)), List.of(), 2000, 100));
-                }
-                if (min.hasDeepslateBlock()) {
-                    futures.add(saveMachineRecipe(cache, "pulverizer/" + min.deepslateBlockId() + "_to_dust", "pulverizer",
-                            List.of(entry("syscore:" + min.deepslateBlockId(), 1)), List.of(),
-                            List.of(entry(dustId, 2)), List.of(), 2000, 100));
-                }
+                String primaryMinBlock = min.hasStoneBlock() ? min.stoneBlockId() : min.deepslateBlockId();
+                futures.add(saveMachineRecipe(cache, "pulverizer/" + primaryMinBlock + "_to_dust", "pulverizer",
+                        List.of(entry("#c:ores/" + min.mineralId(), 1)), List.of(),
+                        List.of(entry(dustId, 2)), List.of(), 2000, 100));
+
                 if (min.depositKind() == CompoundMineral.DepositKind.CRYSTAL_ORE) {
                     futures.add(saveMachineRecipe(cache, "pulverizer/" + min.rawOrCrystalItemId() + "_to_dust", "pulverizer",
-                            List.of(entry(min.fullRawOrCrystalId(), 1)), List.of(),
+                            List.of(entry("#c:gems/" + min.mineralId(), 1)), List.of(),
                             List.of(entry(dustId, 1)), List.of(), 1200, 60));
                 } else {
                     futures.add(saveMachineRecipe(cache, "pulverizer/" + min.rawOrCrystalItemId() + "_to_dust", "pulverizer",
-                            List.of(entry(min.fullRawOrCrystalId(), 3)), List.of(),
+                            List.of(entry("#c:raw_materials/" + min.mineralId(), 3)), List.of(),
                             List.of(entry(dustId, 4)), List.of(), 1800, 80));
                 }
             }
 
-            // --- Pillar 4.C: Step 2 Deterministic Compound Refining Batch Trees ---
+            // --- Pillar 4.C: Step 2 Deterministic Compound Refining Batch Trees (#c: tag inputs) ---
             futures.add(saveMachineRecipe(cache, "electrolyzer/bauxite_hall_heroult", "electrolyzer",
-                    List.of(entry("syscore:bauxite_dust", 4), entry("syscore:graphite_dust", 1)), List.of(),
+                    List.of(entry("#c:dusts/bauxite", 4), entry("#c:dusts/graphite", 1)), List.of(),
                     List.of(
                             entry("syscore:aluminum_dust", 4),
                             entry("syscore:iron_dust", 1),
                             entry("syscore:titanium_dust", 1)
                     ), List.of(), 6400, 160));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/cassiterite_refining", "chemical_refiner",
-                    List.of(entry("syscore:cassiterite_dust", 4), entry("syscore:graphite_dust", 1)), List.of(),
+                    List.of(entry("#c:dusts/cassiterite", 4), entry("#c:dusts/graphite", 1)), List.of(),
                     List.of(entry("syscore:tin_dust", 4), entry("syscore:iron_dust", 1)), List.of(), 3200, 100));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/galena_refining", "chemical_refiner",
-                    List.of(entry("syscore:galena_dust", 4)), List.of(entry("syscore:oxygen_gas", 500)),
+                    List.of(entry("#c:dusts/galena", 4)), List.of(entry("#c:gases/oxygen", 500)),
                     List.of(
                             entry("syscore:lead_dust", 4),
                             entry("syscore:silver_dust", 2),
                             entry("syscore:sulfur_dust", 2)
                     ), List.of(), 4000, 120));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/sphalerite_refining", "chemical_refiner",
-                    List.of(entry("syscore:sphalerite_dust", 4)), List.of(entry("syscore:sulfuric_acid", 500)),
+                    List.of(entry("#c:dusts/sphalerite", 4)), List.of(entry("#c:fluids/sulfuric_acid", 500)),
                     List.of(
                             entry("syscore:zinc_dust", 4),
                             entry("syscore:germanium_dust", 1),
                             entry("syscore:sulfur_dust", 2)
                     ), List.of(), 4800, 120));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/pentlandite_refining", "chemical_refiner",
-                    List.of(entry("syscore:pentlandite_dust", 4)), List.of(entry("syscore:oxygen_gas", 500)),
+                    List.of(entry("#c:dusts/pentlandite", 4)), List.of(entry("#c:gases/oxygen", 500)),
                     List.of(
                             entry("syscore:nickel_dust", 3),
                             entry("syscore:cobalt_dust", 2),
@@ -2101,7 +2177,7 @@ public final class SysCoreDataGenerators {
                             entry("syscore:sulfur_dust", 2)
                     ), List.of(), 5600, 140));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/ilmenite_refining", "chemical_refiner",
-                    List.of(entry("syscore:ilmenite_dust", 4)), List.of(entry("syscore:chlorine_gas", 500)),
+                    List.of(entry("#c:dusts/ilmenite", 4)), List.of(entry("#c:gases/chlorine", 500)),
                     List.of(
                             entry("syscore:titanium_dust", 3),
                             entry("syscore:iron_dust", 2),
@@ -2109,20 +2185,20 @@ public final class SysCoreDataGenerators {
                             entry("syscore:zirconium_dust", 1)
                     ), List.of(), 6400, 160));
             futures.add(saveMachineRecipe(cache, "arc_furnace/chromite_reduction", "arc_furnace",
-                    List.of(entry("syscore:chromite_dust", 4), entry("syscore:graphite_dust", 2)), List.of(),
+                    List.of(entry("#c:dusts/chromite", 4), entry("#c:dusts/graphite", 2)), List.of(),
                     List.of(
                             entry("syscore:chromium_dust", 3),
                             entry("syscore:iron_dust", 1),
                             entry("syscore:magnesium_dust", 2)
                     ), List.of(), 7200, 160));
             futures.add(saveMachineRecipe(cache, "thermal_extractor/cinnabar_roasting", "thermal_extractor",
-                    List.of(entry("syscore:cinnabar_crystal", 2)), List.of(entry("syscore:oxygen_gas", 250)),
+                    List.of(entry("#c:gems/cinnabar", 2)), List.of(entry("#c:gases/oxygen", 250)),
                     List.of(entry("syscore:sulfur_dust", 2)), List.of(entry("syscore:liquid_mercury", 500)), 2400, 80));
             futures.add(saveMachineRecipe(cache, "thermal_extractor/cinnabar_dust_roasting", "thermal_extractor",
-                    List.of(entry("syscore:cinnabar_dust", 2)), List.of(entry("syscore:oxygen_gas", 250)),
+                    List.of(entry("#c:dusts/cinnabar", 2)), List.of(entry("#c:gases/oxygen", 250)),
                     List.of(entry("syscore:sulfur_dust", 2)), List.of(entry("syscore:liquid_mercury", 500)), 2400, 80));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/wolframite_refining", "chemical_refiner",
-                    List.of(entry("syscore:wolframite_dust", 4)), List.of(entry("syscore:sulfuric_acid", 500)),
+                    List.of(entry("#c:dusts/wolframite", 4)), List.of(entry("#c:fluids/sulfuric_acid", 500)),
                     List.of(
                             entry("syscore:tungsten_dust", 3),
                             entry("syscore:manganese_dust", 2),
@@ -2130,14 +2206,14 @@ public final class SysCoreDataGenerators {
                             entry("syscore:iron_dust", 1)
                     ), List.of(), 9600, 200));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/coltan_refining", "chemical_refiner",
-                    List.of(entry("syscore:coltan_dust", 4)), List.of(entry("syscore:fluorine_gas", 500)),
+                    List.of(entry("#c:dusts/coltan", 4)), List.of(entry("#c:gases/fluorine", 500)),
                     List.of(entry("syscore:niobium_dust", 2), entry("syscore:tantalum_dust", 2)), List.of(), 12000, 200));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/uraninite_refining", "chemical_refiner",
-                    List.of(entry("syscore:uraninite_dust", 4)), List.of(entry("syscore:sulfuric_acid", 500)),
+                    List.of(entry("#c:dusts/uraninite", 4)), List.of(entry("#c:fluids/sulfuric_acid", 500)),
                     List.of(entry("syscore:uranium_dust", 4), entry("syscore:lead_dust", 1)),
                     List.of(entry("syscore:helium_gas", 250)), 8000, 180));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/monazite_refining", "chemical_refiner",
-                    List.of(entry("syscore:monazite_dust", 4)), List.of(entry("syscore:sulfuric_acid", 500)),
+                    List.of(entry("#c:dusts/monazite", 4)), List.of(entry("#c:fluids/sulfuric_acid", 500)),
                     List.of(
                             entry("syscore:neodymium_dust", 2),
                             entry("syscore:thorium_dust", 2),
@@ -2146,28 +2222,28 @@ public final class SysCoreDataGenerators {
 
             // --- Pillar 4.D: PGM, Copper Flotation & Nuclear Breeding (Pd, Ir, Mo, Pu) ---
             futures.add(saveMachineRecipe(cache, "chemical_refiner/platinum_group_refining", "chemical_refiner",
-                    List.of(entry("syscore:raw_platinum", 4)), List.of(entry("syscore:chlorine_gas", 500)),
+                    List.of(entry("#c:raw_materials/platinum", 4)), List.of(entry("#c:gases/chlorine", 500)),
                     List.of(
                             entry("syscore:platinum_dust", 5),
                             entry("syscore:palladium_dust", 2),
                             entry("syscore:iridium_dust", 1)
                     ), List.of(), 12000, 200));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/osmium_iridium_refining", "chemical_refiner",
-                    List.of(entry("syscore:raw_osmium", 4)), List.of(entry("syscore:oxygen_gas", 500)),
+                    List.of(entry("#c:raw_materials/osmium", 4)), List.of(entry("#c:gases/oxygen", 500)),
                     List.of(entry("syscore:osmium_dust", 5), entry("syscore:iridium_dust", 2)), List.of(), 14000, 220));
             futures.add(saveMachineRecipe(cache, "chemical_refiner/copper_flotation", "chemical_refiner",
-                    List.of(entry("minecraft:raw_copper", 4)), List.of(entry("syscore:sulfuric_acid", 250)),
+                    List.of(entry("#c:raw_materials/copper", 4)), List.of(entry("#c:fluids/sulfuric_acid", 250)),
                     List.of(
                             entry("syscore:copper_dust", 6),
                             entry("syscore:molybdenum_dust", 1),
                             entry("syscore:silver_dust", 1)
                     ), List.of(), 4800, 120));
             futures.add(saveMachineRecipe(cache, "breeder_reactor/uranium_irradiation", "breeder_reactor",
-                    List.of(entry("syscore:uranium_pellet", 4)), List.of(),
+                    List.of(entry("#c:pellets/uranium", 4)), List.of(),
                     List.of(entry("syscore:depleted_uranium_pellet", 4)),
                     List.of(entry("syscore:helium_gas", 250)), 0, 400));
             futures.add(saveMachineRecipe(cache, "nuclear_reprocessor/plutonium_reprocessing", "nuclear_reprocessor",
-                    List.of(entry("syscore:depleted_uranium_pellet", 4)), List.of(entry("syscore:sulfuric_acid", 500)),
+                    List.of(entry("#c:pellets/depleted_uranium", 4)), List.of(entry("#c:fluids/sulfuric_acid", 500)),
                     List.of(
                             entry("syscore:plutonium_pellet", 1),
                             entry("syscore:uranium_pellet", 2),
@@ -2190,6 +2266,17 @@ public final class SysCoreDataGenerators {
                     });
         }
 
+        private static String itemTag(ChemicalElement el, ElementForm form) {
+            return "#c:" + form.tagGroup() + "/" + form.formatTagMaterialName(el.id());
+        }
+
+        private static String fluidOrGasTag(ChemicalElement el, ElementForm form) {
+            if (form == ElementForm.GAS) {
+                return "#c:gases/" + el.id();
+            }
+            return "#c:fluids/" + form.formatRegistryId(el.id());
+        }
+
         private void addCompressionPair(
                 CachedOutput cache, List<CompletableFuture<?>> out,
                 ChemicalElement el, ElementForm small, ElementForm large,
@@ -2203,12 +2290,12 @@ public final class SysCoreDataGenerators {
             }
             String smallId = ElementRegistry.resolveItemId(el, small);
             String largeId = ElementRegistry.resolveItemId(el, large);
-            out.add(saveShaped(cache, packRecipeName, List.of("###", "###", "###"), Map.of("#", smallId), largeId, 1));
-            out.add(saveShapeless(cache, unpackRecipeName, List.of(largeId), smallId, 9));
+            out.add(saveShaped(cache, packRecipeName, List.of("###", "###", "###"), Map.of("#", itemTag(el, small)), largeId, 1));
+            out.add(saveShapeless(cache, unpackRecipeName, List.of(itemTag(el, large)), smallId, 9));
         }
 
-        private CompletableFuture<?> saveShaped(
-                CachedOutput cache, String name, List<String> pattern, Map<String, String> keys, String resultId, int count
+        private static JsonObject buildShapedJson(
+                List<String> pattern, Map<String, String> keys, String resultId, int count
         ) {
             JsonObject obj = new JsonObject();
             obj.addProperty("type", "minecraft:crafting_shaped");
@@ -2223,6 +2310,26 @@ public final class SysCoreDataGenerators {
             res.addProperty("id", resultId);
             res.addProperty("count", count);
             obj.add("result", res);
+            return obj;
+        }
+
+        private CompletableFuture<?> saveShaped(
+                CachedOutput cache, String name, List<String> pattern, Map<String, String> keys, String resultId, int count
+        ) {
+            return DataProvider.saveStable(cache, buildShapedJson(pattern, keys, resultId, count),
+                    root.resolve("data/syscore/recipe/" + name + ".json"));
+        }
+
+        private CompletableFuture<?> saveShapedConditional(
+                CachedOutput cache, String name, List<String> pattern, Map<String, String> keys,
+                String resultId, int count, String conditionType
+        ) {
+            JsonObject obj = buildShapedJson(pattern, keys, resultId, count);
+            JsonArray conds = new JsonArray();
+            JsonObject cond = new JsonObject();
+            cond.addProperty("type", conditionType);
+            conds.add(cond);
+            obj.add("neoforge:conditions", conds);
             return DataProvider.saveStable(cache, obj, root.resolve("data/syscore/recipe/" + name + ".json"));
         }
 
@@ -2275,9 +2382,13 @@ public final class SysCoreDataGenerators {
             return DataProvider.saveStable(cache, obj, root.resolve("data/syscore/recipe/machine/" + relPath + ".json"));
         }
 
-        private static JsonObject entry(String id, int amount) {
+        private static JsonObject entry(String idOrTag, int amount) {
             JsonObject o = new JsonObject();
-            o.addProperty("id", id);
+            if (idOrTag.startsWith("#")) {
+                o.addProperty("tag", idOrTag.substring(1));
+            } else {
+                o.addProperty("id", idOrTag);
+            }
             o.addProperty("amount", amount);
             return o;
         }
@@ -2291,6 +2402,183 @@ public final class SysCoreDataGenerators {
         @Override
         public String getName() {
             return "SysCore Element & Machine Recipes";
+        }
+    }
+
+    // =========================================================================
+    // 5b. NeoForge Data Maps Provider (Furnace Fuels, Compostables & Strippables)
+    // =========================================================================
+    private static final class DataMapsProvider implements DataProvider {
+        private final Path root;
+
+        DataMapsProvider(PackOutput output) {
+            this.root = output.getOutputFolder();
+        }
+
+        @Override
+        public CompletableFuture<?> run(CachedOutput cache) {
+            // 1. Furnace Fuels: rubber_logs (300t), rubber_planks (300t), rubber_sapling (100t)
+            JsonObject fuelsRoot = new JsonObject();
+            JsonObject fuelsValues = new JsonObject();
+            fuelsValues.add("#syscore:rubber_logs", burnTimeObj(300));
+            fuelsValues.add("syscore:rubber_planks", burnTimeObj(300));
+            fuelsValues.add("syscore:rubber_sapling", burnTimeObj(100));
+            fuelsRoot.add("values", fuelsValues);
+
+            // 2. Compostables: rubber_leaves (0.3f), rubber_sapling (0.3f)
+            JsonObject compRoot = new JsonObject();
+            JsonObject compValues = new JsonObject();
+            compValues.add("syscore:rubber_leaves", chanceObj(0.3f));
+            compValues.add("syscore:rubber_sapling", chanceObj(0.3f));
+            compRoot.add("values", compValues);
+
+            // 3. Strippables: rubber_log / rubber_wood -> stripped_rubber_log
+            JsonObject stripRoot = new JsonObject();
+            JsonObject stripValues = new JsonObject();
+            stripValues.add("syscore:rubber_log", strippedObj("syscore:stripped_rubber_log"));
+            stripValues.add("syscore:rubber_wood", strippedObj("syscore:stripped_rubber_log"));
+            stripRoot.add("values", stripValues);
+
+            return CompletableFuture.allOf(
+                    DataProvider.saveStable(cache, fuelsRoot, root.resolve("data/neoforge/data_maps/item/furnace_fuels.json")),
+                    DataProvider.saveStable(cache, compRoot, root.resolve("data/neoforge/data_maps/item/compostables.json")),
+                    DataProvider.saveStable(cache, stripRoot, root.resolve("data/neoforge/data_maps/block/strippables.json"))
+            );
+        }
+
+        private static JsonObject burnTimeObj(int ticks) {
+            JsonObject o = new JsonObject();
+            o.addProperty("burn_time", ticks);
+            return o;
+        }
+
+        private static JsonObject chanceObj(float chance) {
+            JsonObject o = new JsonObject();
+            o.addProperty("chance", chance);
+            return o;
+        }
+
+        private static JsonObject strippedObj(String targetBlockId) {
+            JsonObject o = new JsonObject();
+            o.addProperty("stripped_block", targetBlockId);
+            return o;
+        }
+
+        @Override
+        public String getName() {
+            return "SysCore NeoForge Data Maps";
+        }
+    }
+
+    // =========================================================================
+    // 5c. Tech-Tree Advancement Provider (15 Progression Milestones T0..T4)
+    // =========================================================================
+    private static final class AdvancementProvider implements DataProvider {
+        private final Path root;
+
+        private record AdvSpec(
+                String id,
+                String parent,
+                List<String> triggerItems,
+                String frame,
+                String iconItem
+        ) {
+        }
+
+        private static final List<AdvSpec> PROGRESSION_ADVANCEMENTS = List.of(
+                new AdvSpec("root", null, List.of("syscore:wrench"), "task", "syscore:wrench"),
+                new AdvSpec("rubber_tapping", "root", List.of("syscore:rubber_droplet"), "task", "syscore:rubber_droplet"),
+                new AdvSpec("first_steel", "root", List.of("syscore:steel_ingot"), "task", "syscore:steel_ingot"),
+                new AdvSpec("extended_workshop", "first_steel", List.of("syscore:extended_workbench"), "task", "syscore:extended_workbench"),
+                new AdvSpec("first_power_230v", "extended_workshop", List.of("syscore:coal_alternator_230v"), "goal", "syscore:coal_alternator_230v"),
+                new AdvSpec("latex_extraction", "rubber_tapping", List.of("syscore:wood_extractor"), "task", "syscore:wood_extractor"),
+                new AdvSpec("t1a_machinery", "first_power_230v", List.of("syscore:crusher", "syscore:plate_bender", "syscore:wiremill"), "task", "syscore:crusher"),
+                new AdvSpec("primitive_logic", "t1a_machinery", List.of("syscore:circuit_lv_primitive"), "task", "syscore:circuit_lv_primitive"),
+                new AdvSpec("nether_precision", "primitive_logic", List.of("syscore:simple_processor"), "goal", "syscore:simple_processor"),
+                new AdvSpec("industrial_assembly", "nether_precision", List.of("syscore:assembler"), "task", "syscore:assembler"),
+                new AdvSpec("heavy_metallurgy", "industrial_assembly", List.of("syscore:arc_smelter", "syscore:chemical_reactor"), "goal", "syscore:arc_smelter"),
+                new AdvSpec("silicon_age", "heavy_metallurgy", List.of("syscore:silicon_wafer"), "task", "syscore:silicon_wafer"),
+                new AdvSpec("syscore_it_unlock", "silicon_age", List.of("syscore:autocrafter", "syscore:copper_data_cable"), "challenge", "syscore:autocrafter"),
+                new AdvSpec("cryogenic_engineering", "syscore_it_unlock", List.of("syscore:cryo_separator", "syscore:circuit_hv"), "goal", "syscore:cryo_separator"),
+                new AdvSpec("nuclear_endgame", "cryogenic_engineering", List.of("syscore:nuclear_cell", "syscore:plutonium_pellet"), "challenge", "syscore:nuclear_cell")
+        );
+
+        AdvancementProvider(PackOutput output) {
+            this.root = output.getOutputFolder();
+        }
+
+        @Override
+        public CompletableFuture<?> run(CachedOutput cache) {
+            List<CompletableFuture<?>> futures = new ArrayList<>();
+            for (AdvSpec spec : PROGRESSION_ADVANCEMENTS) {
+                futures.add(saveAdvancement(cache, spec));
+            }
+            return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
+        }
+
+        private CompletableFuture<?> saveAdvancement(CachedOutput cache, AdvSpec spec) {
+            JsonObject adv = new JsonObject();
+            if (spec.parent() != null) {
+                adv.addProperty("parent", "syscore:progression/" + spec.parent());
+            }
+
+            JsonObject display = new JsonObject();
+            JsonObject icon = new JsonObject();
+            icon.addProperty("id", spec.iconItem());
+            display.add("icon", icon);
+
+            JsonObject title = new JsonObject();
+            title.addProperty("translate", "advancement.syscore." + spec.id() + ".title");
+            display.add("title", title);
+
+            JsonObject desc = new JsonObject();
+            desc.addProperty("translate", "advancement.syscore." + spec.id() + ".description");
+            display.add("description", desc);
+
+            display.addProperty("frame", spec.frame());
+            if (spec.parent() == null) {
+                display.addProperty("background", "syscore:block/graphite_block");
+                display.addProperty("show_toast", true);
+                display.addProperty("announce_to_chat", false);
+            } else {
+                display.addProperty("show_toast", true);
+                display.addProperty("announce_to_chat", true);
+            }
+            display.addProperty("hidden", false);
+            adv.add("display", display);
+
+            JsonObject criteria = new JsonObject();
+            JsonArray requirements = new JsonArray();
+            for (String itemId : spec.triggerItems()) {
+                String shortName = itemId.contains(":") ? itemId.substring(itemId.indexOf(':') + 1) : itemId;
+                String critKey = "has_" + shortName;
+
+                JsonObject crit = new JsonObject();
+                crit.addProperty("trigger", "minecraft:inventory_changed");
+                JsonObject conds = new JsonObject();
+                JsonArray itemsArr = new JsonArray();
+                JsonObject itemPred = new JsonObject();
+                itemPred.addProperty("items", itemId);
+                itemsArr.add(itemPred);
+                conds.add("items", itemsArr);
+                crit.add("conditions", conds);
+                criteria.add(critKey, crit);
+
+                JsonArray reqGroup = new JsonArray();
+                reqGroup.add(critKey);
+                requirements.add(reqGroup);
+            }
+            adv.add("criteria", criteria);
+            adv.add("requirements", requirements);
+            adv.addProperty("sends_telemetry_event", false);
+
+            return DataProvider.saveStable(cache, adv,
+                    root.resolve("data/syscore/advancement/progression/" + spec.id() + ".json"));
+        }
+
+        @Override
+        public String getName() {
+            return "SysCore Tech-Tree Advancements";
         }
     }
 
@@ -2318,6 +2606,10 @@ public final class SysCoreDataGenerators {
             putBlock(de, en, "basic_fluid_pipe", "Basis-Fluidrohr", "Basic Fluid Pipe");
             putBlock(de, en, "cable_tray", "Elektro- & IT-Kabelkanal", "Electrical & IT Cable Tray");
             putBlock(de, en, "creative_power_source", "Kreativ-Stromquelle 230V (45–70 Hz)", "Creative Power Source 230V (45–70 Hz)");
+            putBlock(de, en, "coal_alternator_230v", "Kohle-Generator 230V AC", "230V AC Coal Alternator");
+            putBlock(de, en, "fe_ac_inverter", "Bidirektionaler FE/230V-AC-Inverter", "Bidirectional FE/230V AC Inverter");
+            putBlock(de, en, "water_pump", "Passive Wasserpumpe", "Passive Water Pump");
+            putBlock(de, en, "basic_network_switch", "4-Port Basis-Netzwerkswitch", "4-Port Basic Network Switch");
             putBlock(de, en, "basic_fluid_tank", "Basis-Fluid- & Gastank (16.000 mB)", "Basic Fluid & Gas Tank (16,000 mB)");
             putBlock(de, en, "crusher", "Brecher (Tier 1)", "Crusher (Tier 1)");
             putBlock(de, en, "plate_bender", "Plattenbieger (Tier 1)", "Plate Bender (Tier 1)");
@@ -2374,6 +2666,16 @@ public final class SysCoreDataGenerators {
             put(de, en, "hazard.syscore.cryogenic", "❄ Tiefkaltes Kryo-Medium", "❄ Cryogenic Medium");
             put(de, en, "hazard.syscore.corrosive", "☣ Ätzend (Säure)", "☣ Corrosive (Acid)");
 
+            // Active Hazard Action-Bar Warnings (no emojis per Industrial Slate CI)
+            put(de, en, "hazard.syscore.warn.water_reactive", "WARNUNG: Ungeschütztes Alkalimetall reagiert heftig mit Wasser! (Ampulle nutzen)",
+                    "WARNING: Unsealed alkali metal reacting violently with water! (Use sealed ampoule)");
+            put(de, en, "hazard.syscore.warn.radioactive", "WARNUNG: Radioaktive Strahlung im Inventar! (Mind. 2 Rüstungsteile oder Behälter nutzen)",
+                    "WARNING: Radioactive exposure in inventory! (Equip >= 2 armor pieces or store in container)");
+            put(de, en, "hazard.syscore.warn.corrosive", "WARNUNG: Ätzender Schwefelsäure-Kontakt!",
+                    "WARNING: Corrosive sulfuric acid contact!");
+            put(de, en, "hazard.syscore.warn.cryogenic", "WARNUNG: Extremes Kryo-Medium verursacht Erfrierungen!",
+                    "WARNING: Extreme cryogenic medium causing frostbite!");
+
             // Lockout, State, Diagnostic & GUI strings
             put(de, en, "lockout.syscore.none", "Kein Fehler", "No Fault");
             put(de, en, "lockout.syscore.overcurrent", "Überstrom-Auslösung", "Overcurrent Trip");
@@ -2400,12 +2702,20 @@ public final class SysCoreDataGenerators {
             put(de, en, "ui.syscore.latency", "Latenz", "Latency");
             put(de, en, "ui.syscore.vlan", "VLAN", "VLAN");
             put(de, en, "ui.syscore.energy_buffer", "Energiespeicher (230V AC)", "Energy Buffer (230V AC)");
+            put(de, en, "ui.syscore.alternator.generating", "Erzeugt 230V AC (50 Hz)", "Generating 230V AC (50 Hz)");
+            put(de, en, "ui.syscore.alternator.no_fuel", "Kein Brennstoff", "No Fuel");
+            put(de, en, "ui.syscore.inverter.mode_fe_to_ac", "FE -> 230V AC", "FE -> 230V AC");
+            put(de, en, "ui.syscore.inverter.mode_ac_to_fe", "230V AC -> FE", "230V AC -> FE");
+            put(de, en, "tooltip.syscore.fe_inverter.disabled", "Per Server-Config deaktiviert", "Disabled by Server Config");
             put(de, en, "ui.syscore.manual.prev", "Zurück", "Previous");
             put(de, en, "ui.syscore.manual.next", "Weiter", "Next");
             put(de, en, "ui.syscore.manual.click_for_recipe", "Klicken für Rezept & Verwendung", "Click for recipe & uses");
 
             put(de, en, "diagnostic.syscore.power_ok", "Stromnetz OK: %s V | %s A | %s Hz", "Power OK: %s V | %s A | %s Hz");
             put(de, en, "diagnostic.syscore.data_ok", "Datennetz OK: %s / %s Mbit/s | Latenz %s ms | VLAN %s", "Data OK: %s / %s Mbps | Latency %s ms | VLAN %s");
+            put(de, en, "diagnostic.syscore.switch_ok", "Basis-Switch OK: %s/4 Ports | %s / %s Mbit/s | +1 ms Latenz", "Basic Switch OK: %s/4 Ports | %s / %s Mbps | +1 ms Latency");
+            put(de, en, "diagnostic.syscore.water_pump_no_source", "Wasserpumpe inaktiv: Unendliche Wasserquelle darunter nötig", "Water Pump idle: Infinite water source required below");
+            put(de, en, "diagnostic.syscore.water_pump_ok", "Wasserpumpe aktiv: %s mB/t | Puffer %s / %s mB", "Water Pump active: %s mB/t | Buffer %s / %s mB");
             put(de, en, "diagnostic.syscore.fluid_pipe_ok", "Fluidrohr OK: %s / %s mB/t Durchfluss", "Fluid Pipe OK: %s / %s mB/t Flow");
             put(de, en, "diagnostic.syscore.bandwidth_overload", "BANDBREITEN-ÜBERLAST: %s / %s Mbit/s — Geräte ausgeblendet!", "BANDWIDTH OVERLOAD: %s / %s Mbps — Downstream devices dropped!");
             put(de, en, "diagnostic.syscore.cable_split", "KABEL-ABZWEIGFEHLER: Datenkabel sind Punkt-zu-Punkt. Nutze einen Switch!", "CABLE SPLIT ERROR: Data cables are point-to-point. Use a Switch!");
@@ -2470,6 +2780,78 @@ public final class SysCoreDataGenerators {
             put(de, en, "ui.syscore.workbench.click_load_hint", "Klicken zum Laden aus N/O/S/W-Truhen & Inventar", "Click to load from N/E/S/W chests & inventory");
             put(de, en, "ui.syscore.workbench.load_hint", "Preset rechts anklicken zum Speichern", "Click preset on right to store current grid");
             put(de, en, "ui.syscore.workbench.ready_hint", "3x3 bleibt erhalten | N/O/S/W-Truhen aktiv", "3x3 persisted | N/E/S/W chests linked");
+            put(de, en, "ui.syscore.workbench.tool_slot.hammers", "Werkzeug-Slot: Schmiedehammer (#c:tools/hammers)", "Tool Slot: Forge Hammer (#c:tools/hammers)");
+            put(de, en, "ui.syscore.workbench.tool_slot.wire_cutters", "Werkzeug-Slot: Drahtschneider (#c:tools/wire_cutters)", "Tool Slot: Wire Cutter (#c:tools/wire_cutters)");
+            put(de, en, "ui.syscore.workbench.tool_slot.files", "Werkzeug-Slot: Metallfeile (#c:tools/files)", "Tool Slot: Metal File (#c:tools/files)");
+            put(de, en, "ui.syscore.workbench.tool_slot.mortars", "Werkzeug-Slot: Mörser (#c:tools/mortars)", "Tool Slot: Mortar (#c:tools/mortars)");
+            put(de, en, "ui.syscore.workbench.tool_slot.saws", "Werkzeug-Slot: Handsäge (#c:tools/saws)", "Tool Slot: Hand Saw (#c:tools/saws)");
+            put(de, en, "ui.syscore.workbench.tool_slot.wrenches", "Werkzeug-Slot: Schraubenschlüssel (#c:tools/wrenches)", "Tool Slot: Wrench (#c:tools/wrenches)");
+            put(de, en, "ui.syscore.workbench.tool_slot.screwdrivers", "Werkzeug-Slot: Schraubendreher (#c:tools/screwdrivers)", "Tool Slot: Screwdriver (#c:tools/screwdrivers)");
+            put(de, en, "ui.syscore.workbench.tool_slot.hint", "Wird beim 3x3-Craften automatisch mitbenutzt (-1 Haltbarkeit)", "Automatically used during 3x3 crafting (-1 durability)");
+
+            // Admin /syscore Command & Jade WAILA Overlay strings
+            put(de, en, "command.syscore.stats", "SysCore Netze [%s]: %s Strom (230V) | %s Daten | %s Fluid | %s aktive Lockouts",
+                    "SysCore Networks [%s]: %s Power (230V) | %s Data | %s Fluid | %s active Lockouts");
+            put(de, en, "command.syscore.rebuild", "SysCore Netzwerke neu aufgebaut: %s Blöcke in geladenen Chunks synchronisiert.",
+                    "SysCore networks rebuilt: %s blocks synchronized across loaded chunks.");
+            put(de, en, "command.syscore.lockout_clear", "SysCore Lockouts zurückgesetzt: %s Blöcke im Radius von %s Blöcken entsperrt.",
+                    "SysCore lockouts cleared: %s blocks reset within %s block radius.");
+
+            put(de, en, "config.jade.plugin_syscore.power_230v", "SysCore 230V AC Stromnetz", "SysCore 230V AC Power Grid");
+            put(de, en, "config.jade.plugin_syscore.data_network", "SysCore Datennetzwerk", "SysCore Data Network");
+            put(de, en, "config.jade.plugin_syscore.cable_tray", "SysCore Kabelkanal", "SysCore Cable Tray");
+            put(de, en, "config.jade.plugin_syscore.fluid_and_machine", "SysCore Fluide & Prozessfortschritt", "SysCore Fluids & Machine Progress");
+            put(de, en, "jade.syscore.power_line", "230V Netz: %s V | %s A | %s Hz", "230V Grid: %s V | %s A | %s Hz");
+            put(de, en, "jade.syscore.data_line", "Daten: %s / %s Mbit/s | %s ms | VLAN %s", "Data: %s / %s Mbps | %s ms | VLAN %s");
+            put(de, en, "jade.syscore.tray_line", "Spuren: %s/8 (%sx 230V, %sx Daten, %sx Muffe)", "Lanes: %s/8 (%sx 230V, %sx Data, %sx Muffe)");
+            put(de, en, "jade.syscore.progress_line", "Fortschritt: %s%%", "Progress: %s%%");
+
+            // 15 Tech-Tree Progression Advancements (T0 .. T4)
+            put(de, en, "advancement.syscore.root.title", "SysCore Industrie-Architektur", "SysCore Industrial Engineering");
+            put(de, en, "advancement.syscore.root.description", "Fertige deinen ersten Industrie-Schraubenschlüssel für 230V-Netze und Maschinenbau.",
+                    "Craft your first Industrial Engineer's Wrench for 230V grids and machine assembly.");
+            put(de, en, "advancement.syscore.rubber_tapping.title", "Flüssiges Gold der Wälder", "Liquid Gold of the Forest");
+            put(de, en, "advancement.syscore.rubber_tapping.description", "Zapfe mit dem Harz-Zapfhahn Rohharz-Tropfen aus einem Gummibaumstamm.",
+                    "Tap sticky resin droplets from a Resin-Bearing Rubber Log using a Treetap.");
+            put(de, en, "advancement.syscore.first_steel.title", "Karbonisierter Stahl", "Carbonized Steel");
+            put(de, en, "advancement.syscore.first_steel.description", "Legiere Eisen- und Graphitstaub und brenne deinen ersten Stahlbarren im Schmelzofen.",
+                    "Blend iron and graphite dust and blast your first Steel Ingot.");
+            put(de, en, "advancement.syscore.extended_workshop.title", "Integrierte Werkstatt", "Integrated Workshop");
+            put(de, en, "advancement.syscore.extended_workshop.description", "Baue die Erweiterte Werkbank mit 7-Slot-Werkzeugleiste, Truhen-Anbindung und Rezept-Presets.",
+                    "Build the Extended Workbench with its 7-slot Tool Rack, chest link, and recipe presets.");
+            put(de, en, "advancement.syscore.first_power_230v.title", "230 Volt / 50 Hertz", "230 Volts / 50 Hertz");
+            put(de, en, "advancement.syscore.first_power_230v.description", "Nimm deinen ersten Kohle-Generator 230V AC (16A) für die frühe Elektrifizierung in Betrieb.",
+                    "Commission your first 230V AC Coal Alternator (16A) to power Tier-1A industry.");
+            put(de, en, "advancement.syscore.latex_extraction.title", "Industrielle Harzgewinnung", "Industrial Latex Extraction");
+            put(de, en, "advancement.syscore.latex_extraction.description", "Baue den Holz- & Harzextraktor für kontinuierliche Rohlatex-Ausbeute.",
+                    "Construct the Wood & Resin Extractor for high-yield raw latex production.");
+            put(de, en, "advancement.syscore.t1a_machinery.title", "Mechanische Fertigungsstraße", "Mechanical Production Line");
+            put(de, en, "advancement.syscore.t1a_machinery.description", "Errichte Brecher, Plattenbieger und Drahtzieherei für verlustfreie Metallumformung.",
+                    "Deploy the Crusher, Plate Bender, and Wiremill for lossless metal processing.");
+            put(de, en, "advancement.syscore.primitive_logic.title", "Röhren & Rotlegierung", "Vacuum Tubes & Red Alloy");
+            put(de, en, "advancement.syscore.primitive_logic.description", "Bestücke deine erste Primitive LV-Logikplatine mit Elektronenröhre und Rotlegierungs-Bus.",
+                    "Assemble your first Primitive LV Logic Board with vacuum tubes and red alloy buses.");
+            put(de, en, "advancement.syscore.nether_precision.title", "Nether-Taktfrequenz", "Nether Clock Precision");
+            put(de, en, "advancement.syscore.nether_precision.description", "Fertige einen Einfachen Prozessor mit Quarzoszillator und Glowstone-Lötpaste.",
+                    "Fabricate a Simple Processor using a quartz oscillator and glowstone solder paste.");
+            put(de, en, "advancement.syscore.industrial_assembly.title", "Präzisions-Endmontage", "Precision Assembly");
+            put(de, en, "advancement.syscore.industrial_assembly.description", "Nimm den Montageautomaten mit Präzisionsgetrieben und LV-Steuerkonsole in Betrieb.",
+                    "Build the Tier-1B Assembler with precision gearboxes and an LV control console.");
+            put(de, en, "advancement.syscore.heavy_metallurgy.title", "Hochtemperatur & Elektrochemie", "High-Temp Metallurgy & Chemistry");
+            put(de, en, "advancement.syscore.heavy_metallurgy.description", "Errichte Lichtbogenschmelze und Chemiereaktor aus verstärktem Obsidian-Stahl.",
+                    "Construct the Arc Smelter and Chemical Reactor from reinforced obsidian-steel.");
+            put(de, en, "advancement.syscore.silicon_age.title", "Das Halbleiter-Zeitalter", "The Semiconductor Age");
+            put(de, en, "advancement.syscore.silicon_age.description", "Ziehe einen Silizium-Monokristall und säge deinen ersten hochreinen Silizium-Wafer.",
+                    "Grow a silicon monocrystal boule and slice your first semiconductor Silicon Wafer.");
+            put(de, en, "advancement.syscore.syscore_it_unlock.title", "Vernetzte Fabrik (SysCore IT)", "Networked Factory (SysCore IT)");
+            put(de, en, "advancement.syscore.syscore_it_unlock.description", "Verbinde Kupfer-Datenkabel (1 Gbit/s) mit deinem ersten vollautomatischen Autocrafter.",
+                    "Deploy 1 Gbps Copper Data Cables alongside your first automated Autocrafter.");
+            put(de, en, "advancement.syscore.cryogenic_engineering.title", "Tiefkälte-Verfahrenstechnik", "Cryogenic Engineering");
+            put(de, en, "advancement.syscore.cryogenic_engineering.description", "Baue den Kryo-Luftzerleger und HV-Schaltkreise für Edelgase und Flüssighelium.",
+                    "Build the Cryogenic Air Separator and HV Circuits to harvest noble gases.");
+            put(de, en, "advancement.syscore.nuclear_endgame.title", "Transurane & Kernbrut", "Transuranic Endgame");
+            put(de, en, "advancement.syscore.nuclear_endgame.description", "Erbrüte und separiere dein erstes Plutonium-Pellet in der Kernbrutzelle.",
+                    "Breed and reprocess your first Plutonium Pellet inside the Nuclear Breeder Cell.");
             put(de, en, "ui.syscore.autocrafter.on", "AUTO", "AUTO");
             put(de, en, "ui.syscore.autocrafter.off", "AUS", "OFF");
             put(de, en, "ui.syscore.autocrafter.zone_pattern", "1. Vorlage", "1. Pattern");

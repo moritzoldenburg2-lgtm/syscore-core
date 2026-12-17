@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:neodymium_ingot"
+      "tag": "c:ingots/neodymium"
     }
   ],
   "machine": "induction_smelter",

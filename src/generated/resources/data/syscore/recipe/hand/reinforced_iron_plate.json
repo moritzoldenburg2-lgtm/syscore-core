@@ -5,7 +5,7 @@
     "H": "#c:tools/hammers",
     "P": "#c:plates/iron",
     "R": "#c:rods/iron",
-    "S": "syscore:iron_screw"
+    "S": "#c:screws/iron"
   },
   "pattern": [
     "SPS",

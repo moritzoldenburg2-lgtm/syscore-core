@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:iron_bolt",
-    "P": "syscore:steel_plate",
+    "B": "#c:bolts/iron",
+    "P": "#c:plates/steel",
     "W": "#c:tools/wrenches"
   },
   "pattern": [

@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_monazite"
+      "tag": "c:raw_materials/monazite"
     }
   ],
   "item_outputs": [

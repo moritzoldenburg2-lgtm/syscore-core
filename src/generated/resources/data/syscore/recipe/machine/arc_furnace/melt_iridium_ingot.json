@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:iridium_ingot"
+      "tag": "c:ingots/iridium"
     }
   ],
   "machine": "arc_furnace",

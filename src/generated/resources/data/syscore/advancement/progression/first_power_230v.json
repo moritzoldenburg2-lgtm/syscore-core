@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/extended_workshop",
+  "criteria": {
+    "has_coal_alternator_230v": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:coal_alternator_230v"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.first_power_230v.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:coal_alternator_230v"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.first_power_230v.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_coal_alternator_230v"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

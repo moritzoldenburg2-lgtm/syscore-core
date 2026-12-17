@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "rubber_tree"
+    }
+  ],
   "type": "neoforge:add_features",
   "biomes": "#syscore:has_rubber_trees",
   "features": "syscore:rubber_trees",

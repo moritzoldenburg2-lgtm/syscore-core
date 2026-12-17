@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:bronze_gear",
-    "G": "syscore:steel_gear",
+    "B": "#c:gears/bronze",
+    "G": "#c:gears/steel",
     "K": "syscore:ball_bearing",
     "P": "syscore:reinforced_steel_plate",
-    "S": "syscore:steel_screw",
+    "S": "#c:screws/steel",
     "W": "#c:tools/wrenches",
-    "Z": "syscore:brass_small_gear"
+    "Z": "#c:small_gears/brass"
   },
   "pattern": [
     "PGP",

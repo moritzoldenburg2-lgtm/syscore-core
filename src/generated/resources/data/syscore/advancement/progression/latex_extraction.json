@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/rubber_tapping",
+  "criteria": {
+    "has_wood_extractor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:wood_extractor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.latex_extraction.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:wood_extractor"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.latex_extraction.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_wood_extractor"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

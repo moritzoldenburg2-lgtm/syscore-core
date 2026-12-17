@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:plutonium_pellet"
+      "tag": "c:pellets/plutonium"
     }
   ],
   "item_outputs": [

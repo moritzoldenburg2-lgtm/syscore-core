@@ -3,6 +3,7 @@ package de.mts.syscore.platform.registry;
 import de.mts.syscore.platform.multiblock.AutoBuildServerHandler;
 import de.mts.syscore.platform.network.AutoBuildStepPayload;
 import de.mts.syscore.platform.network.NetworkDiagnosticPayload;
+import de.mts.syscore.platform.network.TransferWorkbenchRecipePayload;
 import de.mts.syscore.platform.vfx.VfxDispatcher;
 import de.mts.syscore.platform.vfx.VfxPayload;
 import net.minecraft.network.chat.Component;
@@ -31,6 +32,12 @@ public final class ModPayloads {
                 AutoBuildStepPayload.TYPE,
                 AutoBuildStepPayload.STREAM_CODEC,
                 AutoBuildServerHandler::handleAutoBuildStep
+        );
+
+        registrar.playToServer(
+                TransferWorkbenchRecipePayload.TYPE,
+                TransferWorkbenchRecipePayload.STREAM_CODEC,
+                TransferWorkbenchRecipePayload::handleServer
         );
 
         registrar.playToClient(

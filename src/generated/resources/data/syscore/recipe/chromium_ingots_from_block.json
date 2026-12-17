@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:chromium_block"
+    "#c:storage_blocks/chromium"
   ],
   "result": {
     "count": 9,

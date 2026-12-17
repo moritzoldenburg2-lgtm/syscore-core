@@ -66,6 +66,7 @@ public class SysCoreClient {
         modEventBus.addListener(this::onRegisterMenuScreens);
         modEventBus.addListener(this::onRegisterItemTintSources);
         modEventBus.addListener(this::onRegisterFluidModels);
+        modEventBus.addListener(this::onRegisterClientExtensions);
         modEventBus.addListener(this::onRegisterRenderers);
 
         NeoForge.EVENT_BUS.addListener(this::onClientTickPost);
@@ -91,6 +92,8 @@ public class SysCoreClient {
         event.register(ModMenus.PROCESS_MACHINE.get(), de.mts.syscore.platform.client.screen.ProcessMachineScreen::new);
         event.register(ModMenus.EXTENDED_WORKBENCH.get(), ExtendedWorkbenchScreen::new);
         event.register(ModMenus.AUTOCRAFTER.get(), AutocrafterScreen::new);
+        event.register(ModMenus.COAL_ALTERNATOR_230V.get(), de.mts.syscore.platform.client.screen.CoalAlternatorScreen::new);
+        event.register(ModMenus.FE_AC_INVERTER.get(), de.mts.syscore.platform.client.screen.FeAcInverterScreen::new);
     }
 
     private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -110,12 +113,15 @@ public class SysCoreClient {
     private void onRegisterFluidModels(RegisterFluidModelsEvent event) {
         Material waterStill = new Material(Identifier.withDefaultNamespace("block/water_still"));
         Material waterFlow = new Material(Identifier.withDefaultNamespace("block/water_flow"));
+        Material moltenStill = new Material(Identifier.fromNamespaceAndPath(SysCoreConstants.MOD_ID, "block/molten_still"));
+        Material moltenFlow = new Material(Identifier.fromNamespaceAndPath(SysCoreConstants.MOD_ID, "block/molten_flow"));
 
         for (ElementRegistry.FluidEntry entry : ElementRegistry.getAllFluidEntries().values()) {
             int argb = 0xFF000000 | entry.element().baseHex();
+            boolean viscous = entry.form() == de.mts.syscore.registry.element.ElementForm.MOLTEN;
             FluidModel.Unbaked model = new FluidModel.Unbaked(
-                    waterStill,
-                    waterFlow,
+                    viscous ? moltenStill : waterStill,
+                    viscous ? moltenFlow : waterFlow,
                     null,
                     FluidTintSources.constant(argb)
             );
@@ -138,8 +144,8 @@ public class SysCoreClient {
                 de.mts.syscore.registry.rubber.RubberRegistry.getAllPolymerFluids().values()) {
             int argb = 0xFF000000 | pf.spec().baseHex();
             FluidModel.Unbaked model = new FluidModel.Unbaked(
-                    waterStill,
-                    waterFlow,
+                    moltenStill,
+                    moltenFlow,
                     null,
                     FluidTintSources.constant(argb)
             );
@@ -150,13 +156,50 @@ public class SysCoreClient {
                 de.mts.syscore.registry.alloy.AlloyRegistry.getAllAlloyFluids().values()) {
             int argb = 0xFF000000 | af.alloy().baseHex();
             FluidModel.Unbaked model = new FluidModel.Unbaked(
-                    waterStill,
-                    waterFlow,
+                    moltenStill,
+                    moltenFlow,
                     null,
                     FluidTintSources.constant(argb)
             );
             event.register(model, af.source(), af.flowing());
         }
+    }
+
+    private void onRegisterClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        for (ElementRegistry.FluidEntry entry : ElementRegistry.getAllFluidEntries().values()) {
+            event.registerFluidType(createTintedFluidExtension(entry.element().baseHex()), entry.fluidType());
+        }
+        for (de.mts.syscore.registry.mineral.MineralRegistry.AuxFluidEntry aux :
+                de.mts.syscore.registry.mineral.MineralRegistry.getAllAuxFluids().values()) {
+            event.registerFluidType(createTintedFluidExtension(aux.spec().baseHex()), aux.fluidType());
+        }
+        for (de.mts.syscore.registry.rubber.RubberRegistry.PolymerFluidEntry pf :
+                de.mts.syscore.registry.rubber.RubberRegistry.getAllPolymerFluids().values()) {
+            event.registerFluidType(createTintedFluidExtension(pf.spec().baseHex()), pf.fluidType());
+        }
+        for (de.mts.syscore.registry.alloy.AlloyRegistry.AlloyFluidEntry af :
+                de.mts.syscore.registry.alloy.AlloyRegistry.getAllAlloyFluids().values()) {
+            event.registerFluidType(createTintedFluidExtension(af.alloy().baseHex()), af.fluidType());
+        }
+    }
+
+    private static net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions createTintedFluidExtension(int rgbHex) {
+        final float r = ((rgbHex >> 16) & 0xFF) / 255.0f;
+        final float g = ((rgbHex >> 8) & 0xFF) / 255.0f;
+        final float b = (rgbHex & 0xFF) / 255.0f;
+        return new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+            @Override
+            public void modifyFogColor(
+                    net.minecraft.client.Camera camera,
+                    float partialTick,
+                    ClientLevel level,
+                    int renderDistance,
+                    float darkenWorldAmount,
+                    org.joml.Vector4f fluidFogColor
+            ) {
+                fluidFogColor.set(r, g, b, 1.0f);
+            }
+        };
     }
 
     private void onClientTickPost(ClientTickEvent.Post event) {
@@ -176,6 +219,8 @@ public class SysCoreClient {
                 || current instanceof de.mts.syscore.platform.client.screen.SysCoreRecipeBrowserScreen
                 || current instanceof ExtendedWorkbenchScreen
                 || current instanceof AutocrafterScreen
+                || current instanceof de.mts.syscore.platform.client.screen.CoalAlternatorScreen
+                || current instanceof de.mts.syscore.platform.client.screen.FeAcInverterScreen
                 || current instanceof SysCoreManualScreen
                 || current instanceof PeriodicTableScreen;
 

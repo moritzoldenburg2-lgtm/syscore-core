@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:iridium_pellet"
+      "tag": "c:pellets/iridium"
     }
   ],
   "item_outputs": [

@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:bauxite_dust"
+      "tag": "c:dusts/bauxite"
     },
     {
       "amount": 1,
-      "id": "syscore:graphite_dust"
+      "tag": "c:dusts/graphite"
     }
   ],
   "item_outputs": [

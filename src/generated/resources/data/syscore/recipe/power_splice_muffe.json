@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:brass_bolt",
+    "B": "#c:bolts/brass",
     "C": "syscore:power_cable_230v",
-    "P": "syscore:steel_plate",
+    "P": "#c:plates/steel",
     "S": "syscore:rubber_sheet"
   },
   "pattern": [

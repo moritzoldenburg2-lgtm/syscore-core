@@ -1,0 +1,49 @@
+{
+  "parent": "syscore:progression/syscore_it_unlock",
+  "criteria": {
+    "has_circuit_hv": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:circuit_hv"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_cryo_separator": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:cryo_separator"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.cryogenic_engineering.description"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:cryo_separator"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.cryogenic_engineering.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_cryo_separator"
+    ],
+    [
+      "has_circuit_hv"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

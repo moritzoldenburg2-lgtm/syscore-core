@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:cobalt_ingot"
+    "#c:ingots/cobalt"
   ],
   "result": {
     "count": 9,

@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:osmium_dust"
+      "tag": "c:dusts/osmium"
     }
   ],
   "item_outputs": [

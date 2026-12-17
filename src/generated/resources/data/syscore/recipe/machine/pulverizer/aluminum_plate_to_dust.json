@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:aluminum_plate"
+      "tag": "c:plates/aluminum"
     }
   ],
   "item_outputs": [

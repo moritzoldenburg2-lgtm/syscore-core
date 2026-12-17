@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:iridium_block"
+    "#c:storage_blocks/iridium"
   ],
   "result": {
     "count": 9,

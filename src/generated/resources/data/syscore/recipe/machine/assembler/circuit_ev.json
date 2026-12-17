@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 288,
-      "id": "syscore:molten_soldering_alloy"
+      "tag": "c:fluids/molten_soldering_alloy"
     },
     {
       "amount": 100,
-      "id": "syscore:liquid_helium"
+      "tag": "c:fluids/liquid_helium"
     }
   ],
   "item_inputs": [
@@ -18,7 +18,7 @@
     },
     {
       "amount": 2,
-      "id": "syscore:circuit_hv"
+      "tag": "c:circuits/hv"
     },
     {
       "amount": 4,

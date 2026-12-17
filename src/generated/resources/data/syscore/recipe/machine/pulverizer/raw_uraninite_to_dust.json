@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_uraninite"
+      "tag": "c:raw_materials/uraninite"
     }
   ],
   "item_outputs": [

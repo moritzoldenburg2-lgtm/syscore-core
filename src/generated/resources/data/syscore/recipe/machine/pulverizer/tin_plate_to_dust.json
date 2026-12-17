@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:tin_plate"
+      "tag": "c:plates/tin"
     }
   ],
   "item_outputs": [

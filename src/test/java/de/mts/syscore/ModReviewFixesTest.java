@@ -151,7 +151,6 @@ class ModReviewFixesTest {
     void t05RemovedBlocksHaveZeroResidualReferencesInMainOrGeneratedResources() throws IOException {
         List<String> forbiddenTokens = List.of(
                 "solid_fuel_generator",
-                "basic_network_switch",
                 "reference_cabinet_1x2"
         );
 

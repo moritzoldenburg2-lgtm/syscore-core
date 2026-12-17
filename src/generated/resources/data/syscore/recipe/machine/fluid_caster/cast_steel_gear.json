@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 576,
-      "id": "syscore:molten_steel"
+      "tag": "c:fluids/molten_steel"
     }
   ],
   "item_outputs": [

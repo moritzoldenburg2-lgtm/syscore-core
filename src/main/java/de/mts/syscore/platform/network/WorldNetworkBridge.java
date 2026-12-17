@@ -84,7 +84,207 @@ public final class WorldNetworkBridge {
         }
     }
 
+    public record NetworkStats(
+            int powerNetworks,
+            int dataNetworks,
+            int fluidNetworks,
+            int activeLockouts
+    ) {
+    }
+
+    private static final Map<ServerLevel, Set<BlockPos>> LOADED_BLOCK_ENTITIES =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
     private WorldNetworkBridge() {
+    }
+
+    public static void trackLoadedBlockEntity(ServerLevel level, BlockPos pos) {
+        if (level == null || pos == null) {
+            return;
+        }
+        Set<BlockPos> set = LOADED_BLOCK_ENTITIES.computeIfAbsent(
+                level, k -> java.util.Collections.synchronizedSet(new LinkedHashSet<>()));
+        set.add(pos.immutable());
+    }
+
+    public static void untrackLoadedBlockEntity(ServerLevel level, BlockPos pos) {
+        if (level == null || pos == null) {
+            return;
+        }
+        Set<BlockPos> set = LOADED_BLOCK_ENTITIES.get(level);
+        if (set != null) {
+            set.remove(pos);
+        }
+    }
+
+    private static List<BlockPos> snapshotLoadedPositions(ServerLevel level) {
+        if (level == null) {
+            return List.of();
+        }
+        Set<BlockPos> set = LOADED_BLOCK_ENTITIES.get(level);
+        if (set == null || set.isEmpty()) {
+            return List.of();
+        }
+        List<BlockPos> snapshot;
+        synchronized (set) {
+            snapshot = new ArrayList<>(set);
+        }
+        List<BlockPos> valid = new ArrayList<>(snapshot.size());
+        for (BlockPos pos : snapshot) {
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof de.mts.syscore.platform.blockentity.AbstractSysCoreBlockEntity) {
+                valid.add(pos);
+            } else {
+                set.remove(pos);
+            }
+        }
+        return valid;
+    }
+
+    /**
+     * Computes live counts of connected 230V Power, 1 Gbps Data, Fluid Pipe networks, and active lockouts
+     * across loaded chunks in {@code level} (used by {@code /syscore network stats}).
+     */
+    public static NetworkStats computeNetworkStats(ServerLevel level) {
+        List<BlockPos> positions = snapshotLoadedPositions(level);
+        int lockouts = 0;
+        Set<NetVertex> powerSeeds = new LinkedHashSet<>();
+        Set<NetVertex> dataSeeds = new LinkedHashSet<>();
+        Set<BlockPos> fluidPipes = new LinkedHashSet<>();
+
+        for (BlockPos pos : positions) {
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof de.mts.syscore.platform.blockentity.AbstractSysCoreBlockEntity sysBe
+                    && sysBe.getLockoutReason() != LockoutReason.NONE) {
+                lockouts++;
+            }
+            collectSeedVertices(level, pos, MediumType.POWER, powerSeeds);
+            collectSeedVertices(level, pos, MediumType.DATA, dataSeeds);
+            if (be instanceof CableConduitBlockEntity cb && cb.getMediumType() == MediumType.FLUID && cb.isEnabled()) {
+                fluidPipes.add(pos);
+            }
+        }
+
+        int powerCount = countVertexComponents(level, powerSeeds, MediumType.POWER);
+        int dataCount = countVertexComponents(level, dataSeeds, MediumType.DATA);
+        int fluidCount = countFluidPipeComponents(level, fluidPipes);
+        return new NetworkStats(powerCount, dataCount, fluidCount, lockouts);
+    }
+
+    private static int countVertexComponents(ServerLevel level, Set<NetVertex> seeds, MediumType medium) {
+        int components = 0;
+        Set<NetVertex> visited = new LinkedHashSet<>();
+        for (NetVertex seed : seeds) {
+            if (!visited.add(seed)) {
+                continue;
+            }
+            components++;
+            Queue<NetVertex> q = new ArrayDeque<>();
+            q.add(seed);
+            while (!q.isEmpty() && visited.size() < MAX_BFS_NODES * 16) {
+                NetVertex cur = q.poll();
+                for (NetVertex nb : expandNeighbors(level, cur, medium)) {
+                    if (visited.add(nb)) {
+                        q.add(nb);
+                    }
+                }
+            }
+        }
+        return components;
+    }
+
+    private static int countFluidPipeComponents(ServerLevel level, Set<BlockPos> pipes) {
+        int components = 0;
+        Set<BlockPos> visited = new LinkedHashSet<>();
+        for (BlockPos start : pipes) {
+            if (!visited.add(start)) {
+                continue;
+            }
+            components++;
+            Queue<BlockPos> q = new ArrayDeque<>();
+            q.add(start);
+            while (!q.isEmpty()) {
+                BlockPos cur = q.poll();
+                if (!(level.getBlockEntity(cur) instanceof CableConduitBlockEntity cb) || cb.getMediumType() != MediumType.FLUID) {
+                    continue;
+                }
+                for (Direction dir : Direction.values()) {
+                    if (cb.isSideDisconnected(dir)) {
+                        continue;
+                    }
+                    BlockPos nb = cur.relative(dir);
+                    if (pipes.contains(nb)
+                            && !visited.contains(nb)
+                            && level.getBlockEntity(nb) instanceof CableConduitBlockEntity ncb
+                            && ncb.getMediumType() == MediumType.FLUID
+                            && !ncb.isSideDisconnected(dir.getOpposite())) {
+                        visited.add(nb);
+                        q.add(nb);
+                    }
+                }
+            }
+        }
+        return components;
+    }
+
+    /**
+     * Forces a clean Zero-Tick rebuild of all loaded Power and Data networks in {@code level}.
+     *
+     * @return number of loaded SysCore blocks synchronized
+     */
+    public static int rebuildLoadedNetworks(ServerLevel level) {
+        List<BlockPos> positions = snapshotLoadedPositions(level);
+        Set<NetVertex> powerSeeds = new LinkedHashSet<>();
+        Set<NetVertex> dataSeeds = new LinkedHashSet<>();
+        for (BlockPos pos : positions) {
+            collectSeedVertices(level, pos, MediumType.POWER, powerSeeds);
+            collectSeedVertices(level, pos, MediumType.DATA, dataSeeds);
+        }
+        Set<NetVertex> visitedPower = new LinkedHashSet<>();
+        for (NetVertex seed : powerSeeds) {
+            if (!visitedPower.contains(seed)) {
+                solveConnectedPowerSegment(level, seed, visitedPower);
+            }
+        }
+        Set<NetVertex> visitedData = new LinkedHashSet<>();
+        for (NetVertex seed : dataSeeds) {
+            if (!visitedData.contains(seed)) {
+                solveConnectedDataSegment(level, seed, visitedData);
+            }
+        }
+        return positions.size();
+    }
+
+    /**
+     * Resets all latched lockouts on loaded SysCore BlockEntities within {@code radius} blocks of {@code center}.
+     *
+     * @return number of blocks whose lockout was cleared
+     */
+    public static int clearLockoutsInRadius(ServerLevel level, BlockPos center, int radius) {
+        if (level == null || center == null || radius < 0) {
+            return 0;
+        }
+        double maxDistSq = (double) radius * (double) radius;
+        Set<BlockPos> candidates = new LinkedHashSet<>(snapshotLoadedPositions(level));
+        if (radius <= 24) {
+            for (BlockPos p : BlockPos.betweenClosed(
+                    center.offset(-radius, -radius, -radius),
+                    center.offset(radius, radius, radius))) {
+                if (level.isLoaded(p)) {
+                    candidates.add(p.immutable());
+                }
+            }
+        }
+        int cleared = 0;
+        for (BlockPos pos : candidates) {
+            if (pos.distSqr(center) <= maxDistSq
+                    && level.isLoaded(pos)
+                    && level.getBlockEntity(pos) instanceof de.mts.syscore.platform.blockentity.AbstractSysCoreBlockEntity sysBe) {
+                if (sysBe.resetBlockLockout()) {
+                    cleared++;
+                }
+            }
+        }
+        return cleared;
     }
 
     /**

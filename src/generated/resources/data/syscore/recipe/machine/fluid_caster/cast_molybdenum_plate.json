@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_molybdenum"
+      "tag": "c:fluids/molten_molybdenum"
     }
   ],
   "item_outputs": [

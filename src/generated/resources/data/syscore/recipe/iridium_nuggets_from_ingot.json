@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:iridium_ingot"
+    "#c:ingots/iridium"
   ],
   "result": {
     "count": 9,

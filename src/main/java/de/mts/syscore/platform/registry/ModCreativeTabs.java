@@ -74,6 +74,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CABLE_TRAY.get());
                         output.accept(ModItems.POWER_SPLICE_MUFFE.get());
                         output.accept(ModItems.CREATIVE_POWER_SOURCE.get());
+                        output.accept(ModItems.COAL_ALTERNATOR_230V.get());
+                        output.accept(ModItems.FE_AC_INVERTER.get());
+                        output.accept(ModItems.WATER_PUMP.get());
+                        output.accept(ModItems.BASIC_NETWORK_SWITCH.get());
                         output.accept(ModItems.BASIC_FLUID_TANK.get());
                         output.accept(ModItems.CRUSHER.get());
                         output.accept(ModItems.PLATE_BENDER.get());

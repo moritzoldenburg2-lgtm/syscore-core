@@ -4,15 +4,15 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:titanium_plate"
+      "tag": "c:plates/titanium"
     },
     {
       "amount": 4,
-      "id": "syscore:titanium_screw"
+      "tag": "c:screws/titanium"
     },
     {
       "amount": 1,
-      "id": "syscore:titanium_rod"
+      "tag": "c:rods/titanium"
     }
   ],
   "item_outputs": [

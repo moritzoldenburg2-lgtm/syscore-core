@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:palladium_ingot"
+      "tag": "c:ingots/palladium"
     }
   ],
   "machine": "induction_smelter",

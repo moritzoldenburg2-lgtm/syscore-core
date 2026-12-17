@@ -4,13 +4,13 @@
   "fluid_inputs": [
     {
       "amount": 72,
-      "id": "syscore:molten_soldering_alloy"
+      "tag": "c:fluids/molten_soldering_alloy"
     }
   ],
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:ender_dust"
+      "tag": "c:dusts/ender_pearl"
     },
     {
       "amount": 1,
@@ -18,7 +18,7 @@
     },
     {
       "amount": 2,
-      "id": "syscore:silver_foil"
+      "tag": "c:foils/silver"
     }
   ],
   "item_outputs": [

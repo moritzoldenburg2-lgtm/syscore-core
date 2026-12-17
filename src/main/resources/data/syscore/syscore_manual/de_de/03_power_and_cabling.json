@@ -2,30 +2,30 @@
   "chapterId": "03_power_and_cabling",
   "namespace": "syscore",
   "sortOrder": 3,
-  "title": "3. 230V & Kabel",
+  "title": "3. 230V & Daten",
   "category": "engineering",
   "pages": [
     {
-      "title": "230V AC / 50Hz Netz & Energiespeicher",
-      "iconItemId": "syscore:power_cable_230v",
+      "title": "230V AC / 50Hz Netz, Muffen & Lockouts",
+      "iconItemId": "syscore:coal_alternator_230v",
       "cards": [
-        { "item": "syscore:power_cable_230v", "label": "230V Stromkabel", "sub": "32 A Ende-zu-Ende" },
-        { "item": "syscore:power_splice_muffe", "label": "Abzweig-Muffe", "sub": "Strom-Abzweige" },
-        { "item": "syscore:creative_power_source", "label": "Kreativ-Quelle", "sub": "Test-Einspeisung" },
-        { "item": "syscore:network_tester", "label": "Netztester", "sub": "V / A / Hz prüfen" }
+        { "item": "syscore:coal_alternator_230v", "label": "Kohle-Generator", "sub": "230V / 50Hz / 16 A" },
+        { "item": "syscore:power_cable_230v", "label": "230V Stromkabel", "sub": "Max. 32 A Punkt-zu-Punkt" },
+        { "item": "syscore:power_splice_muffe", "label": "Abzweig-Muffe", "sub": "T-Stücke freischalten" },
+        { "item": "syscore:fe_ac_inverter", "label": "FE/230V Inverter", "sub": "Modpack-Brücke (32 A)" }
       ],
-      "body": "• Alle Maschinen in SysCore Core arbeiten direkt mit 230V Wechselstrom (50 Hz, bis 32 A pro Einzelkabel). Alle Kabel verbinden sich strikt Ende-zu-Ende; für Strom-Abzweige wird eine Abzweig-Muffe aufgesetzt.\n• Jede Maschine besitzt einen internen Kondensator-Energiespeicher (8.000–32.000 FE)."
+      "body": "• Stromkabel verbinden sich standardmäßig Ende-zu-Ende. Setze eine 230V Abzweig-Muffe auf ein Stromkabel oder einen Trassen-Strang, um T-Abzweige zu öffnen.\n• Bei Überstrom (> 32 A am Kabel bzw. Überlast am Generator) löst der Schutzschalter (Lockout, rote LED) aus: Last reduzieren und mit dem Schraubenschlüssel quittieren."
     },
     {
-      "title": "Kabelkanal: 8 isolierte Einzelspuren",
-      "iconItemId": "syscore:cable_tray",
+      "title": "Kabelkanal (8 Spuren) & 4-Port Basis-Switch",
+      "iconItemId": "syscore:basic_network_switch",
       "cards": [
         { "item": "syscore:cable_tray", "label": "Kabelkanal", "sub": "8 isolierte Spuren" },
-        { "item": "syscore:power_cable_230v", "label": "+230V Leitung", "sub": "Punkt-zu-Punkt-Einzug" },
-        { "item": "syscore:copper_data_cable", "label": "+Cat-Datenkabel", "sub": "Isolierte P2P-Strecke" },
-        { "item": "syscore:power_splice_muffe", "label": "Abzweig-Muffe", "sub": "Nur für Stromkabel" }
+        { "item": "syscore:copper_data_cable", "label": "Kupfer-Datenkabel", "sub": "1 Gbit/s Punkt-zu-Punkt" },
+        { "item": "syscore:basic_network_switch", "label": "4-Port Switch", "sub": "4 Gbit/s | +1 ms Latenz" },
+        { "item": "syscore:network_tester", "label": "Netztester", "sub": "Live-Diagnose" }
       ],
-      "body": "• Shift + Rechtsklicke Start- und Zielpunkt im Kabelkanal mit einem Strom- oder Datenkabel, um einen komplett isolierten Strang entlang des kürzesten Trassenpfads einzuziehen.\n• Bis zu 8 getrennte Leitungen laufen ohne Querverbindung durch denselben Kanal.\n• Fluidrohre werden immer separat verlegt."
+      "body": "• Datenkabel sind strikt Punkt-zu-Punkt (keine Muffen erlaubt!). Um bis zu 4 Datenleitungen sternförmig zu verteilen, setze den 4-Port Basis-Netzwerkswitch ein.\n• Im Kabelkanal ziehst du per Shift+Rechtsklick (Start A -> Ziel B) bis zu 8 komplett voneinander isolierte Strom- und Datenstränge durch denselben Block."
     }
   ]
 }

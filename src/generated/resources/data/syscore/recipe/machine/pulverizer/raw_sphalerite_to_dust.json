@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_sphalerite"
+      "tag": "c:raw_materials/sphalerite"
     }
   ],
   "item_outputs": [

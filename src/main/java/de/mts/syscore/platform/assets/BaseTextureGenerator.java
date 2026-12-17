@@ -643,6 +643,121 @@ public final class BaseTextureGenerator {
                 "dd1ZZ1dd"
         });
 
+        // 8. 230V AC Coal Alternator: Copper alternator stator windings above cast-iron furnace firebox grate
+        addMachineFrontSet(out, "coal_alternator_230v_front", new String[]{
+                "dwC44Cwd",
+                "dsK32jsd",
+                "ddYYYYdd",
+                "ds1ds1sd",
+                "ds2ds2sd",
+                "ds1ds1sd",
+                "dddddddd"
+        }, new String[]{
+                "dwP55Kwd",
+                "dsKqqCsd",
+                "ddZZZZdd",
+                "daZdaZad",
+                "dAZdAZAd",
+                "daaAaaad",
+                "dddddddd"
+        });
+
+        // 9. FE <-> 230V AC Bidirectional Inverter: Dual copper transformer coils + Signal-Blau IGBT bridge bus
+        addMachineFrontSet(out, "fe_ac_inverter_front", new String[]{
+                "dwCddCwd",
+                "dsKbbjsd",
+                "dsCbBjsd",
+                "ddYBBYdd",
+                "dsCbBjsd",
+                "dsjbbjsd",
+                "dwYddYwd"
+        }, new String[]{
+                "dwPddKwd",
+                "dsKBqCsd",
+                "dsPqqKsd",
+                "ddZwwZdd",
+                "dsPqqKsd",
+                "dsKBqCsd",
+                "dwZddLwd"
+        });
+
+        // 10. Water Pump: Bronze impeller volute & intake suction sight-window + brass pressure manifold
+        addMachineFrontSet(out, "water_pump_front", new String[]{
+                "ddLYYudd",
+                "dsY43usd",
+                "dL3bb2ud",
+                "dY2bb1ud",
+                "dsY21usd",
+                "ddbuubdd",
+                "dd1bb1dd"
+        }, new String[]{
+                "ddZLLudd",
+                "dsLqqYsd",
+                "dZ5Bq4Yd",
+                "dL4qB3Yd",
+                "dsL43Ysd",
+                "ddBqqBdd",
+                "dd1BB1dd"
+        });
+
+        // 11. Basic 4-Port Network Switch: 4 shielded RJ45 ports with brass contact pins & Signal-Blau link LEDs
+        addMachineFrontSet(out, "basic_network_switch_front", new String[]{
+                "dddddddd",
+                "dLYddLYd",
+                "dsbddbsd",
+                "dddddddd",
+                "dLYddLYd",
+                "dsbddbsd",
+                "dddddddd"
+        }, new String[]{
+                "dddddddd",
+                "dZLddZLd",
+                "dBqddBqd",
+                "ddBBBBdd",
+                "dZLddZLd",
+                "dBqddBqd",
+                "dddddddd"
+        });
+
+        // Grayscale 16x16 high-viscosity molten metal & polymer fluid base textures (tinted via FluidTintSources)
+        out.put("molten_still.png", renderGrid(new String[]{
+                "3443322334543323",
+                "4544332234443222",
+                "4433221223332212",
+                "3332222333222123",
+                "2222334432222234",
+                "2123445443223344",
+                "2233444333334454",
+                "3344333223344443",
+                "3443322122333322",
+                "4432222222222212",
+                "3322233433222223",
+                "2223344544322334",
+                "2123444433333444",
+                "2233333222334433",
+                "3322221222233322",
+                "3332222332222223"
+        }, METAL_GRAY_PALETTE));
+
+        out.put("molten_flow.png", renderGrid(new String[]{
+                "3454322123443212",
+                "3444321223454212",
+                "2344322233443223",
+                "2334332334433223",
+                "1233433344332234",
+                "2223443454322134",
+                "2223454443321234",
+                "3223444433222233",
+                "3322344332212333",
+                "4332334322223443",
+                "4432233322334542",
+                "5433223333344432",
+                "4433212334443321",
+                "4332212345433221",
+                "3322223344332212",
+                "3443223443322122"
+        }, METAL_GRAY_PALETTE));
+
         return out;
     }
 

@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 576,
-      "id": "syscore:molten_germanium"
+      "tag": "c:fluids/molten_germanium"
     }
   ],
   "item_outputs": [

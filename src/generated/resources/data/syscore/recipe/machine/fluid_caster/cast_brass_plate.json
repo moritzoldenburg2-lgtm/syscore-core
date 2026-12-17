@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_brass"
+      "tag": "c:fluids/molten_brass"
     }
   ],
   "item_outputs": [

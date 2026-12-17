@@ -2,30 +2,30 @@
   "chapterId": "04_machines_and_processing",
   "namespace": "syscore",
   "sortOrder": 4,
-  "title": "4. Tier-1 Machines",
+  "title": "4. Machines",
   "category": "machines",
   "pages": [
     {
-      "title": "Mechanical Tier-1 Machines",
-      "iconItemId": "syscore:crusher",
+      "title": "Tier 1A (Overworld) & Tier 1B (Nether Precision)",
+      "iconItemId": "syscore:wood_extractor",
       "cards": [
-        { "item": "syscore:crusher", "label": "Crusher", "sub": "1 Input -> Dusts" },
-        { "item": "syscore:plate_bender", "label": "Plate Bender", "sub": "1 Input -> Plates/Rods" },
-        { "item": "syscore:wiremill", "label": "Wiremill", "sub": "1 Input -> Wires" },
-        { "item": "syscore:assembler", "label": "Assembler", "sub": "2 Inputs -> Gears/Coils" }
+        { "item": "syscore:wood_extractor", "label": "Resin Extractor", "sub": "T1A: Raw Latex & Pulp" },
+        { "item": "syscore:crusher", "label": "Crusher & Bender", "sub": "T1A: Dusts & Plates" },
+        { "item": "syscore:simple_processor", "label": "Simple Processor", "sub": "T1B: Quartz & Glowstone" },
+        { "item": "syscore:assembler", "label": "Assembler", "sub": "T1B: Precision Assembly" }
       ],
-      "body": "• Single-input machines (Crusher, Plate Bender, Wiremill, Electric Furnace) feature 1 centered input slot and 2 output slots.\n• The Assembler provides 2 input slots for multi-part components like Gears (4x Plate + 1x Rod) and Coils (8x Wire + 1x Iron Rod).\n• Click any machine's progress arrow (or use JEI) to browse all recipes."
+      "body": "• Tier 1A requires exclusively Overworld resources: Wood & Resin Extractor, Crusher, Plate Bender, Wiremill, and Electric Furnace.\n• Nether Quartz, Glowstone, Blaze Powder, and Obsidian unlock Tier 1B: Simple Processors, LV Control Consoles, and the Assembler."
     },
     {
-      "title": "6 Chemical & Thermal Process Machines",
+      "title": "Water Pump & 6 Chemical Process Machines",
       "iconItemId": "syscore:chemical_reactor",
       "cards": [
-        { "item": "syscore:arc_smelter", "label": "Arc Smelter", "sub": "Refractories & Si" },
-        { "item": "syscore:fluid_caster", "label": "Fluid Caster", "sub": "Casting & Ampoules" },
-        { "item": "syscore:electrolyzer", "label": "Electrolyzer", "sub": "Brine, Water & Al" },
-        { "item": "syscore:chemical_reactor", "label": "Chemical Reactor", "sub": "Acid & Ore Refining" }
+        { "item": "syscore:water_pump", "label": "Water Pump", "sub": "250–500 mB/t Water" },
+        { "item": "syscore:arc_smelter", "label": "Arc Smelter", "sub": "Si, Steel & Refractories" },
+        { "item": "syscore:electrolyzer", "label": "Electrolyzer", "sub": "H2/O2, Brine & Aluminum" },
+        { "item": "syscore:chemical_reactor", "label": "Chemical Reactor", "sub": "Acid, Polymers & Ores" }
       ],
-      "body": "All 6 Process Machines combine 2 item inputs and 2 fluid/gas input tanks with 4 item outputs and 4 fluid/gas output tanks:\n• Right-click directly with Buckets, Gas Canisters, or Glass Ampoules, or attach 3D Fluid Pipes.\n• The Cryo Air Separator extracts N2, O2, Ar, and Noble Gases; the Nuclear Breeder Cell breeds Plutonium from Uranium Pellets."
+      "body": "• Place the Passive Water Pump above an infinite water source: it supplies 250 mB/t water passively (or 500 mB/t with 230V AC) into adjacent pipes and tanks for electrolysis and brine refining.\n• Use the 'Fluid Ports' button inside process machine GUIs to bind individual faces to specific output gases (ideal for the Cryogenic Air Separator)."
     }
   ]
 }

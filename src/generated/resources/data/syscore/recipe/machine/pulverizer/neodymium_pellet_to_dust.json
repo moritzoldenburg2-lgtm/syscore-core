@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:neodymium_pellet"
+      "tag": "c:pellets/neodymium"
     }
   ],
   "item_outputs": [

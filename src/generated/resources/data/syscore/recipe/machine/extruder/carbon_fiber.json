@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:graphite_dust"
+      "tag": "c:dusts/graphite"
     }
   ],
   "item_outputs": [

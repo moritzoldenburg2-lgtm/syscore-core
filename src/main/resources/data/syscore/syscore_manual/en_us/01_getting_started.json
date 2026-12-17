@@ -9,45 +9,45 @@
       "title": "Welcome to SysCore Core v1.0",
       "iconItemId": "syscore:syscore_manual",
       "cards": [
-        { "item": "syscore:extended_workbench", "label": "Ext. Workbench", "sub": "Step 1: Craft" },
-        { "item": "syscore:wrench", "label": "Engineer Wrench", "sub": "Rotate & Disconnect" },
-        { "item": "syscore:creative_power_source", "label": "230V Power Source", "sub": "230V / 50Hz Supply" },
-        { "item": "syscore:power_cable_230v", "label": "230V Power Cable", "sub": "Connect Machines" }
+        { "item": "syscore:treetap", "label": "Resin Treetap", "sub": "Step 1: Rubber" },
+        { "item": "syscore:iron_forge_hammer", "label": "T0 Hand Tools", "sub": "Step 2: Steel & Bronze" },
+        { "item": "syscore:extended_workbench", "label": "Ext. Workbench", "sub": "7-Slot Tool Rack" },
+        { "item": "syscore:coal_alternator_230v", "label": "Coal Alternator", "sub": "230V / 50Hz (16 A)" }
       ],
-      "body": "SysCore Core is your industrial foundation for 230V AC power, point-to-point data networks, fluid/gas logistics, and all 51 technical elements.\n\nTip: Click any illustrated item or machine card inside this manual to immediately open its crafting recipe and uses!"
+      "body": "SysCore Core brings realistic 230V/50Hz AC electrical engineering, isolated data networks, fluid/gas logistics, and 51 chemical elements.\n\nTip: Click any item or machine card in this manual to immediately inspect its recipes and uses!"
     },
     {
-      "title": "Step 1: First Ores & Tools",
-      "iconItemId": "syscore:silver_ore",
+      "title": "Step 1: Rubber Trees, Ores & T0 Tools",
+      "iconItemId": "syscore:rubber_droplet",
       "cards": [
-        { "item": "syscore:graphite_ore", "label": "Graphite Ore", "sub": "Stone Pickaxe+" },
-        { "item": "syscore:sulfur_ore", "label": "Sulfur Ore", "sub": "Stone Pickaxe+" },
-        { "item": "syscore:cassiterite_ore", "label": "Cassiterite (Tin)", "sub": "Direct Furnace Smelt" },
-        { "item": "syscore:silver_ore", "label": "Silver Ore", "sub": "Iron Pickaxe+" }
+        { "item": "syscore:treetap", "label": "Resin Treetap", "sub": "Tap Rubber Logs" },
+        { "item": "syscore:rubber_droplet", "label": "Resin Droplet", "sub": "Vulcanize with Sulfur" },
+        { "item": "syscore:iron_mortar", "label": "Mortar", "sub": "Bronze, Brass & Steel" },
+        { "item": "syscore:steel_ingot", "label": "Steel Ingot", "sub": "Iron + Graphite in Blast Furnace" }
       ],
-      "body": "Mine Iron, Copper, Coal, and early SysCore deposits:\n• Graphite, Sulfur, Bauxite, Cassiterite (Tin), Fluorite, and Evaporite Salt can be mined with a Stone Pickaxe.\n• Cassiterite, Galena (Lead), and Sphalerite (Zinc) smelt directly into ingots in a normal furnace for smooth early bootstrap."
+      "body": "• Locate Rubber Trees in forests, jungles, or swamps and tap Resin Droplets using a Treetap to vulcanize your first rubber sheets and insulated copper cables.\n• Craft a Mortar, Forge Hammer, File, Wire Cutter, and Hand Saw to blend Bronze, Brass, and Steel (iron dust + graphite dust in a Blast Furnace) before having electricity."
     },
     {
-      "title": "Step 2: Your First 230V Workshop",
-      "iconItemId": "syscore:crusher",
+      "title": "Step 2: Coal Alternator & Tier-1A Line",
+      "iconItemId": "syscore:coal_alternator_230v",
       "cards": [
-        { "item": "syscore:creative_power_source", "label": "230V Source", "sub": "230V / 50Hz AC" },
-        { "item": "syscore:crusher", "label": "Crusher", "sub": "Ore Doubling" },
-        { "item": "syscore:plate_bender", "label": "Plate Bender", "sub": "Plates & Rods" },
-        { "item": "syscore:wiremill", "label": "Wiremill", "sub": "1 Ingot -> 2 Wire" }
+        { "item": "syscore:coal_alternator_230v", "label": "Coal Alternator", "sub": "230V AC / 16 A" },
+        { "item": "syscore:wood_extractor", "label": "Resin Extractor", "sub": "250 mB Latex / Log" },
+        { "item": "syscore:crusher", "label": "Crusher (T1A)", "sub": "Ore & Dust Processing" },
+        { "item": "syscore:plate_bender", "label": "Plate Bender", "sub": "Lossless Plates" }
       ],
-      "body": "1. Craft the Extended Workbench and Engineer's Wrench.\n2. Supply 230V AC / 50 Hz power via a 230V Power Source.\n3. Connect 230V Power Cables (and Power Splice Muffes for branches) to your Crusher, Plate Bender, and Wiremill — each machine charges a persistent internal capacitor buffer."
+      "body": "1. Build the Extended Workbench (featuring the 7-slot Tool Rack at the top) and your first 230V AC Coal Alternator (16 A / 3,680 W; parallel generators sum their rated ampacity).\n2. Connect 230V Power Cables to power the Wood & Resin Extractor, Crusher, Plate Bender, Wiremill, and Electric Furnace."
     },
     {
-      "title": "Engineer's Wrench & AR Goggles",
+      "title": "Wrench, Network Tester & AR Goggles",
       "iconItemId": "syscore:ar_goggles",
       "cards": [
-        { "item": "syscore:wrench", "label": "Engineer Wrench", "sub": "Sneak+R-Click Pickup" },
-        { "item": "syscore:network_tester", "label": "Network Tester", "sub": "Live Multimeter" },
-        { "item": "syscore:ar_goggles", "label": "AR Goggles", "sub": "Head-Slot Visor" },
-        { "item": "syscore:cable_tray", "label": "Cable Tray", "sub": "Bundle Power + IT" }
+        { "item": "syscore:wrench", "label": "Engineer's Wrench", "sub": "Reset & Sneak-Dismantle" },
+        { "item": "syscore:network_tester", "label": "Network Tester", "sub": "V / A / Hz / Mbps" },
+        { "item": "syscore:ar_goggles", "label": "AR Goggles", "sub": "Head or Curios Slot" },
+        { "item": "syscore:engineers_clipboard", "label": "Clipboard", "sub": "Live HUD & Task List" }
       ],
-      "body": "• Wrench: Right-click disconnects individual cable/pipe arms, rotates machines, or resets lockouts. Sneak + Right-click dismantles losslessly.\n• AR Industrial Goggles: Worn across the eyes in the head slot to project multiblock holograms and auto-place missing blocks while holding Right-Click."
+      "body": "• Engineer's Wrench: Right-click resets tripped breakers/lockouts, rotates machines, or disconnects conduit arms. Sneak+Right-click dismantles cleanly.\n• AR Industrial Goggles: Equip in the Armor Head or Curios Head slot to view live multiblock holograms and hold Right-Click to Auto-Build."
     }
   ]
 }

@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "B": "syscore:red_alloy_bus",
-    "C": "syscore:copper_coil",
+    "C": "#c:coils/copper",
     "K": "syscore:cable_harness_lv",
     "L": "syscore:lapis_capacitor",
     "P": "syscore:reinforced_iron_plate"

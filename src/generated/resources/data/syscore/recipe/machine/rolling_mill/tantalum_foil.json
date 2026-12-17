@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:tantalum_plate"
+      "tag": "c:plates/tantalum"
     }
   ],
   "item_outputs": [

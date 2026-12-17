@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "O": "syscore:rubber_ring",
-    "P": "syscore:bronze_plate",
+    "P": "#c:plates/bronze",
     "W": "#c:tools/wrenches"
   },
   "pattern": [

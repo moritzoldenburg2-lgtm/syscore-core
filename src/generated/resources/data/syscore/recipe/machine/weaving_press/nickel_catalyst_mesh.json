@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:nickel_wire"
+      "tag": "c:wires/nickel"
     }
   ],
   "item_outputs": [

@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "id": "syscore:oxygen_gas"
+      "tag": "c:gases/oxygen"
     },
     {
       "amount": 1000,
-      "id": "minecraft:water"
+      "tag": "c:fluids/water"
     }
   ],
   "fluid_outputs": [
@@ -20,7 +20,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:sulfur_dust"
+      "tag": "c:dusts/sulfur"
     }
   ],
   "machine": "chemical_reactor",

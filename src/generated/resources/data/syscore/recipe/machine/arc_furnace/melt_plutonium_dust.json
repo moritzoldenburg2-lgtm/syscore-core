@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:plutonium_dust"
+      "tag": "c:dusts/plutonium"
     }
   ],
   "machine": "arc_furnace",

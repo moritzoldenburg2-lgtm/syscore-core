@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "ilmenite"
+    }
+  ],
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "syscore:ore_ilmenite",
+  "step": "underground_ores"
+}

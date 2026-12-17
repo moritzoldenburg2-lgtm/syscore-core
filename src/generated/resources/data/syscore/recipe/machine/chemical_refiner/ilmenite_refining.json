@@ -4,13 +4,13 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "id": "syscore:chlorine_gas"
+      "tag": "c:gases/chlorine"
     }
   ],
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:ilmenite_dust"
+      "tag": "c:dusts/ilmenite"
     }
   ],
   "item_outputs": [

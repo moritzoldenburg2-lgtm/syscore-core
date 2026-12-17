@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:brass_bolt",
+    "#c:bolts/brass",
     "#c:tools/files"
   ],
   "result": {

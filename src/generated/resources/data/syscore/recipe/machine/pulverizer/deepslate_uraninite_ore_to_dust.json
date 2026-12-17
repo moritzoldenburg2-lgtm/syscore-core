@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:deepslate_uraninite_ore"
+      "tag": "c:ores/uraninite"
     }
   ],
   "item_outputs": [

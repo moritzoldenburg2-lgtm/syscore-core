@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:soldering_alloy_ingot"
+    "#c:ingots/soldering_alloy"
   ],
   "result": {
     "count": 9,

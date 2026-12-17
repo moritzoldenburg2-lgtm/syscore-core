@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "syscore:iron_gear",
+    "G": "#c:gears/iron",
     "M": "syscore:motor_lv",
-    "P": "syscore:steel_plate",
-    "R": "syscore:steel_rod"
+    "P": "#c:plates/steel",
+    "R": "#c:rods/steel"
   },
   "pattern": [
     "PPP",

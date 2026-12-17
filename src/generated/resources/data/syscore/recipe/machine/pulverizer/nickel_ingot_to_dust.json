@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:nickel_ingot"
+      "tag": "c:ingots/nickel"
     }
   ],
   "item_outputs": [

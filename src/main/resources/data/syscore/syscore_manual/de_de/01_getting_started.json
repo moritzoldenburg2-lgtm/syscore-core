@@ -9,45 +9,45 @@
       "title": "Willkommen bei SysCore Core v1.0",
       "iconItemId": "syscore:syscore_manual",
       "cards": [
-        { "item": "syscore:extended_workbench", "label": "Erw. Werkbank", "sub": "Schritt 1: Bauen" },
-        { "item": "syscore:wrench", "label": "Schraubenschlüssel", "sub": "Drehen & Trennen" },
-        { "item": "syscore:creative_power_source", "label": "230V Stromquelle", "sub": "230V / 50Hz Netz" },
-        { "item": "syscore:power_cable_230v", "label": "230V Stromkabel", "sub": "Maschinen verbinden" }
+        { "item": "syscore:treetap", "label": "Harz-Zapfhahn", "sub": "Schritt 1: Gummi" },
+        { "item": "syscore:iron_forge_hammer", "label": "T0-Werkzeuge", "sub": "Schritt 2: Stahl & Bronze" },
+        { "item": "syscore:extended_workbench", "label": "Erw. Werkbank", "sub": "7-Slot Tool Rack" },
+        { "item": "syscore:coal_alternator_230v", "label": "Kohle-Generator", "sub": "230V / 50Hz (16 A)" }
       ],
-      "body": "SysCore Core ist dein industrielles Fundament für 230V-Wechselstrom, Datennetze, Fluid-/Gaslogistik und alle 51 technischen Elemente.\n\nTipp: Klicke auf jedes abgebildete Item- oder Maschinen-Kärtchen hier im Handbuch, um sofort das passende Rezept und alle Verwendungen zu öffnen!"
+      "body": "SysCore Core verbindet realistische 230V/50Hz-Wechselstromtechnik, isolierte Datennetze, Fluid-/Gaslogistik und 51 chemische Elemente.\n\nTipp: Klicke auf jedes Item- oder Maschinen-Kärtchen hier im Handbuch, um sofort Rezept und Verwendungen zu öffnen!"
     },
     {
-      "title": "Schritt 1: Erste Erze & Werkzeuge",
-      "iconItemId": "syscore:silver_ore",
+      "title": "Schritt 1: Gummibaum, Erze & T0-Werkzeuge",
+      "iconItemId": "syscore:rubber_droplet",
       "cards": [
-        { "item": "syscore:graphite_ore", "label": "Graphit-Erz", "sub": "Ab Steinspitzhacke" },
-        { "item": "syscore:sulfur_ore", "label": "Schwefel-Erz", "sub": "Ab Steinspitzhacke" },
-        { "item": "syscore:cassiterite_ore", "label": "Kassiterit (Zinn)", "sub": "Direkt schmelzbar" },
-        { "item": "syscore:silver_ore", "label": "Silber-Erz", "sub": "Ab Eisenspitzhacke" }
+        { "item": "syscore:treetap", "label": "Harz-Zapfhahn", "sub": "Gummibäume zapfen" },
+        { "item": "syscore:rubber_droplet", "label": "Harztropfen", "sub": "Mit Schwefel vulkanisieren" },
+        { "item": "syscore:iron_mortar", "label": "Mörser", "sub": "Bronze, Messing & Stahl" },
+        { "item": "syscore:steel_ingot", "label": "Stahlbarren", "sub": "Eisen + Graphit im Hochofen" }
       ],
-      "body": "Sammle zu Beginn Eisen, Kupfer, Kohle sowie die frühen SysCore-Erze:\n• Graphit, Schwefel, Bauxit, Kassiterit (Zinn), Fluorit und Evaporit-Salz kannst du bereits mit einer Steinspitzhacke abbauen.\n• Kassiterit, Galenit (Blei) und Sphalerit (Zink) lassen sich für den Frühstart direkt im normalen Ofen zu Barren schmelzen."
+      "body": "• Suche Gummibäume in Wald-, Dschungel- oder Sumpfbiomen und zapfe mit dem Harz-Zapfhahn Harztropfen für deine ersten vulkanisierten Gummiplatten und isolierten Kupferkabel.\n• Mit Mörser, Schmiedehammer, Feile, Drahtschneider und Handsäge stellst du ohne Strom Bronze, Messing und Stahl (Eisenstaub + Graphitstaub im Schmelzofen) her."
     },
     {
-      "title": "Schritt 2: Erste 230V-Werkstatt aufbauen",
-      "iconItemId": "syscore:crusher",
+      "title": "Schritt 2: Kohle-Generator & Tier-1A-Linie",
+      "iconItemId": "syscore:coal_alternator_230v",
       "cards": [
-        { "item": "syscore:creative_power_source", "label": "Stromquelle 230V", "sub": "230V / 50Hz AC" },
-        { "item": "syscore:crusher", "label": "Brecher", "sub": "Erzverdopplung" },
-        { "item": "syscore:plate_bender", "label": "Plattenbieger", "sub": "Platten & Stäbe" },
-        { "item": "syscore:wiremill", "label": "Drahtzieherei", "sub": "1 Barren -> 2 Draht" }
+        { "item": "syscore:coal_alternator_230v", "label": "Kohle-Generator", "sub": "230V AC / 16 A" },
+        { "item": "syscore:wood_extractor", "label": "Harzextraktor", "sub": "250 mB Rohlatex / Stamm" },
+        { "item": "syscore:crusher", "label": "Brecher (T1A)", "sub": "Erz- & Staub-Aufbereitung" },
+        { "item": "syscore:plate_bender", "label": "Plattenbieger", "sub": "Verlustfreie Platten" }
       ],
-      "body": "1. Fertige die Erweiterte Werkbank und den Schraubenschlüssel.\n2. Versorge deine Linie mit 230V AC / 50 Hz.\n3. Verbinde sie per 230V-Stromkabel (und Abzweig-Muffen für T-Stücke) mit Brecher, Plattenbieger und Drahtzieherei — jede Maschine lädt ihren internen Kondensator-Puffer dauerhaft auf."
+      "body": "1. Baue die Erweiterte Werkbank (inkl. 7-Slot-Werkzeugleiste oben) und den Kohle-Generator 230V AC (16 A / 3.680 W; mehrere Generatoren parallel addieren ihren Nennstrom).\n2. Verbinde ihn über 230V-Stromkabel mit Harzextraktor, Brecher, Plattenbieger, Drahtzieherei und Elektroofen."
     },
     {
-      "title": "Schraubenschlüssel & AR-Industriebrille",
+      "title": "Schraubenschlüssel, Tester & AR-Brille",
       "iconItemId": "syscore:ar_goggles",
       "cards": [
-        { "item": "syscore:wrench", "label": "Schraubenschlüssel", "sub": "Sneak+R-Klick = Abbau" },
-        { "item": "syscore:network_tester", "label": "Netz- & Kabeltester", "sub": "Live-Messgerät" },
-        { "item": "syscore:ar_goggles", "label": "AR-Industriebrille", "sub": "Kopfslot-Visier" },
-        { "item": "syscore:cable_tray", "label": "Kabelkanal", "sub": "Strom + IT bündeln" }
+        { "item": "syscore:wrench", "label": "Schraubenschlüssel", "sub": "Reset & Sneak-Abbau" },
+        { "item": "syscore:network_tester", "label": "Netz- & Kabeltester", "sub": "V / A / Hz / Mbit/s" },
+        { "item": "syscore:ar_goggles", "label": "AR-Industriebrille", "sub": "Kopf- oder Curios-Slot" },
+        { "item": "syscore:engineers_clipboard", "label": "Checkliste", "sub": "Live-HUD & Projektliste" }
       ],
-      "body": "• Schraubenschlüssel: Rechtsklick trennt einzelne Kabel-/Rohrarme, dreht Maschinen oder quittiert Lockouts. Sneak + Rechtsklick baut verlustfrei ab.\n• AR-Industriebrille: Sitzt direkt auf Augenhöhe im Kopfslot, zeigt Multiblock-Hologramme und setzt fehlende Blöcke bei gehaltenem Rechtsklick automatisch."
+      "body": "• Schraubenschlüssel: Rechtsklick setzt ausgelöste Sicherungen/Lockouts zurück, dreht Maschinen oder trennt Kabelseiten. Shift+Rechtsklick baut Blöcke verlustfrei ab.\n• AR-Industriebrille: Funktioniert im Helm- oder Curios-Head-Slot, zeigt Live-Hologramme und ermöglicht Auto-Build per Rechtsklick."
     }
   ]
 }

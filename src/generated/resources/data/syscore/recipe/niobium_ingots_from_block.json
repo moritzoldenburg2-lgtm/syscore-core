@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:niobium_block"
+    "#c:storage_blocks/niobium"
   ],
   "result": {
     "count": 9,

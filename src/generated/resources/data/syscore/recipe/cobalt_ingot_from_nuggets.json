@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:cobalt_nugget"
+    "#": "#c:nuggets/cobalt"
   },
   "pattern": [
     "###",

@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_silicone_rubber"
+      "tag": "c:fluids/molten_silicone_rubber"
     }
   ],
   "item_inputs": [
@@ -14,15 +14,15 @@
     },
     {
       "amount": 2,
-      "id": "syscore:red_alloy_foil"
+      "tag": "c:foils/red_alloy"
     },
     {
       "amount": 2,
-      "id": "syscore:tin_foil"
+      "tag": "c:foils/tin"
     },
     {
       "amount": 1,
-      "id": "syscore:ender_dust"
+      "tag": "c:dusts/ender_pearl"
     }
   ],
   "item_outputs": [

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:iron_bolt",
+    "#c:bolts/iron",
     "#c:tools/files"
   ],
   "result": {

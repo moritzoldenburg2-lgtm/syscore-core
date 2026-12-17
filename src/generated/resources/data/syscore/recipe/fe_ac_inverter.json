@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "syscore:fe_inverter_enabled"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "syscore:red_alloy_bus",
+    "C": "#c:coils/copper",
+    "I": "syscore:control_panel_lv",
+    "K": "syscore:power_cable_230v",
+    "T": "syscore:heavy_chassis_t1b",
+    "U": "syscore:psu_lv"
+  },
+  "pattern": [
+    "CIC",
+    "UTU",
+    "BKB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:fe_ac_inverter"
+  }
+}

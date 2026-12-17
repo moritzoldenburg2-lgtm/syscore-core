@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:lapis_dust",
-    "syscore:lapis_dust",
+    "#c:dusts/lapis",
+    "#c:dusts/lapis",
     "minecraft:clay_ball"
   ],
   "result": {

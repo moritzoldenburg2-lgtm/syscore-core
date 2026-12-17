@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 200,
   "experience": 0.7,
-  "ingredient": "syscore:sphalerite_ore",
+  "ingredient": "#c:ores/zinc",
   "result": {
     "id": "syscore:zinc_ingot"
   }

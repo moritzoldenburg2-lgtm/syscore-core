@@ -8,15 +8,15 @@
     },
     {
       "amount": 2,
-      "id": "syscore:cobalt_gear"
+      "tag": "c:gears/cobalt"
     },
     {
       "amount": 2,
-      "id": "syscore:steel_small_gear"
+      "tag": "c:small_gears/steel"
     },
     {
       "amount": 2,
-      "id": "syscore:aluminum_gear"
+      "tag": "c:gears/aluminum"
     },
     {
       "amount": 4,

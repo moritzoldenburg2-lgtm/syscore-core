@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:aluminum_foil"
+      "tag": "c:foils/aluminum"
     },
     {
       "amount": 1,
@@ -12,7 +12,7 @@
     },
     {
       "amount": 2,
-      "id": "syscore:tin_wire"
+      "tag": "c:wires/tin"
     }
   ],
   "item_outputs": [

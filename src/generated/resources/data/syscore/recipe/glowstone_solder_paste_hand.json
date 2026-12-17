@@ -4,8 +4,8 @@
   "ingredients": [
     "minecraft:glowstone_dust",
     "minecraft:glowstone_dust",
-    "syscore:tin_dust",
-    "syscore:lead_dust",
+    "#c:dusts/tin",
+    "#c:dusts/lead",
     "syscore:raw_rubber_dust"
   ],
   "result": {

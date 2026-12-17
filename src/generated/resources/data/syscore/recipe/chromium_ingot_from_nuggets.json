@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:chromium_nugget"
+    "#": "#c:nuggets/chromium"
   },
   "pattern": [
     "###",

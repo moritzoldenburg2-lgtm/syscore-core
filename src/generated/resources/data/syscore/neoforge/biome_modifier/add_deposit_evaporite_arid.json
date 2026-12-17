@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "evaporite"
+    }
+  ],
   "type": "neoforge:add_features",
   "biomes": "#syscore:has_ore/deposit_evaporite_arid",
   "features": "syscore:deposit_evaporite_arid",

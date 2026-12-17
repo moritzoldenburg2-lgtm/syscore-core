@@ -4,11 +4,11 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "id": "syscore:raw_latex"
+      "tag": "c:fluids/raw_latex"
     },
     {
       "amount": 250,
-      "id": "minecraft:water"
+      "tag": "c:fluids/water"
     }
   ],
   "item_outputs": [

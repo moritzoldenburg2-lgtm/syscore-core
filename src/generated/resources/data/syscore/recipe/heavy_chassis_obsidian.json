@@ -4,7 +4,7 @@
   "key": {
     "C": "syscore:heavy_chassis_t1b",
     "P": "syscore:reinforced_obsidian_steel_plate",
-    "S": "syscore:steel_screw"
+    "S": "#c:screws/steel"
   },
   "pattern": [
     "SPS",

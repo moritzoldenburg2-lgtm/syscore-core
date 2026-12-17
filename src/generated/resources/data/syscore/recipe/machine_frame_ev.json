@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:tungsten_bolt",
+    "B": "#c:bolts/tungsten",
     "F": "syscore:carbon_fiber",
     "O": "syscore:ptfe_ring",
     "P": "syscore:reinforced_osmiridium_plate"

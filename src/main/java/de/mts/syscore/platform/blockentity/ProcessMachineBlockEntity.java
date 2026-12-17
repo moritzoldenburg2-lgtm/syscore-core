@@ -323,7 +323,6 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         if (!(level instanceof ServerLevel serverLevel)) {
             return true;
         }
-        String fluidId = BuiltInRegistries.FLUID.getKey(resource.getFluid()).toString();
         Collection<RecipeHolder<SysCoreMachineRecipe>> all =
                 serverLevel.recipeAccess().recipeMap().byType(ModRecipes.MACHINE_PROCESSING_TYPE.get());
         for (RecipeHolder<SysCoreMachineRecipe> holder : all) {
@@ -336,7 +335,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
                 continue;
             }
             for (SysCoreMachineRecipe.CountedEntry fi : r.fluidInputs()) {
-                if (fluidId.equals(fi.id())) {
+                if (fi.matchesFluid(resource.getFluid())) {
                     return true;
                 }
             }
@@ -704,9 +703,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
             }
         }
 
-        Map<String, Integer> itemIn = collectItemInputs();
-        Map<String, Integer> fluidIn = collectFluidInputs();
-        Optional<RecipeHolder<SysCoreMachineRecipe>> matchOpt = findBestMatchingRecipe(serverLevel, itemIn, fluidIn);
+        Optional<RecipeHolder<SysCoreMachineRecipe>> matchOpt = findBestMatchingRecipe(serverLevel);
 
         if (matchOpt.isEmpty()) {
             progressTicks = 0.0;
@@ -732,11 +729,16 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
             return;
         }
 
+        double energyMult = de.mts.syscore.config.SysCoreCommonConfig.machineEnergyMultiplier();
+        double timeMult = de.mts.syscore.config.SysCoreCommonConfig.machineTimeMultiplier();
+        int scaledRecipeTicks = Math.max(1, (int) Math.round(recipe.ticks() * timeMult));
+
         double effectiveCycleRate = 1.0;
         if (isBreeder) {
             boolean wasSourceReady = hasAvailableSourceEnergy();
             breederGeneratingMode = true;
-            nuclearStoredFe = Math.min(NUCLEAR_MAX_BUFFER_FE, nuclearStoredFe + NUCLEAR_FE_PER_TICK);
+            int genFe = Math.max(1, (int) Math.round(NUCLEAR_FE_PER_TICK * de.mts.syscore.config.SysCoreCommonConfig.generatorPowerMultiplier()));
+            nuclearStoredFe = Math.min(NUCLEAR_MAX_BUFFER_FE, nuclearStoredFe + genFe);
             if (!wasSourceReady && hasAvailableSourceEnergy()) {
                 WorldNetworkBridge.recomputePowerAround(serverLevel, worldPosition);
             }
@@ -748,7 +750,8 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
             double gridSpeed = linePowered && speedMultiplier > 0.0 ? speedMultiplier : 1.0;
             double gridEff = linePowered && efficiencyFactor > 0.0 ? efficiencyFactor : 1.0;
             effectiveCycleRate = Math.max(0.1, gridSpeed * processModifier.speedMultiplier());
-            int fePerTick = Math.max(1, (int) Math.round((Math.max(100, recipe.energyFe()) / (double) Math.max(1, recipe.ticks()))
+            double scaledEnergyFe = Math.max(100.0, recipe.energyFe()) * energyMult;
+            int fePerTick = Math.max(1, (int) Math.round((scaledEnergyFe / (double) scaledRecipeTicks)
                     * processModifier.energyMultiplier() * effectiveCycleRate / Math.max(0.1, gridEff)));
 
             if (storedEnergyFe < fePerTick && linePowered) {
@@ -771,8 +774,8 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         if (!key.equals(activeRecipeKey)) {
             activeRecipeKey = key;
             progressTicks = 0.0;
-            targetTicks = Math.max(1, recipe.ticks());
         }
+        targetTicks = scaledRecipeTicks;
         setRunningState(true, serverLevel);
 
         progressTicks += effectiveCycleRate;
@@ -797,11 +800,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
         }
     }
 
-    private Optional<RecipeHolder<SysCoreMachineRecipe>> findBestMatchingRecipe(
-            ServerLevel serverLevel,
-            Map<String, Integer> itemIn,
-            Map<String, Integer> fluidIn
-    ) {
+    private Optional<RecipeHolder<SysCoreMachineRecipe>> findBestMatchingRecipe(ServerLevel serverLevel) {
         Collection<RecipeHolder<SysCoreMachineRecipe>> all =
                 serverLevel.recipeAccess().recipeMap().byType(ModRecipes.MACHINE_PROCESSING_TYPE.get());
 
@@ -817,50 +816,21 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
                     && !holder.id().identifier().toString().equals(assignedRecipeId)) {
                 continue;
             }
-            if (!satisfiesEntries(r.itemInputs(), itemIn) || !satisfiesEntries(r.fluidInputs(), fluidIn)) {
+            if (!SysCoreMachineRecipe.satisfiesItemHandler(r.itemInputs(), itemInventory, 0, INPUT_ITEM_SLOTS)
+                    || !SysCoreMachineRecipe.satisfiesFluidHandler(r.fluidInputs(), inputFluids, INPUT_FLUID_TANKS)) {
                 continue;
             }
+            int concreteBonus = (int) r.itemInputs().stream().filter(e -> !e.isTag()).count()
+                    + (int) r.fluidInputs().stream().filter(e -> !e.isTag()).count();
             int specificity = (r.itemInputs().size() + r.fluidInputs().size()) * 1000
-                    + r.itemInputs().stream().mapToInt(SysCoreMachineRecipe.CountedEntry::amount).sum();
+                    + r.itemInputs().stream().mapToInt(SysCoreMachineRecipe.CountedEntry::amount).sum() * 10
+                    + concreteBonus;
             if (specificity > bestSpecificity) {
                 bestSpecificity = specificity;
                 best = holder;
             }
         }
         return Optional.ofNullable(best);
-    }
-
-    private static boolean satisfiesEntries(List<SysCoreMachineRecipe.CountedEntry> reqs, Map<String, Integer> available) {
-        for (SysCoreMachineRecipe.CountedEntry req : reqs) {
-            if (available.getOrDefault(req.id(), 0) < req.amount()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private Map<String, Integer> collectItemInputs() {
-        Map<String, Integer> map = new HashMap<>();
-        for (int i = 0; i < INPUT_ITEM_SLOTS; i++) {
-            ItemResource res = itemInventory.getResource(i);
-            int amt = itemInventory.getAmountAsInt(i);
-            if (!res.isEmpty() && amt > 0) {
-                map.merge(BuiltInRegistries.ITEM.getKey(res.getItem()).toString(), amt, Integer::sum);
-            }
-        }
-        return map;
-    }
-
-    private Map<String, Integer> collectFluidInputs() {
-        Map<String, Integer> map = new HashMap<>();
-        for (int i = 0; i < INPUT_FLUID_TANKS; i++) {
-            FluidResource res = inputFluids.getResource(i);
-            int amt = inputFluids.getAmountAsInt(i);
-            if (!res.isEmpty() && amt > 0) {
-                map.merge(BuiltInRegistries.FLUID.getKey(res.getFluid()).toString(), amt, Integer::sum);
-            }
-        }
-        return map;
     }
 
     private boolean canFitItemOutputs(List<SysCoreMachineRecipe.CountedEntry> outputs) {
@@ -936,7 +906,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
             for (int i = 0; i < INPUT_ITEM_SLOTS && rem > 0; i++) {
                 ItemResource res = itemInventory.getResource(i);
                 int amt = itemInventory.getAmountAsInt(i);
-                if (!res.isEmpty() && amt > 0 && BuiltInRegistries.ITEM.getKey(res.getItem()).toString().equals(req.id())) {
+                if (!res.isEmpty() && amt > 0 && req.matchesItem(res.getItem())) {
                     int take = Math.min(amt, rem);
                     int next = amt - take;
                     itemInventory.set(i, next > 0 ? res : ItemResource.EMPTY, next);
@@ -952,7 +922,7 @@ public class ProcessMachineBlockEntity extends AbstractSysCoreBlockEntity
             for (int i = 0; i < INPUT_FLUID_TANKS && rem > 0; i++) {
                 FluidResource res = inputFluids.getResource(i);
                 int amt = inputFluids.getAmountAsInt(i);
-                if (!res.isEmpty() && amt > 0 && BuiltInRegistries.FLUID.getKey(res.getFluid()).toString().equals(req.id())) {
+                if (!res.isEmpty() && amt > 0 && req.matchesFluid(res.getFluid())) {
                     int take = Math.min(amt, rem);
                     int next = amt - take;
                     inputFluids.set(i, next > 0 ? res : FluidResource.EMPTY, next);

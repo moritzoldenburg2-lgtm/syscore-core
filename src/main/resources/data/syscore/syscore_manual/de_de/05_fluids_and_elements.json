@@ -2,19 +2,19 @@
   "chapterId": "05_fluids_and_elements",
   "namespace": "syscore",
   "sortOrder": 5,
-  "title": "5. Fluide & 51 Elem.",
+  "title": "5. Fluide & Hazards",
   "category": "chemistry",
   "pages": [
     {
-      "title": "3D-Fluidrohre & Sichtglas-Tank",
+      "title": "Fluidrohre, Sichtglas-Tank & Gefahrgut-Schutz",
       "iconItemId": "syscore:basic_fluid_tank",
       "cards": [
         { "item": "syscore:basic_fluid_pipe", "label": "3D-Fluidrohr", "sub": "250 mB/t Flüssigkeit & Gas" },
         { "item": "syscore:basic_fluid_tank", "label": "Sichtglas-Tank", "sub": "16.000 mB Live-Füllstand" },
-        { "item": "syscore:gas_canister", "label": "Druckgasflasche", "sub": "1.000 mB wiederverwendbar" },
-        { "item": "syscore:empty_ampoule", "label": "Glasampulle", "sub": "250 mB Reaktiv-Metalle" }
+        { "item": "syscore:gas_canister", "label": "Druckgasflasche", "sub": "1.000 mB sicherer Schutz" },
+        { "item": "syscore:empty_ampoule", "label": "Glasampulle", "sub": "250 mB Gefahrgut-Siegel" }
       ],
-      "body": "• Runde 3D-Fluidrohre verbinden Tanks und Prozessmaschinen mit Muffen und glatten 90°-Rohrbögen.\n• Der transparente 16.000-mB-Sichtglas-Tank zeigt Flüssigkeiten mit bewegtem Flüssigkeitsspiegel, glühende Metallschmelzen und komprimierte Gase direkt in 3D.\n• Rechtsklick mit Eimer, Gasflasche oder Ampulle füllt bzw. entleert den Tank sofort."
+      "body": "Vorsicht bei unversiegeltem Gefahrgut im Survival-Modus:\n• Wasserreaktiv (Li, Na, K): Entzündet sich bei Regen/Wasser und verpufft im Wasser.\n• Radioaktiv (U, Th, Pu): Verursacht Strahlungsschaden ohne Schutzrüstung (>= 2 Teile) oder Shulker-Behälter.\n• Ätzend & Kryo: Schwefelsäure verätzt bei Kontakt; Kryo-Eimer in der Hand verursachen Erfrierungen.\nVersiegelte Glasampullen und Druckgasflaschen sind 100 % gefahrlos transportierbar!"
     },
     {
       "title": "51 Elemente & Interaktives Periodensystem",
@@ -23,9 +23,9 @@
         { "item": "syscore:bismuth_ingot", "label": "7 Gediegene Erze", "sub": "Ag, Bi, Sb, Pt, Os, C, S" },
         { "item": "syscore:raw_bauxite", "label": "14 Verbund-Erze", "sub": "Al, Sn, Pb, Zn, Ni, Ti, U..." },
         { "item": "syscore:silicon_wafer", "label": "Halbleiter-Kette", "sub": "Quarz -> Boule -> Wafer" },
-        { "item": "syscore:uranium_pellet", "label": "Kernbrennstoffe", "sub": "U, Th & Pu-Brütung" }
+        { "item": "syscore:plutonium_pellet", "label": "Kernbrut (T4)", "sub": "U, Th & Pu-Aufbereitung" }
       ],
-      "body": "Öffne links unten das 'Periodensystem':\n• Alle 118 Elemente sind verzeichnet, davon 51 voll spielbar mit Barren, Stäuben, Platten, Drähten, Schmelzen, Kryo-Flüssigkeiten und Gasen.\n• Klicke im Periodensystem auf ein Element und danach auf eine Item-/Fluid-Variante, um die komplette Gewinnungs- und Verarbeitungskette zu sehen!"
+      "body": "Öffne links unten das 'Periodensystem':\n• Alle 118 Elemente sind verzeichnet, davon 51 voll spielbar inkl. `#c:`-Common-Tags für volle Modpack-Kompatibilität.\n• Klicke im Periodensystem auf ein Element und danach auf eine Variante, um die komplette Gewinnungs- und Verarbeitungskette zu öffnen!"
     }
   ]
 }

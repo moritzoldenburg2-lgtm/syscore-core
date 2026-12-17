@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/nether_precision",
+  "criteria": {
+    "has_assembler": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:assembler"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.industrial_assembly.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:assembler"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.industrial_assembly.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_assembler"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

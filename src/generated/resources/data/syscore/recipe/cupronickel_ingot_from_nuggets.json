@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:cupronickel_nugget"
+    "#": "#c:nuggets/cupronickel"
   },
   "pattern": [
     "###",

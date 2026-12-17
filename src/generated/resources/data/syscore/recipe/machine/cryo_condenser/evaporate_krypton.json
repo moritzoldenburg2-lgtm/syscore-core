@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 100,
-      "id": "syscore:liquid_krypton"
+      "tag": "c:fluids/liquid_krypton"
     }
   ],
   "fluid_outputs": [

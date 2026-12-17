@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:osmium_nugget"
+    "#": "#c:nuggets/osmium"
   },
   "pattern": [
     "###",

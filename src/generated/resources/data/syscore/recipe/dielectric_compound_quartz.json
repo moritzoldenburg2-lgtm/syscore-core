@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:lapis_dust",
-    "syscore:lapis_dust",
-    "syscore:quartz_dust"
+    "#c:dusts/lapis",
+    "#c:dusts/lapis",
+    "#c:dusts/quartz"
   ],
   "result": {
     "count": 3,

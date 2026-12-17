@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:palladium_ingot"
+    "#c:ingots/palladium"
   ],
   "result": {
     "count": 9,

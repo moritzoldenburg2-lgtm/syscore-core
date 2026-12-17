@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.6,
-  "ingredient": "syscore:brass_dust",
+  "ingredient": "#c:dusts/brass",
   "result": {
     "id": "syscore:brass_ingot"
   }

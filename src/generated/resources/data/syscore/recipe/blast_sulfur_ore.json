@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.5,
-  "ingredient": "syscore:sulfur_ore",
+  "ingredient": "#c:ores/sulfur",
   "result": {
     "id": "syscore:sulfur"
   }

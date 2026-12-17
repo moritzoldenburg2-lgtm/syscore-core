@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.7,
-  "ingredient": "syscore:raw_silver",
+  "ingredient": "#c:raw_materials/silver",
   "result": {
     "id": "syscore:silver_ingot"
   }

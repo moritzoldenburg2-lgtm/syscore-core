@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_titanium"
+      "tag": "c:fluids/molten_titanium"
     }
   ],
   "item_outputs": [

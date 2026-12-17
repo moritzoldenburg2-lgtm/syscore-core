@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:molybdenum_plate"
+      "tag": "c:plates/molybdenum"
     }
   ],
   "item_outputs": [

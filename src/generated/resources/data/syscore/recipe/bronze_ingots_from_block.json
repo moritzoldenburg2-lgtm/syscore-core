@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:bronze_block"
+    "#c:storage_blocks/bronze"
   ],
   "result": {
     "count": 9,

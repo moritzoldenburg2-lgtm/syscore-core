@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "has_wrench": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:wrench"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "syscore:block/graphite_block",
+    "description": {
+      "translate": "advancement.syscore.root.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:wrench"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_wrench"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

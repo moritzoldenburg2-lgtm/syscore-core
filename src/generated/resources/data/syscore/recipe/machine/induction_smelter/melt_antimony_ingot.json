@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:antimony_ingot"
+      "tag": "c:ingots/antimony"
     }
   ],
   "machine": "induction_smelter",

@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:bauxite_ore"
+      "tag": "c:ores/bauxite"
     }
   ],
   "item_outputs": [

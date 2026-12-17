@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "M": "syscore:motor_mv",
-    "R": "syscore:steel_rod",
+    "R": "#c:rods/steel",
     "S": "syscore:rubber_sheet"
   },
   "pattern": [

@@ -5,7 +5,7 @@
     "H": "syscore:rubber_hose",
     "M": "syscore:motor_lv",
     "O": "syscore:rubber_ring",
-    "P": "syscore:bronze_plate"
+    "P": "#c:plates/bronze"
   },
   "pattern": [
     "OPO",

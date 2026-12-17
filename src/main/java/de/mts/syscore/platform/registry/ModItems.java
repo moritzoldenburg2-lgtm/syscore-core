@@ -29,6 +29,28 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CABLE_TRAY = ITEMS.registerSimpleBlockItem(ModBlocks.CABLE_TRAY);
     public static final DeferredItem<PowerSpliceItem> POWER_SPLICE_MUFFE = ITEMS.registerItem("power_splice_muffe", PowerSpliceItem::new);
     public static final DeferredItem<BlockItem> CREATIVE_POWER_SOURCE = ITEMS.registerSimpleBlockItem(ModBlocks.CREATIVE_POWER_SOURCE);
+    public static final DeferredItem<BlockItem> COAL_ALTERNATOR_230V = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_ALTERNATOR_230V);
+    public static final DeferredItem<BlockItem> FE_AC_INVERTER = ITEMS.registerItem(
+            "fe_ac_inverter",
+            props -> new BlockItem(ModBlocks.FE_AC_INVERTER.get(), props.useBlockDescriptionPrefix()) {
+                @Override
+                public void appendHoverText(
+                        net.minecraft.world.item.ItemStack stack,
+                        net.minecraft.world.item.Item.TooltipContext context,
+                        net.minecraft.world.item.component.TooltipDisplay display,
+                        java.util.function.Consumer<net.minecraft.network.chat.Component> tooltip,
+                        net.minecraft.world.item.TooltipFlag flag
+                ) {
+                    if (!de.mts.syscore.config.SysCoreCommonConfig.enableFeInverter()) {
+                        tooltip.accept(net.minecraft.network.chat.Component.translatable("tooltip.syscore.fe_inverter.disabled")
+                                .withColor(0xFFE54845));
+                    }
+                    super.appendHoverText(stack, context, display, tooltip, flag);
+                }
+            }
+    );
+    public static final DeferredItem<BlockItem> WATER_PUMP = ITEMS.registerSimpleBlockItem(ModBlocks.WATER_PUMP);
+    public static final DeferredItem<BlockItem> BASIC_NETWORK_SWITCH = ITEMS.registerSimpleBlockItem(ModBlocks.BASIC_NETWORK_SWITCH);
     public static final DeferredItem<BlockItem> BASIC_FLUID_TANK = ITEMS.registerSimpleBlockItem(ModBlocks.BASIC_FLUID_TANK);
 
     // BlockItems for 5 Mechanical Tier-1 Machines

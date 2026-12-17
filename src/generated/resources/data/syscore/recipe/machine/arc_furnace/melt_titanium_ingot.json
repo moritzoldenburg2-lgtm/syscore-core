@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:titanium_ingot"
+      "tag": "c:ingots/titanium"
     }
   ],
   "machine": "arc_furnace",

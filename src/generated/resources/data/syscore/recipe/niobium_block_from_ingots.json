@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:niobium_ingot"
+    "#": "#c:ingots/niobium"
   },
   "pattern": [
     "###",

@@ -6,26 +6,26 @@
   "category": "machines",
   "pages": [
     {
-      "title": "Mechanische Tier-1-Maschinen",
-      "iconItemId": "syscore:crusher",
+      "title": "Tier 1A (Overworld) & Tier 1B (Nether-Präzision)",
+      "iconItemId": "syscore:wood_extractor",
       "cards": [
-        { "item": "syscore:crusher", "label": "Brecher", "sub": "1 Input -> Stäube" },
-        { "item": "syscore:plate_bender", "label": "Plattenbieger", "sub": "1 Input -> Platten/Stäbe" },
-        { "item": "syscore:wiremill", "label": "Drahtzieherei", "sub": "1 Input -> Drähte" },
-        { "item": "syscore:assembler", "label": "Montageautomat", "sub": "2 Inputs -> Zahnräder/Spulen" }
+        { "item": "syscore:wood_extractor", "label": "Harzextraktor", "sub": "T1A: Rohlatex & Zellstoff" },
+        { "item": "syscore:crusher", "label": "Brecher & Bieger", "sub": "T1A: Stäube & Platten" },
+        { "item": "syscore:simple_processor", "label": "Einf. Prozessor", "sub": "T1B: Quarz & Glowstone" },
+        { "item": "syscore:assembler", "label": "Montageautomat", "sub": "T1B: Präzisionsbau" }
       ],
-      "body": "• Einzel-Input-Maschinen (Brecher, Plattenbieger, Drahtzieherei, Elektroofen) besitzen genau 1 Eingangs-Slot und 2 Ausgangs-Slots.\n• Der Montageautomat besitzt 2 Eingangs-Slots für Mehrkomponenten-Bauteile wie Zahnräder (4x Platte + 1x Stab) und Spulen (8x Draht + 1x Eisenstab).\n• Klicke auf den Prozesspfeil jeder Maschine (oder nutze JEI), um alle Rezepte einzusehen."
+      "body": "• Tier 1A benötigt ausschließlich Overworld-Rohstoffe: Harzextraktor, Brecher, Plattenbieger, Drahtzieherei und Elektroofen.\n• Mit Quarz, Glowstone, Lohenstaub und Obsidian schaltest du in Tier 1B den Einfachen Prozessor, die LV-Steuerkonsole und den Montageautomaten frei."
     },
     {
-      "title": "6 Chemische & Thermische Prozessmaschinen",
+      "title": "Wasserpumpe & 6 Chemische Prozessmaschinen",
       "iconItemId": "syscore:chemical_reactor",
       "cards": [
-        { "item": "syscore:arc_smelter", "label": "Lichtbogenschmelze", "sub": "Refraktärmetalle & Si" },
-        { "item": "syscore:fluid_caster", "label": "Gieß- & Abfüllanlage", "sub": "Schmelzen & Ampullen" },
-        { "item": "syscore:electrolyzer", "label": "Elektrolyseur", "sub": "Sole, Wasser & Al" },
-        { "item": "syscore:chemical_reactor", "label": "Chemiereaktor", "sub": "Säure & Erz-Aufschluss" }
+        { "item": "syscore:water_pump", "label": "Wasserpumpe", "sub": "250–500 mB/t Wasser" },
+        { "item": "syscore:arc_smelter", "label": "Lichtbogenschmelze", "sub": "Si, Stahl & Refraktäre" },
+        { "item": "syscore:electrolyzer", "label": "Elektrolyseur", "sub": "H2/O2, Sole & Aluminium" },
+        { "item": "syscore:chemical_reactor", "label": "Chemiereaktor", "sub": "Säure, Polymere & Erze" }
       ],
-      "body": "Alle 6 Prozessmaschinen kombinieren 2 Item-Inputs und 2 Fluid-/Gas-Inputs mit 4 Item-Outputs und 4 Fluid-/Gas-Outputs:\n• Rechtsklicke mit Eimern, Druckgasflaschen oder Glasampullen direkt auf die Maschine, oder schließe 3D-Fluidrohre an.\n• Der Kryo-Luftzerleger gewinnt N2, O2, Ar und Edelgase aus der Luft; die Kernbrutzelle brütet Plutonium aus Uran-Pellets."
+      "body": "• Platziere die Wasserpumpe über einer unendlichen Wasserquelle: Sie fördert passiv 250 mB/t Wasser (bzw. 500 mB/t mit 230V AC) direkt in Rohre und Tanks für Elektrolyse und Sole-Aufbereitung.\n• Über den 'Fluid-Ports'-Button im Maschinen-GUI kannst du jede Blockseite einzeln einem Ausgangs-Gas zuweisen (ideal für den Kryo-Luftzerleger)."
     }
   ]
 }

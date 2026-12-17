@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "syscore:brass_small_gear",
+    "G": "#c:small_gears/brass",
     "K": "syscore:ball_bearing",
     "P": "syscore:reinforced_bronze_plate",
-    "R": "syscore:iron_rod"
+    "R": "#c:rods/iron"
   },
   "pattern": [
     "P P",

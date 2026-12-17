@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:tantalum_ingot"
+    "#c:ingots/tantalum"
   ],
   "result": {
     "count": 9,

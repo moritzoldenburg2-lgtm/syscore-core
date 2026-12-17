@@ -1,0 +1,36 @@
+{
+  "parent": "syscore:progression/t1a_machinery",
+  "criteria": {
+    "has_circuit_lv_primitive": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:circuit_lv_primitive"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.primitive_logic.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:circuit_lv_primitive"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.primitive_logic.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_circuit_lv_primitive"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

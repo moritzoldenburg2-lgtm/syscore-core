@@ -4,8 +4,8 @@
   "key": {
     "M": "syscore:motor_hv",
     "O": "syscore:silicone_ring",
-    "P": "syscore:titanium_plate",
-    "R": "syscore:aluminum_rod"
+    "P": "#c:plates/titanium",
+    "R": "#c:rods/aluminum"
   },
   "pattern": [
     "OPO",

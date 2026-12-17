@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "id": "syscore:neon_gas"
+      "tag": "c:gases/neon"
     }
   ],
   "fluid_outputs": [

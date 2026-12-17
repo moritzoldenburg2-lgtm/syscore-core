@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "minecraft:raw_gold"
+      "tag": "c:raw_materials/gold"
     }
   ],
   "item_outputs": [

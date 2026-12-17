@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:lapis_lazuli",
+    "#c:gems/lapis",
     "#c:tools/mortars"
   ],
   "result": {

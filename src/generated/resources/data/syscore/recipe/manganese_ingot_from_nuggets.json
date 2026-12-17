@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:manganese_nugget"
+    "#": "#c:nuggets/manganese"
   },
   "pattern": [
     "###",

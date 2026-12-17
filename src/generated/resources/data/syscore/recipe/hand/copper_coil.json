@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "R": "syscore:iron_rod",
-    "W": "syscore:copper_wire"
+    "R": "#c:rods/iron",
+    "W": "#c:wires/copper"
   },
   "pattern": [
     "WWW",

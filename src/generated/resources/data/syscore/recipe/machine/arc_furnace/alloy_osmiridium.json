@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "id": "syscore:argon_gas"
+      "tag": "c:gases/argon"
     }
   ],
   "fluid_outputs": [
@@ -16,11 +16,11 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:osmium_dust"
+      "tag": "c:dusts/osmium"
     },
     {
       "amount": 1,
-      "id": "syscore:iridium_dust"
+      "tag": "c:dusts/iridium"
     }
   ],
   "machine": "arc_furnace",

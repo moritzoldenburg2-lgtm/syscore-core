@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:germanium_boule"
+      "tag": "c:boules/germanium"
     }
   ],
   "item_outputs": [

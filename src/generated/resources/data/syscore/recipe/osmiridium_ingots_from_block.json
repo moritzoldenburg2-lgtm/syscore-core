@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:osmiridium_block"
+    "#c:storage_blocks/osmiridium"
   ],
   "result": {
     "count": 9,

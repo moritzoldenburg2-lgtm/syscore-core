@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "minecraft:gold_ingot"
+      "tag": "c:ingots/gold"
     }
   ],
   "machine": "induction_smelter",

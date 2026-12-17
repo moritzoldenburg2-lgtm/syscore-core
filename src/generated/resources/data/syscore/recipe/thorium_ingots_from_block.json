@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:thorium_block"
+    "#c:storage_blocks/thorium"
   ],
   "result": {
     "count": 9,

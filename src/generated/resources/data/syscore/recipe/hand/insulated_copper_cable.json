@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:copper_wire",
+    "#c:wires/copper",
     "syscore:rubber_sheet"
   ],
   "result": {

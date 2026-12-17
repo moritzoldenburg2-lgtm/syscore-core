@@ -3,8 +3,8 @@
   "category": "misc",
   "ingredients": [
     "syscore:primitive_circuit_board",
-    "syscore:copper_foil",
-    "syscore:copper_foil",
+    "#c:foils/copper",
+    "#c:foils/copper",
     "syscore:glowstone_solder_paste"
   ],
   "result": {

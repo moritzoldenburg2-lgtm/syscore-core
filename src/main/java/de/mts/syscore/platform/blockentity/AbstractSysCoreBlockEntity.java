@@ -80,12 +80,29 @@ public abstract class AbstractSysCoreBlockEntity extends BlockEntity {
     public void onLoad() {
         super.onLoad();
         if (level instanceof ServerLevel serverLevel) {
+            WorldNetworkBridge.trackLoadedBlockEntity(serverLevel, worldPosition);
             serverLevel.getServer().execute(() -> {
                 if (!isRemoved() && serverLevel.isLoaded(worldPosition)) {
                     WorldNetworkBridge.recomputeAround(serverLevel, worldPosition);
                 }
             });
         }
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        if (level instanceof ServerLevel serverLevel) {
+            WorldNetworkBridge.untrackLoadedBlockEntity(serverLevel, worldPosition);
+        }
+        super.onChunkUnloaded();
+    }
+
+    @Override
+    public void setRemoved() {
+        if (level instanceof ServerLevel serverLevel) {
+            WorldNetworkBridge.untrackLoadedBlockEntity(serverLevel, worldPosition);
+        }
+        super.setRemoved();
     }
 
     protected void dropResourceHandlerContents(BlockPos pos, ItemStacksResourceHandler handler) {

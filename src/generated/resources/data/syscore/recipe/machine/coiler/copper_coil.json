@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 8,
-      "id": "syscore:copper_wire"
+      "tag": "c:wires/copper"
     },
     {
       "amount": 1,
-      "id": "syscore:iron_rod"
+      "tag": "c:rods/iron"
     }
   ],
   "item_outputs": [

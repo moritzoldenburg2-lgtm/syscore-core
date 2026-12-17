@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "syscore:circuit_mv",
+    "C": "#c:circuits/mv",
     "D": "syscore:copper_data_cable",
-    "G": "minecraft:glass_pane",
-    "P": "syscore:bronze_plate",
-    "R": "syscore:red_alloy_wire",
+    "G": "#c:glass_panes",
+    "P": "#c:plates/bronze",
+    "R": "#c:wires/red_alloy",
     "S": "#c:tools/screwdrivers"
   },
   "pattern": [

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:graphite_block"
+    "#c:storage_blocks/graphite"
   ],
   "result": {
     "count": 9,

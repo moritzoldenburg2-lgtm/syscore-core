@@ -36,10 +36,6 @@ public class ArGogglesItem extends Item {
     }
 
     public static boolean isWearingArGoggles(Player player) {
-        if (player == null) {
-            return false;
-        }
-        ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-        return !head.isEmpty() && head.getItem() instanceof ArGogglesItem;
+        return de.mts.syscore.compat.curios.ArGogglesLocator.isWearingGoggles(player);
     }
 }

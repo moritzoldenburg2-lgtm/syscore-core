@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:platinum_dust"
+      "tag": "c:dusts/platinum"
     }
   ],
   "machine": "induction_smelter",

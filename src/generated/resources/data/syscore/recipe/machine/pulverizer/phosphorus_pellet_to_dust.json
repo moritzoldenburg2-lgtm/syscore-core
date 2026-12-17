@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:phosphorus_pellet"
+      "tag": "c:pellets/phosphorus"
     }
   ],
   "item_outputs": [

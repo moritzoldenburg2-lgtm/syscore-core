@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bucket",
+    "F": "syscore:basic_fluid_pipe",
+    "G": "#c:gears/iron",
+    "O": "syscore:rubber_ring",
+    "P": "#c:plates/bronze"
+  },
+  "pattern": [
+    "PFP",
+    "OGO",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:water_pump"
+  }
+}

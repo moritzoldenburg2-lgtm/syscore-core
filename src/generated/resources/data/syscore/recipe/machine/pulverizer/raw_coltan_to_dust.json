@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_coltan"
+      "tag": "c:raw_materials/coltan"
     }
   ],
   "item_outputs": [

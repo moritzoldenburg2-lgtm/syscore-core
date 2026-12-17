@@ -3,7 +3,7 @@
   "category": "misc",
   "cookingtime": 100,
   "experience": 0.6,
-  "ingredient": "syscore:soldering_alloy_dust",
+  "ingredient": "#c:dusts/soldering_alloy",
   "result": {
     "id": "syscore:soldering_alloy_ingot"
   }

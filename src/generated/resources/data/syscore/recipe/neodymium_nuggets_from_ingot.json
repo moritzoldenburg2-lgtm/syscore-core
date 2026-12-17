@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:neodymium_ingot"
+    "#c:ingots/neodymium"
   ],
   "result": {
     "count": 9,

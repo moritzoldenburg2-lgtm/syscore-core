@@ -4,11 +4,11 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:borax_dust"
+      "tag": "c:dusts/borax"
     },
     {
       "amount": 2,
-      "id": "syscore:magnesium_dust"
+      "tag": "c:dusts/magnesium"
     }
   ],
   "item_outputs": [

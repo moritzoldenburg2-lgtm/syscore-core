@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:uranium_block"
+    "#c:storage_blocks/uranium"
   ],
   "result": {
     "count": 9,

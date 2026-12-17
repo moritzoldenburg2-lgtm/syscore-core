@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "minecraft:glass",
+    "G": "#c:glass_blocks",
     "O": "syscore:rubber_ring",
-    "P": "syscore:bronze_plate",
+    "P": "#c:plates/bronze",
     "W": "#c:tools/wrenches"
   },
   "pattern": [

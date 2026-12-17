@@ -1,0 +1,49 @@
+{
+  "parent": "syscore:progression/silicon_age",
+  "criteria": {
+    "has_autocrafter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:autocrafter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_copper_data_cable": {
+      "conditions": {
+        "items": [
+          {
+            "items": "syscore:copper_data_cable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.syscore.syscore_it_unlock.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "id": "syscore:autocrafter"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.syscore.syscore_it_unlock.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_autocrafter"
+    ],
+    [
+      "has_copper_data_cable"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

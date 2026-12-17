@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "B": "syscore:refractory_brick",
-    "C": "syscore:copper_coil",
+    "C": "#c:coils/copper",
     "H": "syscore:heating_unit_lv",
     "P": "syscore:reinforced_steel_plate"
   },

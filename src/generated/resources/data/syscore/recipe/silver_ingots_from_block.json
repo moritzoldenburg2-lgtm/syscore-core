@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:silver_block"
+    "#c:storage_blocks/silver"
   ],
   "result": {
     "count": 9,

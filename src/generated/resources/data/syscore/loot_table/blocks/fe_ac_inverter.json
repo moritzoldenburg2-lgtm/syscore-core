@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "syscore:fe_ac_inverter"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "syscore:blocks/fe_ac_inverter"
+}

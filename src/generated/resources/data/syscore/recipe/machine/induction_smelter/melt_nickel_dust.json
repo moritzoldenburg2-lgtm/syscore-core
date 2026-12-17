@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:nickel_dust"
+      "tag": "c:dusts/nickel"
     }
   ],
   "machine": "induction_smelter",

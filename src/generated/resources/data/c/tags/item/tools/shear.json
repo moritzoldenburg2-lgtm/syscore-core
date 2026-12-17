@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "syscore:titanium_shears",
-    "syscore:tungsten_shears"
+    "syscore:tungsten_shears",
+    "minecraft:shears"
   ]
 }

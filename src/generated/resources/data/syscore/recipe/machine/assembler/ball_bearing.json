@@ -4,15 +4,15 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:steel_nugget"
+      "tag": "c:nuggets/steel"
     },
     {
       "amount": 1,
-      "id": "syscore:iron_rod"
+      "tag": "c:rods/iron"
     },
     {
       "amount": 2,
-      "id": "syscore:bronze_plate"
+      "tag": "c:plates/bronze"
     },
     {
       "amount": 1,

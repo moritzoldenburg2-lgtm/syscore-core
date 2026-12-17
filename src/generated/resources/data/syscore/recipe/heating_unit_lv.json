@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "syscore:copper_coil",
-    "P": "syscore:steel_plate",
-    "R": "syscore:carbon_rod"
+    "C": "#c:coils/copper",
+    "P": "#c:plates/steel",
+    "R": "#c:rods/carbon"
   },
   "pattern": [
     "CRC",

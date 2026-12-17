@@ -4,8 +4,8 @@
   "key": {
     "M": "syscore:motor_ev",
     "O": "syscore:ptfe_ring",
-    "P": "syscore:osmiridium_plate",
-    "R": "syscore:zirconium_rod"
+    "P": "#c:plates/osmiridium",
+    "R": "#c:rods/zirconium"
   },
   "pattern": [
     "OPO",

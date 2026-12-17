@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:tin_ingot",
+    "#c:ingots/tin",
     "#c:tools/mortars"
   ],
   "result": {

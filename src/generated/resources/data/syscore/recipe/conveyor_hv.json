@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "M": "syscore:motor_hv",
-    "R": "syscore:titanium_rod",
+    "R": "#c:rods/titanium",
     "S": "syscore:silicone_sheet"
   },
   "pattern": [

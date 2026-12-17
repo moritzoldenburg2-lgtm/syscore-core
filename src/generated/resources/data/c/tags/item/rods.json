@@ -15,6 +15,7 @@
     "syscore:bronze_rod",
     "syscore:brass_rod",
     "syscore:steel_rod",
-    "syscore:osmiridium_rod"
+    "syscore:osmiridium_rod",
+    "minecraft:stick"
   ]
 }

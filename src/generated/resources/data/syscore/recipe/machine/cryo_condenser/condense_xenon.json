@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 1000,
-      "id": "syscore:xenon_gas"
+      "tag": "c:gases/xenon"
     }
   ],
   "fluid_outputs": [

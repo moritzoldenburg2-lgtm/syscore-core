@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:magnesium_ingot"
+    "#c:ingots/magnesium"
   ],
   "result": {
     "count": 9,

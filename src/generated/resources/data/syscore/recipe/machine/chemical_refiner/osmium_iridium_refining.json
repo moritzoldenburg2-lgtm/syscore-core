@@ -4,13 +4,13 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "id": "syscore:oxygen_gas"
+      "tag": "c:gases/oxygen"
     }
   ],
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:raw_osmium"
+      "tag": "c:raw_materials/osmium"
     }
   ],
   "item_outputs": [

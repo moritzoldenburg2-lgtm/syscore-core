@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:neodymium_dust"
+      "tag": "c:dusts/neodymium"
     }
   ],
   "machine": "induction_smelter",

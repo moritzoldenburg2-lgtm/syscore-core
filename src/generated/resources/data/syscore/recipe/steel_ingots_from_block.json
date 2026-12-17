@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:steel_block"
+    "#c:storage_blocks/steel"
   ],
   "result": {
     "count": 9,

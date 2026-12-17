@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:tin_wire",
+    "#c:wires/tin",
     "syscore:rubber_sheet"
   ],
   "result": {

@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_soldering_alloy"
+      "tag": "c:fluids/molten_soldering_alloy"
     }
   ],
   "item_inputs": [
@@ -14,7 +14,7 @@
     },
     {
       "amount": 2,
-      "id": "syscore:circuit_lv"
+      "tag": "c:circuits/lv"
     },
     {
       "amount": 2,

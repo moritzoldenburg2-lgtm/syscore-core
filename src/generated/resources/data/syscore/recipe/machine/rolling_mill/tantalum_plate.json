@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:tantalum_ingot"
+      "tag": "c:ingots/tantalum"
     }
   ],
   "item_outputs": [

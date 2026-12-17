@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "syscore:worldgen_enabled",
+      "feature": "cinnabar"
+    }
+  ],
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "syscore:ore_cinnabar",
+  "step": "underground_ores"
+}

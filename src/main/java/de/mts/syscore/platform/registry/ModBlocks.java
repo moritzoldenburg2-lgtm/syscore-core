@@ -6,12 +6,16 @@ import de.mts.syscore.core.machine.ProcessMachineType;
 import de.mts.syscore.core.machine.Tier1MachineType;
 import de.mts.syscore.platform.block.AutocrafterBlock;
 import de.mts.syscore.platform.block.BasicFluidTankBlock;
+import de.mts.syscore.platform.block.BasicNetworkSwitchBlock;
 import de.mts.syscore.platform.block.CableConduitBlock;
 import de.mts.syscore.platform.block.CableTrayBlock;
+import de.mts.syscore.platform.block.CoalAlternatorBlock;
 import de.mts.syscore.platform.block.CreativePowerSourceBlock;
 import de.mts.syscore.platform.block.ExtendedWorkbenchBlock;
+import de.mts.syscore.platform.block.FeAcInverterBlock;
 import de.mts.syscore.platform.block.ProcessMachineBlock;
 import de.mts.syscore.platform.block.Tier1MachineBlock;
+import de.mts.syscore.platform.block.WaterPumpBlock;
 import de.mts.syscore.registry.element.ElementRegistry;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -19,7 +23,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * DeferredRegister for all 19 SysCore Core machine/conduit/utility blocks plus all data-driven
+ * DeferredRegister for all SysCore Core machine/conduit/utility blocks plus all data-driven
  * Native Elemental Ore blocks, Compound Ore blocks, Storage/Raw blocks, and LiquidBlocks from {@link ElementRegistry}.
  */
 public final class ModBlocks {
@@ -51,11 +55,35 @@ public final class ModBlocks {
             ModBlocks::conduitProperties
     );
 
-    // 230V AC Power & Transparent Sight-Glass Fluid/Gas Storage Infrastructure
+    // 230V AC Power, FE Inverter, 4-Port Data Switch, Water Pump & Sight-Glass Fluid/Gas Storage Infrastructure
     public static final DeferredBlock<CreativePowerSourceBlock> CREATIVE_POWER_SOURCE = BLOCKS.registerBlock(
             "creative_power_source",
             props -> new CreativePowerSourceBlock(props, ModBlockEntities.CREATIVE_POWER_SOURCE),
             props -> props.strength(-1.0f, 3600000.0f).sound(SoundType.METAL).noLootTable()
+    );
+
+    public static final DeferredBlock<CoalAlternatorBlock> COAL_ALTERNATOR_230V = BLOCKS.registerBlock(
+            "coal_alternator_230v",
+            props -> new CoalAlternatorBlock(props, ModBlockEntities.COAL_ALTERNATOR_230V, ModMenus.COAL_ALTERNATOR_230V),
+            ModBlocks::machineProperties
+    );
+
+    public static final DeferredBlock<FeAcInverterBlock> FE_AC_INVERTER = BLOCKS.registerBlock(
+            "fe_ac_inverter",
+            props -> new FeAcInverterBlock(props, ModBlockEntities.FE_AC_INVERTER, ModMenus.FE_AC_INVERTER),
+            ModBlocks::machineProperties
+    );
+
+    public static final DeferredBlock<WaterPumpBlock> WATER_PUMP = BLOCKS.registerBlock(
+            "water_pump",
+            props -> new WaterPumpBlock(props, ModBlockEntities.WATER_PUMP),
+            ModBlocks::machineProperties
+    );
+
+    public static final DeferredBlock<BasicNetworkSwitchBlock> BASIC_NETWORK_SWITCH = BLOCKS.registerBlock(
+            "basic_network_switch",
+            props -> new BasicNetworkSwitchBlock(props, ModBlockEntities.BASIC_NETWORK_SWITCH),
+            ModBlocks::machineProperties
     );
 
     public static final DeferredBlock<BasicFluidTankBlock> BASIC_FLUID_TANK = BLOCKS.registerBlock(

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "#c:ingots/iron",
+    "#c:ingots/copper"
+  ],
+  "result": {
+    "count": 1,
+    "id": "syscore:syscore_manual"
+  }
+}

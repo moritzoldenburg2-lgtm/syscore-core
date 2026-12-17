@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:tungsten_ingot"
+      "tag": "c:ingots/tungsten"
     }
   ],
   "machine": "arc_furnace",

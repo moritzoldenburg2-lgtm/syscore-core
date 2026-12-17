@@ -4,13 +4,13 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "id": "syscore:sulfuric_acid"
+      "tag": "c:fluids/sulfuric_acid"
     }
   ],
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:sphalerite_dust"
+      "tag": "c:dusts/sphalerite"
     }
   ],
   "item_outputs": [

@@ -147,7 +147,7 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
                 case 1 -> machineState.ordinal();
                 case 2 -> lockoutReason.ordinal();
                 case 3 -> (int) Math.round(progressTicks);
-                case 4 -> CRAFT_TICKS;
+                case 4 -> getEffectiveCraftTicks();
                 case 5 -> storedEnergyFe;
                 case 6 -> (int) Math.round(lastVoltageV);
                 case 7 -> (int) Math.round(lastCurrentA * 10.0);
@@ -188,6 +188,14 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
     ) {
         super(type, pos, blockState);
         this.menuTypeSupplier = menuTypeSupplier;
+    }
+
+    public int getEffectiveCraftTicks() {
+        return Math.max(1, (int) Math.round(CRAFT_TICKS * de.mts.syscore.config.SysCoreCommonConfig.machineTimeMultiplier()));
+    }
+
+    public int getEffectiveCraftEnergyFe() {
+        return Math.max(1, (int) Math.round(CRAFT_ENERGY_FE * de.mts.syscore.config.SysCoreCommonConfig.machineEnergyMultiplier()));
     }
 
     public AutocrafterLogic getLogic() {
@@ -272,13 +280,19 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         setChanged();
     }
 
+    private record PreparedCraftCycle(
+            int[] chosenInputSlots,
+            CraftingInput actualInput,
+            ItemStack assembledOutput
+    ) {
+    }
+
     public void serverTick() {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
 
         // 1. Always evaluate current 3x3 pattern so GUI live result preview updates immediately
-        Map<Item, Integer> needed = new LinkedHashMap<>();
         List<ItemStack> gridStacks = new ArrayList<>(PATTERN_SLOTS);
         boolean anyPattern = false;
         for (int i = 0; i < PATTERN_SLOTS; i++) {
@@ -286,28 +300,26 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
             int amt = patternSlots.getAmountAsInt(i);
             if (!res.isEmpty() && amt > 0) {
                 anyPattern = true;
-                needed.merge(res.getItem(), 1, Integer::sum);
                 gridStacks.add(res.toStack(1));
             } else {
                 gridStacks.add(ItemStack.EMPTY);
             }
         }
 
-        CraftingInput craftingInput = CraftingInput.EMPTY;
         Optional<RecipeHolder<CraftingRecipe>> match = Optional.empty();
-        ItemStack result = ItemStack.EMPTY;
+        ItemStack previewResult = ItemStack.EMPTY;
         if (anyPattern) {
-            craftingInput = CraftingInput.ofPositioned(3, 3, gridStacks).input();
-            if (!craftingInput.isEmpty()) {
-                match = serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, craftingInput, serverLevel);
+            CraftingInput previewInput = CraftingInput.ofPositioned(3, 3, gridStacks).input();
+            if (!previewInput.isEmpty()) {
+                match = serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, previewInput, serverLevel);
                 if (match.isPresent()) {
-                    result = match.get().value().assemble(craftingInput);
+                    previewResult = match.get().value().assemble(previewInput);
                 }
             }
-            if (!result.isEmpty()) {
+            if (!previewResult.isEmpty()) {
                 patternState = PATTERN_VALID;
-                previewItemRegistryId = BuiltInRegistries.ITEM.getId(result.getItem());
-                previewItemCount = Math.clamp(result.getCount(), 1, 255);
+                previewItemRegistryId = BuiltInRegistries.ITEM.getId(previewResult.getItem());
+                previewItemCount = Math.clamp(previewResult.getCount(), 1, 255);
             } else {
                 patternState = PATTERN_INVALID;
                 previewItemRegistryId = 0;
@@ -330,7 +342,7 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
             }
         }
 
-        // 3. Execute automated crafting when enabled, recipe valid, inputs available, and output fits
+        // 3. Execute automated crafting when enabled, recipe valid, actual input stacks available, and output fits
         if (!enabled || lockoutReason != LockoutReason.NONE) {
             if (machineState == MachineState.RUNNING) {
                 machineState = MachineState.IDLE;
@@ -340,7 +352,10 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         }
 
         double effSpeed = lineHealthy ? Math.max(0.2, speedMultiplier) : (storedEnergyFe > 0 ? 1.0 : 0.0);
-        if (effSpeed <= 0.0 || !anyPattern || result.isEmpty() || !hasRequiredInputs(needed) || !canFitOutput(result)) {
+        PreparedCraftCycle prepared = (effSpeed > 0.0 && match.isPresent())
+                ? prepareActualCraftCycle(match.get().value(), serverLevel)
+                : null;
+        if (prepared == null || !canFitOutput(prepared.assembledOutput())) {
             progressTicks = 0.0;
             if (machineState == MachineState.RUNNING) {
                 machineState = MachineState.IDLE;
@@ -349,8 +364,10 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
             return;
         }
 
+        int effTicks = getEffectiveCraftTicks();
+        int effEnergyFe = getEffectiveCraftEnergyFe();
         double eff = lineHealthy ? Math.max(0.1, efficiencyFactor) : 1.0;
-        int fePerTick = Math.max(1, (int) Math.round((CRAFT_ENERGY_FE / (double) CRAFT_TICKS) * effSpeed / eff));
+        int fePerTick = Math.max(1, (int) Math.round((effEnergyFe / (double) effTicks) * effSpeed / eff));
         if (storedEnergyFe < fePerTick && lineHealthy) {
             int deficit = Math.min(MAX_INTERNAL_BUFFER_FE - storedEnergyFe, Math.max(fePerTick - storedEnergyFe, MAX_CHARGE_RATE_FE_PER_TICK));
             storedEnergyFe += WorldNetworkBridge.drainNetworkEnergyUpToFe(serverLevel, worldPosition, deficit);
@@ -369,28 +386,132 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
             updateBlockStateFlags(true, false);
         }
         progressTicks += effSpeed;
-        if (progressTicks >= CRAFT_TICKS) {
+        if (progressTicks >= effTicks) {
             progressTicks = 0.0;
-            consumeInputs(needed, match.get().value().getRemainingItems(craftingInput));
-            insertOutput(result);
+            executePreparedCraftCycle(match.get().value(), prepared);
         }
         setChanged();
     }
 
-    private boolean hasRequiredInputs(Map<Item, Integer> needed) {
-        for (Map.Entry<Item, Integer> req : needed.entrySet()) {
-            int available = 0;
-            for (int i = 0; i < INPUT_SLOTS; i++) {
-                ItemResource res = inputBuffer.getResource(i);
-                if (!res.isEmpty() && res.getItem() == req.getKey()) {
-                    available += inputBuffer.getAmountAsInt(i);
+    /**
+     * Resolves concrete stacks from {@link #inputBuffer} (including partially damaged T0 {@code CraftingToolItem}s)
+     * so {@code recipe.getRemainingItems(actualInput)} deducts 1 durability from the real tool stack!
+     */
+    private @Nullable PreparedCraftCycle prepareActualCraftCycle(CraftingRecipe recipe, ServerLevel serverLevel) {
+        int[] simAmounts = new int[INPUT_SLOTS];
+        for (int s = 0; s < INPUT_SLOTS; s++) {
+            ItemResource res = inputBuffer.getResource(s);
+            simAmounts[s] = res.isEmpty() ? 0 : inputBuffer.getAmountAsInt(s);
+        }
+
+        int[] chosenSlots = new int[PATTERN_SLOTS];
+        List<ItemStack> actualStacks = new ArrayList<>(PATTERN_SLOTS);
+        for (int p = 0; p < PATTERN_SLOTS; p++) {
+            chosenSlots[p] = -1;
+            ItemResource patRes = patternSlots.getResource(p);
+            int patAmt = patternSlots.getAmountAsInt(p);
+            if (patRes.isEmpty() || patAmt <= 0) {
+                actualStacks.add(ItemStack.EMPTY);
+                continue;
+            }
+            Item wantedItem = patRes.getItem();
+            int foundSlot = -1;
+            for (int s = 0; s < INPUT_SLOTS; s++) {
+                if (simAmounts[s] > 0) {
+                    ItemResource bufRes = inputBuffer.getResource(s);
+                    if (!bufRes.isEmpty() && bufRes.getItem() == wantedItem) {
+                        foundSlot = s;
+                        break;
+                    }
                 }
             }
-            if (available < req.getValue()) {
-                return false;
+            if (foundSlot < 0) {
+                return null;
+            }
+            simAmounts[foundSlot]--;
+            chosenSlots[p] = foundSlot;
+            actualStacks.add(inputBuffer.getResource(foundSlot).toStack(1));
+        }
+
+        CraftingInput actualInput = CraftingInput.ofPositioned(3, 3, actualStacks).input();
+        if (actualInput.isEmpty() || !recipe.matches(actualInput, serverLevel)) {
+            return null;
+        }
+        ItemStack assembled = recipe.assemble(actualInput);
+        if (assembled.isEmpty()) {
+            return null;
+        }
+        return new PreparedCraftCycle(chosenSlots, actualInput, assembled);
+    }
+
+    private void executePreparedCraftCycle(CraftingRecipe recipe, PreparedCraftCycle prepared) {
+        net.minecraft.core.NonNullList<ItemStack> remainingItems = recipe.getRemainingItems(prepared.actualInput());
+
+        for (int p = 0; p < PATTERN_SLOTS; p++) {
+            int bufSlot = prepared.chosenInputSlots()[p];
+            if (bufSlot >= 0) {
+                ItemResource cur = inputBuffer.getResource(bufSlot);
+                int amt = inputBuffer.getAmountAsInt(bufSlot);
+                if (!cur.isEmpty() && amt > 0) {
+                    int next = amt - 1;
+                    inputBuffer.set(bufSlot, next > 0 ? cur : ItemResource.EMPTY, next);
+                }
             }
         }
-        return true;
+
+        // Phase 0.1: Return damaged tools / empty buckets back into inputBuffer rather than consuming or clogging outputBuffer!
+        for (ItemStack rem : remainingItems) {
+            if (!rem.isEmpty()) {
+                ItemStack leftover = insertIntoBuffer(inputBuffer, INPUT_SLOTS, rem.copy());
+                if (!leftover.isEmpty()) {
+                    leftover = insertIntoBuffer(outputBuffer, OUTPUT_SLOTS, leftover);
+                    if (!leftover.isEmpty() && level != null && !level.isClientSide()) {
+                        net.minecraft.world.Containers.dropItemStack(
+                                level,
+                                worldPosition.getX() + 0.5,
+                                worldPosition.getY() + 0.5,
+                                worldPosition.getZ() + 0.5,
+                                leftover
+                        );
+                    }
+                }
+            }
+        }
+
+        insertOutput(prepared.assembledOutput());
+    }
+
+    private static ItemStack insertIntoBuffer(ItemStacksResourceHandler buffer, int slotCount, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemResource res = ItemResource.of(stack);
+        int remaining = stack.getCount();
+        int maxStack = stack.getMaxStackSize();
+        // First merge into matching stacks, then fill empty slots
+        for (int i = 0; i < slotCount && remaining > 0; i++) {
+            ItemResource cur = buffer.getResource(i);
+            int amt = buffer.getAmountAsInt(i);
+            if (!cur.isEmpty() && cur.equals(res) && amt < maxStack) {
+                int add = Math.min(maxStack - amt, remaining);
+                buffer.set(i, res, amt + add);
+                remaining -= add;
+            }
+        }
+        for (int i = 0; i < slotCount && remaining > 0; i++) {
+            ItemResource cur = buffer.getResource(i);
+            if (cur.isEmpty()) {
+                int put = Math.min(maxStack, remaining);
+                buffer.set(i, res, put);
+                remaining -= put;
+            }
+        }
+        if (remaining <= 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack copy = stack.copy();
+        copy.setCount(remaining);
+        return copy;
     }
 
     private boolean canFitOutput(ItemStack stack) {
@@ -409,44 +530,8 @@ public class AutocrafterBlockEntity extends AbstractSysCoreBlockEntity
         return remaining <= 0;
     }
 
-    private void consumeInputs(Map<Item, Integer> needed, net.minecraft.core.NonNullList<ItemStack> remainingItems) {
-        for (Map.Entry<Item, Integer> req : needed.entrySet()) {
-            int toTake = req.getValue();
-            for (int i = 0; i < INPUT_SLOTS && toTake > 0; i++) {
-                ItemResource res = inputBuffer.getResource(i);
-                int amt = inputBuffer.getAmountAsInt(i);
-                if (!res.isEmpty() && res.getItem() == req.getKey() && amt > 0) {
-                    int take = Math.min(amt, toTake);
-                    int next = amt - take;
-                    inputBuffer.set(i, next > 0 ? res : ItemResource.EMPTY, next);
-                    toTake -= take;
-                }
-            }
-        }
-        for (ItemStack rem : remainingItems) {
-            if (!rem.isEmpty()) {
-                insertOutput(rem.copy());
-            }
-        }
-    }
-
     private void insertOutput(ItemStack stack) {
-        ItemResource outRes = ItemResource.of(stack);
-        int remaining = stack.getCount();
-        int maxStack = stack.getMaxStackSize();
-        for (int i = 0; i < OUTPUT_SLOTS && remaining > 0; i++) {
-            ItemResource cur = outputBuffer.getResource(i);
-            int amt = outputBuffer.getAmountAsInt(i);
-            if (cur.isEmpty()) {
-                int put = Math.min(maxStack, remaining);
-                outputBuffer.set(i, outRes, put);
-                remaining -= put;
-            } else if (cur.equals(outRes) && amt < maxStack) {
-                int add = Math.min(maxStack - amt, remaining);
-                outputBuffer.set(i, outRes, amt + add);
-                remaining -= add;
-            }
-        }
+        insertIntoBuffer(outputBuffer, OUTPUT_SLOTS, stack);
     }
 
     @Override

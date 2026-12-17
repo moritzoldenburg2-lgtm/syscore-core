@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:molybdenum_ingot"
+      "tag": "c:ingots/molybdenum"
     }
   ],
   "machine": "arc_furnace",

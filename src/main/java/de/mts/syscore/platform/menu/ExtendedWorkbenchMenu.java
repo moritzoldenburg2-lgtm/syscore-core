@@ -57,6 +57,9 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     public static final int ADJ_VISIBLE_SLOTS = ADJ_MAX_COLS * ADJ_MAX_ROWS; // 54 slots = full Double Chest without scrolling!
     public static final int ADJ_SLOT_START = PLAYER_INV_END;
 
+    public static final int TOOL_RACK_SLOTS = de.mts.syscore.platform.crafting.ToolRackCategory.SLOT_COUNT; // 7 slots (100..106)
+    public static final int TOOL_RACK_SLOT_START = ADJ_SLOT_START + ADJ_VISIBLE_SLOTS;
+
     // Menu button IDs
     public static final int BTN_LOAD_PRESET_BASE = 0;    // 0..7
     public static final int BTN_SAVE_PRESET_BASE = 8;    // 8..15
@@ -69,6 +72,9 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     // Layout coordinates relative to main 176x188 center panel
     public static final int MAIN_WIDTH = 176;
     public static final int MAIN_HEIGHT = 188;
+    public static final int TOOL_RACK_PANEL_HEIGHT = 26;
+    public static final int TOOL_RACK_X = 26;  // 7 * 18 = 126px centered inside 176px (outer frame [25..151])
+    public static final int TOOL_RACK_Y = -20; // outer frame [-21..-3] inside top-docked 26px bar at y - 25
     public static final int GRID_X = 26;
     public static final int GRID_Y = 29;
     public static final int RESULT_X = 130;
@@ -100,7 +106,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             rows = 3;
         } else {
             cols = Math.min(ADJ_MAX_COLS, totalSlots);
-            rows = Math.min(ADJ_MAX_ROWS, (totalSlots + cols - 1) / cols);
+            rows = Math.min(ADJ_MAX_ROWS, (totalSlots + ADJ_MAX_COLS - 1) / cols);
         }
         int startCol = ADJ_MAX_COLS - cols;
         boolean scrollable = totalSlots > ADJ_VISIBLE_SLOTS;
@@ -112,6 +118,7 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
     private final Player openingPlayer;
     private final ContainerData data;
     private final ItemStacksResourceHandler craftingGrid;
+    private final ItemStacksResourceHandler toolRack;
     private final ResultContainer resultContainer = new ResultContainer();
     private final SimpleContainer clientAdjacentCache = new SimpleContainer(ADJ_VISIBLE_SLOTS);
     private final @Nullable ExtendedWorkbenchBlockEntity blockEntity;
@@ -133,11 +140,22 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         ItemStacksResourceHandler grid = be != null
                 ? be.getCraftingGridHandler()
                 : new ItemStacksResourceHandler(GRID_SLOTS);
-        return new ExtendedWorkbenchMenu(menuType, containerId, playerInventory, grid, new SimpleContainerData(DATA_COUNT), be);
+        ItemStacksResourceHandler rack = be != null
+                ? be.getToolRackHandler()
+                : new ItemStacksResourceHandler(TOOL_RACK_SLOTS);
+        return new ExtendedWorkbenchMenu(menuType, containerId, playerInventory, grid, rack, new SimpleContainerData(DATA_COUNT), be);
     }
 
     public ExtendedWorkbenchMenu(MenuType<?> menuType, int containerId, Inventory playerInventory) {
-        this(menuType, containerId, playerInventory, new ItemStacksResourceHandler(GRID_SLOTS), new SimpleContainerData(DATA_COUNT), null);
+        this(
+                menuType,
+                containerId,
+                playerInventory,
+                new ItemStacksResourceHandler(GRID_SLOTS),
+                new ItemStacksResourceHandler(TOOL_RACK_SLOTS),
+                new SimpleContainerData(DATA_COUNT),
+                null
+        );
     }
 
     public ExtendedWorkbenchMenu(
@@ -152,6 +170,26 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
                 containerId,
                 playerInventory,
                 craftingGrid,
+                blockEntity.getToolRackHandler(),
+                createServerContainerData(blockEntity, playerInventory.player),
+                blockEntity
+        );
+    }
+
+    public ExtendedWorkbenchMenu(
+            MenuType<?> menuType,
+            int containerId,
+            Inventory playerInventory,
+            ItemStacksResourceHandler craftingGrid,
+            ItemStacksResourceHandler toolRack,
+            ExtendedWorkbenchBlockEntity blockEntity
+    ) {
+        this(
+                menuType,
+                containerId,
+                playerInventory,
+                craftingGrid,
+                toolRack,
                 createServerContainerData(blockEntity, playerInventory.player),
                 blockEntity
         );
@@ -195,10 +233,31 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             ContainerData data,
             @Nullable ExtendedWorkbenchBlockEntity blockEntity
     ) {
+        this(
+                menuType,
+                containerId,
+                playerInventory,
+                craftingGrid,
+                blockEntity != null ? blockEntity.getToolRackHandler() : new ItemStacksResourceHandler(TOOL_RACK_SLOTS),
+                data,
+                blockEntity
+        );
+    }
+
+    public ExtendedWorkbenchMenu(
+            MenuType<?> menuType,
+            int containerId,
+            Inventory playerInventory,
+            ItemStacksResourceHandler craftingGrid,
+            ItemStacksResourceHandler toolRack,
+            ContainerData data,
+            @Nullable ExtendedWorkbenchBlockEntity blockEntity
+    ) {
         super(menuType, containerId);
         this.openingPlayer = playerInventory.player;
         this.data = data;
         this.craftingGrid = craftingGrid;
+        this.toolRack = toolRack;
         this.blockEntity = blockEntity;
         this.level = playerInventory.player.level();
         checkContainerDataCount(data, DATA_COUNT);
@@ -254,11 +313,49 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             }
         }
 
+        // 100..106: Integrated 7-slot T0 Tool Rack docked directly above the Extended Workbench header
+        de.mts.syscore.platform.crafting.ToolRackCategory[] categories = de.mts.syscore.platform.crafting.ToolRackCategory.values();
+        for (int i = 0; i < TOOL_RACK_SLOTS; i++) {
+            final de.mts.syscore.platform.crafting.ToolRackCategory cat = categories[i];
+            addSlot(new ResourceHandlerSlot(toolRack, toolRack::set, i, TOOL_RACK_X + i * 18, TOOL_RACK_Y) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return cat.accepts(stack);
+                }
+
+                @Override
+                public int getMaxStackSize() {
+                    return 1;
+                }
+
+                @Override
+                public int getMaxStackSize(ItemStack stack) {
+                    return 1;
+                }
+
+                @Override
+                protected void setStackCopy(ItemStack stack) {
+                    super.setStackCopy(stack);
+                    updateCraftingResult();
+                }
+
+                @Override
+                public void onTake(Player player, ItemStack stack) {
+                    super.onTake(player, stack);
+                    updateCraftingResult();
+                }
+            });
+        }
+
         updateCraftingResult();
     }
 
     public @Nullable ExtendedWorkbenchBlockEntity getBlockEntity() {
         return blockEntity;
+    }
+
+    public ItemStacksResourceHandler getToolRackHandler() {
+        return toolRack;
     }
 
     public int getAdjacentInventoryCount() {
@@ -318,23 +415,46 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         return this.slots.get(RESULT_SLOT_INDEX).hasItem();
     }
 
-    private void updateCraftingResult() {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
+    private List<ItemStack> snapshotGridStacks() {
         List<ItemStack> items = new ArrayList<>(GRID_SLOTS);
         for (int i = 0; i < GRID_SLOTS; i++) {
             ItemResource res = craftingGrid.getResource(i);
             int amt = craftingGrid.getAmountAsInt(i);
             items.add(res.isEmpty() || amt <= 0 ? ItemStack.EMPTY : res.toStack(amt));
         }
+        return items;
+    }
+
+    public void updateCraftingResult() {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        List<ItemStack> items = snapshotGridStacks();
         CraftingInput.Positioned positioned = CraftingInput.ofPositioned(3, 3, items);
         CraftingInput input = positioned.input();
-        Optional<RecipeHolder<CraftingRecipe>> match = serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, serverLevel);
+
+        // 1. Standard 3x3 crafting check first (if player manually placed tools in the grid)
+        Optional<RecipeHolder<CraftingRecipe>> match = input.isEmpty()
+                ? Optional.empty()
+                : serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, serverLevel);
         if (match.isPresent()) {
             ItemStack assembled = match.get().value().assemble(input);
             resultContainer.setRecipeUsed(match.get());
             resultContainer.setItem(0, assembled);
+            broadcastChanges();
+            return;
+        }
+
+        // 2. Fallback: Virtual Tool Rack resolution using tools parked in the 7-slot Tool Rack
+        Optional<de.mts.syscore.platform.crafting.ToolRackRecipeResolver.VirtualToolMatch> virtualMatch =
+                de.mts.syscore.platform.crafting.ToolRackRecipeResolver.resolve(
+                        items,
+                        de.mts.syscore.platform.crafting.ToolRackRecipeResolver.snapshotRack(toolRack),
+                        serverLevel
+                );
+        if (virtualMatch.isPresent()) {
+            resultContainer.setRecipeUsed(virtualMatch.get().recipeHolder());
+            resultContainer.setItem(0, virtualMatch.get().assembledResult());
         } else {
             resultContainer.setRecipeUsed(null);
             resultContainer.setItem(0, ItemStack.EMPTY);
@@ -344,24 +464,48 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
 
     private void consumeIngredients(Player player) {
         NonNullList<ItemStack> remainders = NonNullList.withSize(GRID_SLOTS, ItemStack.EMPTY);
+        List<Integer> virtualRackToolsToDamage = List.of();
+
         if (level instanceof ServerLevel serverLevel) {
-            List<ItemStack> items = new ArrayList<>(GRID_SLOTS);
-            for (int i = 0; i < GRID_SLOTS; i++) {
-                ItemResource res = craftingGrid.getResource(i);
-                int amt = craftingGrid.getAmountAsInt(i);
-                items.add(res.isEmpty() || amt <= 0 ? ItemStack.EMPTY : res.toStack(amt));
-            }
+            List<ItemStack> items = snapshotGridStacks();
             CraftingInput.Positioned positioned = CraftingInput.ofPositioned(3, 3, items);
             CraftingInput input = positioned.input();
-            Optional<RecipeHolder<CraftingRecipe>> match = serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, serverLevel);
-            if (match.isPresent()) {
-                NonNullList<ItemStack> rawRem = match.get().value().getRemainingItems(input);
+            Optional<RecipeHolder<CraftingRecipe>> directMatch = input.isEmpty()
+                    ? Optional.empty()
+                    : serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, serverLevel);
+
+            if (directMatch.isPresent()) {
+                NonNullList<ItemStack> rawRem = directMatch.get().value().getRemainingItems(input);
                 for (int r = 0; r < input.height(); r++) {
                     for (int c = 0; c < input.width(); c++) {
                         int gridSlot = (positioned.top() + r) * 3 + (positioned.left() + c);
                         int remIdx = r * input.width() + c;
                         if (gridSlot >= 0 && gridSlot < GRID_SLOTS && remIdx < rawRem.size()) {
                             remainders.set(gridSlot, rawRem.get(remIdx));
+                        }
+                    }
+                }
+            } else {
+                Optional<de.mts.syscore.platform.crafting.ToolRackRecipeResolver.VirtualToolMatch> virtualMatch =
+                        de.mts.syscore.platform.crafting.ToolRackRecipeResolver.resolve(
+                                items,
+                                de.mts.syscore.platform.crafting.ToolRackRecipeResolver.snapshotRack(toolRack),
+                                serverLevel
+                        );
+                if (virtualMatch.isPresent()) {
+                    var vm = virtualMatch.get();
+                    virtualRackToolsToDamage = vm.usedRackSlots();
+                    CraftingInput vIn = vm.virtualInput();
+                    CraftingInput.Positioned vPos = vm.virtualPositioned();
+                    NonNullList<ItemStack> rawRem = vm.recipeHolder().value().getRemainingItems(vIn);
+                    for (int r = 0; r < vIn.height(); r++) {
+                        for (int c = 0; c < vIn.width(); c++) {
+                            int gridSlot = (vPos.top() + r) * 3 + (vPos.left() + c);
+                            int remIdx = r * vIn.width() + c;
+                            // Only store remainders for slots that actually held real items in the 3x3 grid!
+                            if (gridSlot >= 0 && gridSlot < GRID_SLOTS && !items.get(gridSlot).isEmpty() && remIdx < rawRem.size()) {
+                                remainders.set(gridSlot, rawRem.get(remIdx));
+                            }
                         }
                     }
                 }
@@ -389,6 +533,12 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
                 }
             }
         }
+
+        // Deduct 1 durability from each virtually utilized tool inside the 7-slot Tool Rack
+        for (int rackSlot : virtualRackToolsToDamage) {
+            de.mts.syscore.platform.crafting.ToolRackRecipeResolver.damageRackTool(toolRack, rackSlot);
+        }
+
         if (blockEntity != null) {
             blockEntity.markUpdated();
         }
@@ -500,7 +650,10 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         String[] pattern = blockEntity.getPreset(presetIndex);
         returnGridItemsToStorage(player);
 
-        // Pull 1 item per pattern slot from N/E/S/W adjacent chests (including Ender Chest!) first, then player inventory
+        boolean[] usedRackSlot = new boolean[TOOL_RACK_SLOTS];
+
+        // Pull 1 item per pattern slot from N/E/S/W adjacent chests first, then player inventory.
+        // Phase 1.4: Skip pulling any T0 hand tool that is ALREADY present in the 7-slot Tool Rack!
         for (int i = 0; i < GRID_SLOTS; i++) {
             String itemId = pattern[i];
             if (itemId == null || itemId.isEmpty()) {
@@ -514,16 +667,31 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             if (item == Items.AIR) {
                 continue;
             }
+            de.mts.syscore.platform.crafting.ToolRackCategory toolCat =
+                    de.mts.syscore.platform.crafting.ToolRackCategory.forItem(item);
+            if (toolCat != null) {
+                int rIdx = toolCat.ordinal();
+                if (!usedRackSlot[rIdx] && !toolRack.getResource(rIdx).isEmpty() && toolRack.getAmountAsInt(rIdx) > 0) {
+                    usedRackSlot[rIdx] = true;
+                    continue;
+                }
+            }
+
             ItemResource wanted = ItemResource.of(item);
             boolean acquired = blockEntity.pullFromAdjacent(wanted, 1, player) == 1;
             if (!acquired) {
                 for (int pSlot = 0; pSlot < player.getInventory().getContainerSize(); pSlot++) {
                     ItemStack pStack = player.getInventory().getItem(pSlot);
                     if (!pStack.isEmpty() && pStack.getItem() == item) {
+                        ItemStack single = pStack.copyWithCount(1);
                         pStack.shrink(1);
+                        craftingGrid.set(i, ItemResource.of(single), 1);
                         acquired = true;
                         break;
                     }
+                }
+                if (acquired) {
+                    continue;
                 }
             }
             if (acquired) {
@@ -534,6 +702,104 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
         updateCraftingResult();
     }
 
+    /**
+     * Server-side JEI Recipe Transfer entry point (Phase 2.3): populates the 3x3 crafting grid from adjacent N/E/S/W
+     * chests AND the player's inventory while leaving T0 tool ingredients already present in {@link #toolRack} untouched.
+     */
+    public void applyJeiRecipeTransfer(Player player, List<Optional<net.minecraft.world.item.crafting.Ingredient>> gridIngredients) {
+        if (level.isClientSide()) {
+            return;
+        }
+        returnGridItemsToStorage(player);
+
+        List<ItemStack> rackSnapshot = de.mts.syscore.platform.crafting.ToolRackRecipeResolver.snapshotRack(toolRack);
+        boolean[] reservedRack = new boolean[TOOL_RACK_SLOTS];
+
+        int limit = Math.min(GRID_SLOTS, gridIngredients.size());
+        for (int i = 0; i < limit; i++) {
+            Optional<net.minecraft.world.item.crafting.Ingredient> optIng = gridIngredients.get(i);
+            if (optIng.isEmpty() || optIng.get().isEmpty()) {
+                continue;
+            }
+            net.minecraft.world.item.crafting.Ingredient ing = optIng.get();
+
+            // If this ingredient is a T0 tool already parked in the Tool Rack, skip placing it in the 3x3 grid!
+            if (de.mts.syscore.platform.crafting.ToolRackCategory.isToolIngredient(ing)) {
+                boolean satisfiedByRack = false;
+                for (int r = 0; r < rackSnapshot.size(); r++) {
+                    ItemStack rStack = rackSnapshot.get(r);
+                    if (!reservedRack[r] && !rStack.isEmpty() && ing.test(rStack)) {
+                        reservedRack[r] = true;
+                        satisfiedByRack = true;
+                        break;
+                    }
+                }
+                if (satisfiedByRack) {
+                    continue;
+                }
+            }
+
+            ItemStack pulled = pullMatchingFromAdjacentOrPlayer(ing, player);
+            if (!pulled.isEmpty()) {
+                craftingGrid.set(i, ItemResource.of(pulled), 1);
+            }
+        }
+
+        if (blockEntity != null) {
+            blockEntity.markUpdated();
+        }
+        updateCraftingResult();
+    }
+
+    private ItemStack pullMatchingFromAdjacentOrPlayer(net.minecraft.world.item.crafting.Ingredient ing, Player player) {
+        if (blockEntity != null) {
+            for (ResourceHandler<ItemResource> handler : blockEntity.findAdjacentItemHandlers(player)) {
+                for (int s = 0; s < handler.size(); s++) {
+                    ItemResource res = handler.getResource(s);
+                    int amt = handler.getAmountAsInt(s);
+                    if (!res.isEmpty() && amt > 0) {
+                        ItemStack candidate = res.toStack(1);
+                        if (ing.test(candidate)) {
+                            try (Transaction tx = Transaction.openRoot()) {
+                                int extracted = handler.extract(s, res, 1, tx);
+                                if (extracted == 1) {
+                                    tx.commit();
+                                    return candidate;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (int pSlot = 0; pSlot < player.getInventory().getContainerSize(); pSlot++) {
+            ItemStack pStack = player.getInventory().getItem(pSlot);
+            if (!pStack.isEmpty() && ing.test(pStack)) {
+                ItemStack single = pStack.copyWithCount(1);
+                pStack.shrink(1);
+                return single;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private boolean canFitEntireStackInPlayerInventory(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        int remaining = stack.getCount();
+        int max = stack.getMaxStackSize();
+        for (int i = PLAYER_INV_START; i < PLAYER_INV_END && remaining > 0; i++) {
+            ItemStack existing = this.slots.get(i).getItem();
+            if (existing.isEmpty()) {
+                remaining -= Math.min(max, remaining);
+            } else if (ItemStack.isSameItemSameComponents(existing, stack) && existing.getCount() < max) {
+                remaining -= Math.min(max - existing.getCount(), remaining);
+            }
+        }
+        return remaining <= 0;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack result = ItemStack.EMPTY;
@@ -542,8 +808,12 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
             ItemStack stackInSlot = slot.getItem();
             result = stackInSlot.copy();
             int adjEnd = ADJ_SLOT_START + ADJ_VISIBLE_SLOTS;
+            int rackEnd = TOOL_RACK_SLOT_START + TOOL_RACK_SLOTS;
 
             if (index == RESULT_SLOT_INDEX) {
+                if (!canFitEntireStackInPlayerInventory(stackInSlot)) {
+                    return ItemStack.EMPTY;
+                }
                 if (!moveItemStackTo(stackInSlot, PLAYER_INV_START, PLAYER_INV_END, true)) {
                     return ItemStack.EMPTY;
                 }
@@ -552,12 +822,24 @@ public class ExtendedWorkbenchMenu extends AbstractContainerMenu {
                 if (!moveItemStackTo(stackInSlot, PLAYER_INV_START, PLAYER_INV_END, true)) {
                     return ItemStack.EMPTY;
                 }
+            } else if (index >= TOOL_RACK_SLOT_START && index < rackEnd) {
+                if (!moveItemStackTo(stackInSlot, PLAYER_INV_START, PLAYER_INV_END, true)) {
+                    return ItemStack.EMPTY;
+                }
             } else if (index >= ADJ_SLOT_START && index < adjEnd) {
                 if (!moveItemStackTo(stackInSlot, PLAYER_INV_START, PLAYER_INV_END, false)) {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (!moveItemStackTo(stackInSlot, 0, GRID_SLOTS, false)) {
+                // Shift-click from Player Inventory: route matching T0 hand tools directly to their dedicated Tool Rack slot first!
+                de.mts.syscore.platform.crafting.ToolRackCategory toolCat =
+                        de.mts.syscore.platform.crafting.ToolRackCategory.forStack(stackInSlot);
+                boolean placedInRack = false;
+                if (toolCat != null) {
+                    int targetRackSlot = TOOL_RACK_SLOT_START + toolCat.ordinal();
+                    placedInRack = moveItemStackTo(stackInSlot, targetRackSlot, targetRackSlot + 1, false);
+                }
+                if (!placedInRack && !moveItemStackTo(stackInSlot, 0, GRID_SLOTS, false)) {
                     if (getSelectedAdjacentSlotCount() == 0
                             || !moveItemStackTo(stackInSlot, ADJ_SLOT_START, adjEnd, false)) {
                         return ItemStack.EMPTY;

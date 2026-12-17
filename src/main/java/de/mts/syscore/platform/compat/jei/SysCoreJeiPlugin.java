@@ -134,10 +134,19 @@ public class SysCoreJeiPlugin implements IModPlugin {
         for (WorkstationBinding b : WORKSTATIONS) {
             registration.addCraftingStation(b.recipeType(), b.blockSupplier().get());
         }
-        // Extended Workbench & Autocrafter also catalyze Vanilla 3x3 Crafting; Electric Furnace catalyzes Smelting & Blasting
+        // Extended Workbench & Autocrafter catalyze Vanilla 3x3 Crafting; Electric Furnace catalyzes Smelting & Blasting; Coal Alternator catalyzes Fuels
         registration.addCraftingStation(RecipeTypes.CRAFTING, ModBlocks.EXTENDED_WORKBENCH.get(), ModBlocks.AUTOCRAFTER.get());
         registration.addCraftingStation(RecipeTypes.SMELTING, ModBlocks.ELECTRIC_FURNACE.get());
         registration.addCraftingStation(RecipeTypes.BLASTING, ModBlocks.ELECTRIC_FURNACE.get());
+        registration.addCraftingStation(RecipeTypes.SMELTING_FUEL, ModBlocks.COAL_ALTERNATOR_230V.get());
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(mezz.jei.api.registration.IRecipeTransferRegistration registration) {
+        registration.addRecipeTransferHandler(
+                new ExtendedWorkbenchTransferHandler(registration.getTransferHelper()),
+                RecipeTypes.CRAFTING
+        );
     }
 
     @Override

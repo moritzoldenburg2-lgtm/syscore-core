@@ -4,15 +4,15 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:osmiridium_plate"
+      "tag": "c:plates/osmiridium"
     },
     {
       "amount": 4,
-      "id": "syscore:tungsten_screw"
+      "tag": "c:screws/tungsten"
     },
     {
       "amount": 1,
-      "id": "syscore:osmiridium_rod"
+      "tag": "c:rods/osmiridium"
     }
   ],
   "item_outputs": [

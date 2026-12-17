@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:deepslate_coltan_ore"
+      "tag": "c:ores/coltan"
     }
   ],
   "item_outputs": [

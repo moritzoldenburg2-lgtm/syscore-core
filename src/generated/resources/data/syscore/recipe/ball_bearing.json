@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:bronze_plate",
+    "B": "#c:plates/bronze",
     "F": "#c:tools/files",
     "G": "syscore:industrial_grease",
-    "N": "syscore:steel_nugget",
-    "R": "syscore:iron_rod"
+    "N": "#c:nuggets/steel",
+    "R": "#c:rods/iron"
   },
   "pattern": [
     "NFN",

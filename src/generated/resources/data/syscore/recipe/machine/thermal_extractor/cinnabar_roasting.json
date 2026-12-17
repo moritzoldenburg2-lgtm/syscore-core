@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "id": "syscore:oxygen_gas"
+      "tag": "c:gases/oxygen"
     }
   ],
   "fluid_outputs": [
@@ -16,7 +16,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:cinnabar_crystal"
+      "tag": "c:gems/cinnabar"
     }
   ],
   "item_outputs": [

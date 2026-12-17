@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "syscore:brass_bolt",
+    "B": "#c:bolts/brass",
     "C": "syscore:insulated_copper_cable",
     "O": "syscore:rubber_ring",
-    "R": "syscore:red_alloy_wire"
+    "R": "#c:wires/red_alloy"
   },
   "pattern": [
     "CCC",

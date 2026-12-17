@@ -20,7 +20,10 @@ import de.mts.syscore.platform.registry.ModSounds;
 import de.mts.syscore.registry.element.ElementRegistry;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
+import de.mts.syscore.config.SysCoreCommonConfig;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 
@@ -34,7 +37,10 @@ import java.util.Set;
 @Mod(SysCoreConstants.MOD_ID)
 public class SysCoreMod {
 
-    public SysCoreMod(IEventBus modEventBus) {
+    public SysCoreMod(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.COMMON, SysCoreCommonConfig.SPEC, "syscore-common.toml");
+        de.mts.syscore.platform.registry.ModConditions.CONDITION_CODECS.register(modEventBus);
+
         ElementRegistry.bootstrap();
 
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
@@ -59,6 +65,25 @@ public class SysCoreMod {
         NeoForge.EVENT_BUS.addListener(de.mts.syscore.registry.tool.ToolEvents::onLivingIncomingDamage);
         NeoForge.EVENT_BUS.addListener(this::onBlockPlaced);
         NeoForge.EVENT_BUS.addListener(this::onNeighborNotify);
+        NeoForge.EVENT_BUS.addListener(de.mts.syscore.platform.command.SysCoreCommand::onRegisterCommands);
+        NeoForge.EVENT_BUS.addListener(de.mts.syscore.hazard.HazardHandler::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(de.mts.syscore.hazard.HazardHandler::onEntityTick);
+        NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
+    }
+
+    private static final String MANUAL_GIVEN_TAG = "syscore_given_manual_v1";
+
+    private void onPlayerLoggedIn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+                || !SysCoreCommonConfig.giveManualOnFirstJoin()
+                || player.entityTags().contains(MANUAL_GIVEN_TAG)) {
+            return;
+        }
+        player.addTag(MANUAL_GIVEN_TAG);
+        net.minecraft.world.item.ItemStack manual = new net.minecraft.world.item.ItemStack(ModItems.SYSCORE_MANUAL.get());
+        if (!player.getInventory().add(manual)) {
+            player.drop(manual, false);
+        }
     }
 
     private void onAddReloadListeners(AddServerReloadListenersEvent event) {

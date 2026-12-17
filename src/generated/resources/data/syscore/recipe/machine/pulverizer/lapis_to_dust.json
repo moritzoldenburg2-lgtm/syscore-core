@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "minecraft:lapis_lazuli"
+      "tag": "c:gems/lapis"
     }
   ],
   "item_outputs": [

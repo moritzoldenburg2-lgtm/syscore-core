@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_chromite"
+      "tag": "c:raw_materials/chromite"
     }
   ],
   "item_outputs": [

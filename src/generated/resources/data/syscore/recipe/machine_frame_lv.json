@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": "syscore:steel_plate",
-    "R": "syscore:bronze_rod",
+    "P": "#c:plates/steel",
+    "R": "#c:rods/bronze",
     "W": "#c:tools/wrenches"
   },
   "pattern": [

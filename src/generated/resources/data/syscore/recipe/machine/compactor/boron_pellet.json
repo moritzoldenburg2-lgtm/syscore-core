@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:boron_dust"
+      "tag": "c:dusts/boron"
     }
   ],
   "item_outputs": [

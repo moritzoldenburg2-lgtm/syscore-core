@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "#": "syscore:red_alloy_nugget"
+    "#": "#c:nuggets/red_alloy"
   },
   "pattern": [
     "###",

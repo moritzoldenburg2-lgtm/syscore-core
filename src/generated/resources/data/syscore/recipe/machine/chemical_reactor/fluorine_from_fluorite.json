@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 500,
-      "id": "syscore:sulfuric_acid"
+      "tag": "c:fluids/sulfuric_acid"
     }
   ],
   "fluid_outputs": [
@@ -16,7 +16,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:fluorite_crystal"
+      "tag": "c:gems/fluorite"
     }
   ],
   "machine": "chemical_reactor",

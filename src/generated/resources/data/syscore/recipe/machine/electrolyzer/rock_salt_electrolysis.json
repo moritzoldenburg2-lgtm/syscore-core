@@ -18,7 +18,7 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:rock_salt"
+      "tag": "c:gems/rock_salt"
     }
   ],
   "machine": "electrolyzer",

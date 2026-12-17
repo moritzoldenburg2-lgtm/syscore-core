@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:red_alloy_ingot"
+    "#c:ingots/red_alloy"
   ],
   "result": {
     "count": 9,

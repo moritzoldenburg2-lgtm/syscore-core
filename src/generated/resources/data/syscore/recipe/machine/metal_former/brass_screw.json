@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:brass_bolt"
+      "tag": "c:bolts/brass"
     }
   ],
   "item_outputs": [

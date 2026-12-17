@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:molybdenum_block"
+    "#c:storage_blocks/molybdenum"
   ],
   "result": {
     "count": 9,

@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "id": "syscore:chlorine_gas"
+      "tag": "c:gases/chlorine"
     }
   ],
   "fluid_outputs": [
@@ -16,7 +16,7 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:kelp_ash"
+      "tag": "c:dusts/kelp_ash"
     }
   ],
   "item_outputs": [

@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:niobium_ingot"
+      "tag": "c:ingots/niobium"
     }
   ],
   "item_outputs": [

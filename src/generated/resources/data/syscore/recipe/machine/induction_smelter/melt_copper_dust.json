@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:copper_dust"
+      "tag": "c:dusts/copper"
     }
   ],
   "machine": "induction_smelter",

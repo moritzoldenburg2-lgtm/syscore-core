@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:osmiridium_dust"
+      "tag": "c:dusts/osmiridium"
     }
   ],
   "machine": "arc_furnace",

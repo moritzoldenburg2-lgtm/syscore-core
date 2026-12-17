@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 4,
-      "id": "syscore:platinum_dust"
+      "tag": "c:dusts/platinum"
     }
   ],
   "item_outputs": [

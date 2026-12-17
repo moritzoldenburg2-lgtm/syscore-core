@@ -10,7 +10,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:osmiridium_ingot"
+      "tag": "c:ingots/osmiridium"
     }
   ],
   "machine": "arc_furnace",

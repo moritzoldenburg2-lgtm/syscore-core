@@ -16,6 +16,7 @@
     "syscore:molten_soldering_alloy",
     "syscore:molten_cupronickel",
     "syscore:molten_osmiridium",
-    "syscore:molten_red_alloy"
+    "syscore:molten_red_alloy",
+    "minecraft:water"
   ]
 }

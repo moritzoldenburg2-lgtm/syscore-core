@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "syscore:thorium_pellet"
+      "tag": "c:pellets/thorium"
     }
   ],
   "item_outputs": [

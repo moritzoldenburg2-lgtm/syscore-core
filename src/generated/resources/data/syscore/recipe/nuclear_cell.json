@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": "syscore:circuit_ev",
+    "C": "#c:circuits/ev",
     "E": "syscore:control_panel_lv",
     "F": "syscore:machine_frame_ev",
-    "L": "syscore:lead_plate",
-    "P": "syscore:zirconium_plate",
+    "L": "#c:plates/lead",
+    "P": "#c:plates/zirconium",
     "U": "syscore:pump_ev"
   },
   "pattern": [

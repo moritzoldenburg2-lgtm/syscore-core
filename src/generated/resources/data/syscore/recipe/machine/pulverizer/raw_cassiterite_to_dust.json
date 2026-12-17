@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 3,
-      "id": "syscore:raw_cassiterite"
+      "tag": "c:raw_materials/cassiterite"
     }
   ],
   "item_outputs": [

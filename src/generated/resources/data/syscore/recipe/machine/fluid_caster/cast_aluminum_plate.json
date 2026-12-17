@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 144,
-      "id": "syscore:molten_aluminum"
+      "tag": "c:fluids/molten_aluminum"
     }
   ],
   "item_outputs": [

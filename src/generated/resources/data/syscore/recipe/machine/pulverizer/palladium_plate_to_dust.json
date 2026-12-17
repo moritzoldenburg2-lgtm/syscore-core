@@ -4,7 +4,7 @@
   "item_inputs": [
     {
       "amount": 1,
-      "id": "syscore:palladium_plate"
+      "tag": "c:plates/palladium"
     }
   ],
   "item_outputs": [

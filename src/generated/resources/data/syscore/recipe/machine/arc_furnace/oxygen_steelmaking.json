@@ -4,7 +4,7 @@
   "fluid_inputs": [
     {
       "amount": 250,
-      "id": "syscore:oxygen_gas"
+      "tag": "c:gases/oxygen"
     }
   ],
   "fluid_outputs": [
@@ -16,11 +16,11 @@
   "item_inputs": [
     {
       "amount": 2,
-      "id": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     {
       "amount": 1,
-      "id": "syscore:graphite_dust"
+      "tag": "c:dusts/carbon"
     }
   ],
   "machine": "arc_furnace",

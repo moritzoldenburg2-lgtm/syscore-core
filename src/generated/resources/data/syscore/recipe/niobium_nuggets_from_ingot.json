@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "syscore:niobium_ingot"
+    "#c:ingots/niobium"
   ],
   "result": {
     "count": 9,
